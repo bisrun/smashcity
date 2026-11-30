@@ -2,22 +2,27 @@
   "_comment": "스테이지의 수작업 기획. map.json 과 달리 손으로 고친다. 지금은 도구가 만든 초안이다.",
   "_auto": true,
   "theme": "hutong",
+  "sight": {
+    "name": "태화전",
+    "kind": "palace",
+    "color": "C0442F"
+  },
   "base": "river",
   "grade_target": 6.2,
-  "level": 0.345,
+  "level": 0.785,
   "balance": {
-    "ball_speed": 1145,
-    "paddle_width": 246,
-    "landmark_hp": 20,
-    "cell_hp_bonus": 0,
-    "drop_interval_start": 16.8,
-    "drop_interval_end": 7.7,
+    "ball_speed": 1330,
+    "paddle_width": 202,
+    "landmark_hp": 29,
+    "cell_hp_bonus": 1,
+    "drop_interval_start": 20.3,
+    "drop_interval_end": 9.9,
     "sky_items": {
       "multi": 3.0,
       "wide": 2.0,
       "fire": 2.0,
       "life": 0.5,
-      "narrow": 4.0,
+      "narrow": 5.4,
       "shield": 1.5
     }
   },
@@ -48,8 +53,8 @@
     },
     {
       "at": [
-        216,
-        718
+        411,
+        683
       ],
       "type": "multi",
       "from": "열기구 (상상)"
@@ -69,27 +74,19 @@
       ],
       "type": "multi",
       "from": "열기구 (상상)"
-    },
-    {
-      "at": [
-        1025,
-        2238
-      ],
-      "type": "multi",
-      "from": "열기구 (상상)"
     }
   ],
   "walls": [
     {
       "around": [
-        696,
-        2097
+        214,
+        1276
       ],
       "gap_toward": [
-        0.3,
-        -1.0
+        0.2,
+        1.0
       ],
-      "gap_width": 172,
+      "gap_width": 137,
       "offset": 10,
       "thickness": 12,
       "radius": 240,

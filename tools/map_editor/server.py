@@ -5,7 +5,7 @@
 
 - map.json 은 보기만 한다. OSM 에서 구운 것이라 손으로 고치지 않는다(CLAUDE.md).
 - 저장하면 design.json 을 쓰고 "_auto" 표시를 지운다. 그러면 design.py 가 그 파일을 다시 덮어쓰지 않는다.
-- 충돌 영역은 게임의 판정 코드를 그대로 돌려 얻는다(dump.gd). 흉내 낸 것이 아니다.
+- 충돌 영역은 게임의 판정 코드를 그대로 돌려 얻는다(Dump.cs). 흉내 낸 것이 아니다.
 - 이 컴퓨터에서만 접속할 수 있다(127.0.0.1).
 """
 import json
@@ -72,7 +72,7 @@ def collision(stage_id, design):
         json.dump(design, f, ensure_ascii=False)
         path = f.name
     try:
-        for line in godot("tools/map_editor/dump.gd", [stage_id, path], 60).splitlines():
+        for line in godot("tools/map_editor/Dump.cs", [stage_id, path], 60).splitlines():
             if line.startswith("DUMP "):
                 return json.loads(line[5:])
     finally:
@@ -96,7 +96,7 @@ def save(stage_id, design):
 
 
 def measure(stage_id, runs):
-    for line in godot("tools/difficulty/measure.gd", [str(runs), stage_id]).splitlines():
+    for line in godot("tools/difficulty/Measure.cs", [str(runs), stage_id]).splitlines():
         if line.startswith("{"):
             row = json.loads(line)
             index, grade = grade_of(row)

@@ -22,10 +22,12 @@ OSM 추출 → 변환 (stage_baker) → map.json ─┐
 | `tools/stage_baker/world.json` | 지역 10곳과 스테이지 100개의 이름, 좌표, 방향, 테마. 단일 출처 |
 | `tools/stage_baker/bake.py` | OSM을 받아 `map.json`을 만든다. 받은 원본은 `.cache/`에 두고 커밋하지 않는다 |
 | `tools/stage_baker/design.py` | `design.json` 초안과 `assets/stages/stages.json`을 만든다. `_auto` 표시가 있는 초안만 다시 쓴다 |
-| `tools/difficulty/measure.gd` | 봇 세 가지로 스테이지를 돌려 클리어율을 잰다 |
+| `tools/difficulty/Measure.cs` | 봇 세 가지로 스테이지를 돌려 클리어율을 잰다 |
 | `tools/difficulty/tune.py` | 여러 스테이지를 나눠 재고, 목표 등급에 맞게 손잡이를 고친다 |
 
 | `tools/map_editor/server.py` | 맵 에디터. 스테이지를 눈으로 보고 `design.json`을 고친다 |
+
+명소는 `world.json`의 `sight`(이름, 모양, 색, OSM에서 찾을 이름, 좌표)에서 나온다. `bake.py`가 자리를 찾아 `map.json`의 `sight`에 적고, `design.py`가 이름과 모양을 `design.json`의 `sight`에 적는다.
 
 ## 맵 에디터
 
@@ -41,7 +43,7 @@ PC에서 쓰는 도구다. 저장소 루트에서 `python3 tools/map_editor/serv
 표시 옵션은 블록, 숫자, 충돌 영역, 통로, 도로선, 물, 녹지, 건물, 아이템, 시설, 눈금이다.
 
 - **블록**은 종류와 맞아야 하는 횟수에 따라 색이 다르다. 목표 건물, 숲, 부수지 않는 시설을 가려 볼 수 있다.
-- **충돌 영역**은 게임의 판정 코드를 그대로 돌려 얻는다(`tools/map_editor/dump.gd`). 공이 튕기는 셀 윤곽(부서지는 것은 붉은 선, 부서지지 않는 것은 굵은 검은 선), 깨지지 않는 벽과 구멍, 판 테두리, 패들이 다니는 선, 공을 잃는 선을 그린다. 편집할 때마다 다시 계산한다.
+- **충돌 영역**은 게임의 판정 코드를 그대로 돌려 얻는다(`tools/map_editor/Dump.cs`). 공이 튕기는 셀 윤곽(부서지는 것은 붉은 선, 부서지지 않는 것은 굵은 검은 선), 깨지지 않는 벽과 구멍, 판 테두리, 패들이 다니는 선, 공을 잃는 선을 그린다. 편집할 때마다 다시 계산한다.
 - **고칠 수 있는 것**은 `design.json`에 있는 것뿐이다. 아이템(넣기, 옮기기, 종류 바꾸기, 지우기), 벽(자리, 구멍의 방향과 폭, 두르는 범위, 두께), 테마, 패들 자리, 목표 등급, 난이도 손잡이와 그 값들이다.
 - **고칠 수 없는 것**은 `map.json`에 있는 것이다. 셀의 모양, 종류, 지도의 HP는 보기만 한다. OSM에서 구운 자료를 손으로 고치지 않기 때문이다.
 - 저장하면 `_auto` 표시가 지워져 `design.py`가 그 파일을 다시 덮어쓰지 않는다. 난이도 손잡이는 `tools/difficulty/tuning.json`에도 함께 적힌다.

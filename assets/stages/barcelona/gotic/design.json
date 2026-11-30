@@ -2,22 +2,27 @@
   "_comment": "스테이지의 수작업 기획. map.json 과 달리 손으로 고친다. 지금은 도구가 만든 초안이다.",
   "_auto": true,
   "theme": "barcelona",
+  "sight": {
+    "name": "바르셀로나 대성당",
+    "kind": "spires",
+    "color": "C9B8A0"
+  },
   "base": "river",
   "grade_target": 5.7,
-  "level": 0.355,
+  "level": 0.488,
   "balance": {
-    "ball_speed": 1149,
-    "paddle_width": 244,
-    "landmark_hp": 20,
-    "cell_hp_bonus": 0,
-    "drop_interval_start": 16.8,
-    "drop_interval_end": 7.8,
+    "ball_speed": 1205,
+    "paddle_width": 231,
+    "landmark_hp": 23,
+    "cell_hp_bonus": 1,
+    "drop_interval_start": 17.9,
+    "drop_interval_end": 8.4,
     "sky_items": {
       "multi": 3.0,
       "wide": 2.0,
       "fire": 2.0,
       "life": 0.5,
-      "narrow": 4.1,
+      "narrow": 4.5,
       "shield": 1.5,
       "wreck": 1.5
     }
@@ -89,8 +94,8 @@
     },
     {
       "at": [
-        1050,
-        1121
+        1160,
+        1247
       ],
       "type": "multi",
       "from": "열기구 (상상)"
@@ -115,14 +120,14 @@
   "walls": [
     {
       "around": [
-        1160,
-        1247
+        696,
+        1400
       ],
       "gap_toward": [
-        0.3,
-        -1.0
+        1.0,
+        -0.2
       ],
-      "gap_width": 172,
+      "gap_width": 161,
       "offset": 10,
       "thickness": 12,
       "radius": 240,

@@ -2,22 +2,27 @@
   "_comment": "스테이지의 수작업 기획. map.json 과 달리 손으로 고친다. 지금은 도구가 만든 초안이다.",
   "_auto": true,
   "theme": "london",
+  "sight": {
+    "name": "버킹엄 궁전",
+    "kind": "temple",
+    "color": "E6DCC4"
+  },
   "base": "river",
   "grade_target": 7.0,
-  "level": 0.667,
+  "level": 1.14,
   "balance": {
-    "ball_speed": 1280,
-    "paddle_width": 213,
-    "landmark_hp": 27,
-    "cell_hp_bonus": 1,
-    "drop_interval_start": 19.3,
-    "drop_interval_end": 9.3,
+    "ball_speed": 1479,
+    "paddle_width": 166,
+    "landmark_hp": 37,
+    "cell_hp_bonus": 2,
+    "drop_interval_start": 23.1,
+    "drop_interval_end": 11.7,
     "sky_items": {
       "multi": 3.0,
       "wide": 2.0,
       "fire": 2.0,
       "life": 0.5,
-      "narrow": 5.0,
+      "narrow": 6.4,
       "shield": 1.5,
       "wreck": 1.5
     }
@@ -57,22 +62,6 @@
     },
     {
       "at": [
-        926,
-        484
-      ],
-      "type": "fire",
-      "from": "주유소 BP"
-    },
-    {
-      "at": [
-        1,
-        487
-      ],
-      "type": "fire",
-      "from": "주유소 Shell Victoria"
-    },
-    {
-      "at": [
         419,
         700
       ],
@@ -86,27 +75,19 @@
       ],
       "type": "multi",
       "from": "열기구 (상상)"
-    },
-    {
-      "at": [
-        663,
-        1839
-      ],
-      "type": "multi",
-      "from": "열기구 (상상)"
     }
   ],
   "walls": [
     {
       "around": [
-        28,
-        1931
+        524,
+        1324
       ],
       "gap_toward": [
-        -1.0,
-        -0.2
+        0.2,
+        1.0
       ],
-      "gap_width": 147,
+      "gap_width": 120,
       "offset": 10,
       "thickness": 12,
       "radius": 240,

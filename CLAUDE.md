@@ -24,28 +24,37 @@ OSM 지도를 뼈대로 삼아 상상으로 꾸민 도시에서 하는 2.5D 벽�
 
 폴더 구조는 `README.md`에 있다. 구조에서 지켜야 하는 규칙은 다음과 같다.
 
-- **판정과 렌더를 나눈다.** `src/sim`과 `src/data`는 장면에 의존하지 않는다. `RefCounted`를 상속하고 `Node`, 장면 트리, 렌더링과 입력 API를 쓰지 않는다. 판정 결과에 영향을 주는 계산(충돌, 점수, 아이템 효과, 터짐 판정)은 sim 쪽에 둔다. `src/render`는 상태를 읽고 이벤트를 받아 그리기만 한다. 봇 검증과 리플레이가 이 분리에 의존한다.
+- **판정과 렌더를 나눈다.** 판정(`src/cs/Sim.cs`)과 데이터(`src/cs/StageData.cs`, `Balance.cs`, `SaveData.cs` 등)는 장면에 의존하지 않는다. `RefCounted`를 상속하고 `Node`, 장면 트리, 렌더링과 입력 API를 쓰지 않는다. 판정 결과에 영향을 주는 계산(충돌, 점수, 아이템 효과, 터짐 판정)은 판정 쪽에 둔다. 그리는 쪽(`src/cs/render`, `src/cs/ui`)은 상태를 읽고 이벤트를 받아 그리기만 한다. 봇 검증과 리플레이가 이 분리에 의존한다.
 - **판정은 결정적이다.** 같은 입력이면 같은 결과가 나와야 한다. sim 안에서 실제 시각이나 시드 없는 난수를 쓰지 않는다.
 - **밸런스 값은 데이터에 둔다.** 속도, HP, 점수, 지속 시간을 코드에 숫자로 쓰지 않는다.
 - **스테이지 데이터는 두 파일이다.** `map.json`은 OSM에서 자동 생성하고 손으로 고치지 않는다. 수작업 내용은 `design.json`에만 쓴다. OSM 라이선스(ODbL)의 공개 의무가 수작업 부분으로 번지지 않게 하려는 것이다.
 - **뼈대는 실제, 그 위는 상상이다.** 큰 도로, 물, 랜드마크의 자리는 실제 지도를 따른다. 색, 건물 모양, 숲, 지도에 없는 도시 아이템은 지어내도 된다(`docs/03_map_conversion.md`). 지어낸 것은 `design.json`에만 두고 `map.json`에는 넣지 않는다.
-- **부수지 않는 시설이 있다.** 종교시설, 추모시설, 병원, 문화재는 벽돌에서 제외하거나 파괴 불가로 둔다(`docs/03_map_conversion.md`).
+- **보호하는 시설은 없다.** 종교시설, 추모시설, 병원, 문화재도 부술 수 있다(2026-11-25 사용자 결정, `docs/03_map_conversion.md`). 굽는 도구의 `PROTECT`를 꺼 둔 상태다.
 
-엔진은 Godot 4(개발 PC는 4.7.2)이고 스크립트는 GDScript다. 들여쓰기는 탭을 쓴다. 다른 스크립트를 가리킬 때는 `preload`로 경로를 적는다. 전역 클래스 이름만 쓰면 화면 없이 도는 테스트에서 찾지 못할 수 있다.
+엔진은 Godot 4의 .NET판(개발 PC는 4.7.2, `/Applications/Godot_mono.app`)이다. 일반판으로는 이 프로젝트를 돌릴 수 없다. `godot` 명령은 .NET판을 가리킨다.
+
+언어는 C#이다(2026-11-30 사용자 결정으로 GDScript에서 옮겼다). GDScript 파일은 남아 있지 않다.
+
+- 코드는 `src/cs/` 아래에 둔다. 네임스페이스는 `SmashCity`이고 화면은 `SmashCity.Ui`, 그리는 쪽은 `SmashCity.Render`다.
+- 편집은 Rider, 빌드는 `dotnet build`(.NET SDK 8 이상, 안드로이드 내보내기는 9)다.
+- 이름은 C# 관례를 따른다. 공개 멤버는 `PascalCase`, 비공개 필드는 `_camelCase`.
+- 긴 클래스는 `partial`로 파일을 나눈다(`BoardView.*.cs`, `Main.*.cs`).
+- 화면 없이 도는 도구(`tests/RunTests.cs`, `tools/difficulty/Measure.cs`)는 `_Initialize` 안에서 `Quit`을 부르지 않는다. 엔진이 정리 도중에 비정상 종료한다. 첫 `_Process`에서 끝낸다.
 
 ## 검증
 
-작업을 마쳤다고 말하기 전에 `/verify`를 실행한다. 아래 세 가지를 돌린다.
+작업을 마쳤다고 말하기 전에 `/verify`를 실행한다. 아래 네 가지를 돌린다.
 
 ```
+dotnet build
 godot --headless --path . --import
-godot --headless --path . -s tests/run_tests.gd
+godot --headless --path . -s tests/RunTests.cs
 python3 tools/check_docs.py
 ```
 
-- 첫 줄은 스크립트 오류를 잡는다. 출력에 `ERROR`나 `SCRIPT ERROR`가 없어야 한다.
-- 코드를 바꿨으면 테스트를 붙인다. `tests/run_tests.gd`에 `_test_`로 시작하는 함수를 더하고 목록에 넣는다.
-- 화면이 바뀌는 변경이면 직접 본다. `SMASHCITY_SHOT=<저장할 경로.png> godot --path . --resolution 540x1200`을 실행하면 창이 잠깐 떴다가 화면을 저장하고 닫힌다.
+- 첫 줄은 C#을 빌드한다. 경고와 오류가 없어야 한다. 둘째 줄은 스크립트 오류를 잡는다. 출력에 `ERROR`나 `SCRIPT ERROR`가 없어야 한다.
+- 코드를 바꿨으면 테스트를 붙인다. `tests/RunTests.*.cs`에 메서드를 더하고 `tests/RunTests.cs`의 목록에 넣는다.
+- 화면이 바뀌는 변경이면 직접 본다. `SMASHCITY_SHOT=<저장할 경로.png> godot --path . --resolution 540x1200`을 실행하면 창이 잠깐 떴다가 화면을 저장하고 닫힌다. 앞에 `SMASHCITY_SCREEN=<title, login, menu, regions, map, ready, pause, crew, trophies, ranking, settings, dev>`을 붙이면 그 공간을 띄운다.
 - 단말기 확인은 `godot --headless --path . --export-debug Android build/smashcity.apk` 뒤 `adb install -r build/smashcity.apk`로 한다. 내보내기 템플릿이 설치되어 있어야 한다.
 - 문서만 바꿨어도 `check_docs.py`는 돌린다. 스테이지 번호나 파일 이름을 바꾸면 다른 문서의 링크와 표가 낡는다.
 - 실패하면 원인을 조사한다. 테스트를 끄거나 건너뛰어 통과시키지 않는다.

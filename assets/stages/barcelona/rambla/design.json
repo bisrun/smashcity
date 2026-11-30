@@ -2,22 +2,27 @@
   "_comment": "스테이지의 수작업 기획. map.json 과 달리 손으로 고친다. 지금은 도구가 만든 초안이다.",
   "_auto": true,
   "theme": "barcelona",
+  "sight": {
+    "name": "콜럼버스 기념탑",
+    "kind": "obelisk",
+    "color": "8A8F99"
+  },
   "base": "river",
   "grade_target": 6.1,
-  "level": 0.261,
+  "level": 0.515,
   "balance": {
-    "ball_speed": 1110,
-    "paddle_width": 254,
-    "landmark_hp": 18,
-    "cell_hp_bonus": 0,
-    "drop_interval_start": 16.1,
-    "drop_interval_end": 7.3,
+    "ball_speed": 1216,
+    "paddle_width": 228,
+    "landmark_hp": 23,
+    "cell_hp_bonus": 1,
+    "drop_interval_start": 18.1,
+    "drop_interval_end": 8.6,
     "sky_items": {
       "multi": 3.0,
       "wide": 2.0,
       "fire": 2.0,
       "life": 0.5,
-      "narrow": 3.8,
+      "narrow": 4.5,
       "shield": 1.5,
       "wreck": 1.5
     }
@@ -115,14 +120,14 @@
   "walls": [
     {
       "around": [
-        271,
-        1318
+        1017,
+        771
       ],
       "gap_toward": [
-        0.3,
-        -1.0
+        -1.0,
+        -0.2
       ],
-      "gap_width": 179,
+      "gap_width": 159,
       "offset": 10,
       "thickness": 12,
       "radius": 240,

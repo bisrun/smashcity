@@ -2,6 +2,11 @@
   "_comment": "스테이지의 수작업 기획. map.json 과 달리 손으로 고친다. 지금은 도구가 만든 초안이다.",
   "_auto": true,
   "theme": "paris",
+  "sight": {
+    "name": "사크레쾨르",
+    "kind": "dome",
+    "color": "F2EFE6"
+  },
   "base": "road",
   "grade_target": 2.8,
   "level": 0.2,
@@ -113,8 +118,8 @@
     },
     {
       "at": [
-        1077,
-        2234
+        1039,
+        2233
       ],
       "type": "multi",
       "from": "열기구 (상상)"
@@ -123,8 +128,8 @@
   "walls": [
     {
       "around": [
-        606,
-        1120
+        910,
+        1513
       ],
       "gap_toward": [
         0.3,

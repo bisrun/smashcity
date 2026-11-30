@@ -2,22 +2,27 @@
   "_comment": "스테이지의 수작업 기획. map.json 과 달리 손으로 고친다. 지금은 도구가 만든 초안이다.",
   "_auto": true,
   "theme": "italy",
+  "sight": {
+    "name": "콜로세움",
+    "kind": "stadium",
+    "color": "D9C7A3"
+  },
   "base": "road",
   "grade_target": 5.6,
-  "level": 0.41,
+  "level": 0.856,
   "balance": {
-    "ball_speed": 1172,
-    "paddle_width": 239,
-    "landmark_hp": 21,
-    "cell_hp_bonus": 0,
-    "drop_interval_start": 17.3,
-    "drop_interval_end": 8.1,
+    "ball_speed": 1360,
+    "paddle_width": 194,
+    "landmark_hp": 31,
+    "cell_hp_bonus": 2,
+    "drop_interval_start": 20.8,
+    "drop_interval_end": 10.3,
     "sky_items": {
       "multi": 3.0,
       "wide": 2.0,
       "fire": 2.0,
       "life": 0.5,
-      "narrow": 4.2,
+      "narrow": 5.6,
       "shield": 1.5,
       "wreck": 1.5
     }
@@ -65,40 +70,16 @@
     },
     {
       "at": [
-        932,
-        997
-      ],
-      "type": "shield",
-      "from": "경찰서 Commisariato di Polizia Celio"
-    },
-    {
-      "at": [
-        1179,
-        1087
-      ],
-      "type": "wreck",
-      "from": "은행 Banca Popolare di Sondrio"
-    },
-    {
-      "at": [
-        1327,
-        1118
-      ],
-      "type": "wide",
-      "from": "주차장 Parking Labicana"
-    },
-    {
-      "at": [
-        550,
-        686
+        393,
+        754
       ],
       "type": "multi",
       "from": "열기구 (상상)"
     },
     {
       "at": [
-        1095,
-        1074
+        1084,
+        1142
       ],
       "type": "multi",
       "from": "열기구 (상상)"
@@ -110,27 +91,19 @@
       ],
       "type": "multi",
       "from": "열기구 (상상)"
-    },
-    {
-      "at": [
-        1034,
-        2218
-      ],
-      "type": "multi",
-      "from": "열기구 (상상)"
     }
   ],
   "walls": [
     {
       "around": [
-        447,
-        1544
+        757,
+        1245
       ],
       "gap_toward": [
-        0.3,
-        -1.0
+        0.2,
+        1.0
       ],
-      "gap_width": 167,
+      "gap_width": 132,
       "offset": 10,
       "thickness": 12,
       "radius": 240,

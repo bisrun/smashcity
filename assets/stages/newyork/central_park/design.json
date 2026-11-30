@@ -2,22 +2,27 @@
   "_comment": "스테이지의 수작업 기획. map.json 과 달리 손으로 고친다. 지금은 도구가 만든 초안이다.",
   "_auto": true,
   "theme": "newyork",
+  "sight": {
+    "name": "센트럴파크 타워",
+    "kind": "taper",
+    "color": "A9C6DE"
+  },
   "base": "river",
   "grade_target": 8.7,
-  "level": 0.682,
+  "level": 1.222,
   "balance": {
-    "ball_speed": 1286,
-    "paddle_width": 212,
-    "landmark_hp": 27,
-    "cell_hp_bonus": 1,
-    "drop_interval_start": 19.5,
-    "drop_interval_end": 9.4,
+    "ball_speed": 1513,
+    "paddle_width": 158,
+    "landmark_hp": 39,
+    "cell_hp_bonus": 2,
+    "drop_interval_start": 23.8,
+    "drop_interval_end": 12.1,
     "sky_items": {
       "multi": 3.0,
       "wide": 2.0,
       "fire": 2.0,
       "life": 0.5,
-      "narrow": 5.0,
+      "narrow": 6.7,
       "shield": 1.5,
       "wreck": 1.5
     }
@@ -57,22 +62,6 @@
     },
     {
       "at": [
-        440,
-        723
-      ],
-      "type": "life",
-      "from": "약국 Duane Reade"
-    },
-    {
-      "at": [
-        498,
-        724
-      ],
-      "type": "wide",
-      "from": "주차장"
-    },
-    {
-      "at": [
         383,
         702
       ],
@@ -86,27 +75,19 @@
       ],
       "type": "multi",
       "from": "열기구 (상상)"
-    },
-    {
-      "at": [
-        311,
-        1693
-      ],
-      "type": "multi",
-      "from": "열기구 (상상)"
     }
   ],
   "walls": [
     {
       "around": [
-        716,
-        1923
+        524,
+        1209
       ],
       "gap_toward": [
-        1.0,
-        -0.2
+        0.2,
+        1.0
       ],
-      "gap_width": 145,
+      "gap_width": 120,
       "offset": 10,
       "thickness": 12,
       "radius": 240,

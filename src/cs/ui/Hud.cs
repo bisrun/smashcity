@@ -1,0 +1,283 @@
+using System;
+using Godot;
+using GArray = Godot.Collections.Array;
+
+namespace SmashCity.Ui;
+
+/// 플레이 중 화면 위쪽의 표시. 스테이지, 점수, 남은 공, 목표, 콤보, 켜져 있는 아이템을 보여 준다.
+///
+/// 판정에는 관여하지 않는다. 장면이 매 프레임 ShowState()로 값을 넘겨 준다.
+public partial class Hud : Control
+{
+    private Label _score;
+    private Label _stage;
+    private HBoxContainer _lives;
+    private ProgressBar _goal;
+    private Label _goalText;
+    private PanelContainer _combo;
+    private HBoxContainer _chips;
+    private Label _toast;
+    private double _toastLeft;
+    private double _shownScore;
+    private int _targetScore;
+    private int _lastLives = -1;
+    private Label _fps;
+    private ColorRect _flash;
+    private ColorRect _dim;
+    private Label _cheer;
+    private Label _cheerSub;
+    private CpuParticles2D _confetti;
+
+    public override void _Ready()
+    {
+        Theme = UiKit.Theme();
+        SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        MouseFilter = MouseFilterEnum.Ignore;
+
+        // 화면 전체를 덮는 어둠과 번쩍임. 평소에는 보이지 않는다.
+        _dim = Cover(new Color(0.05f, 0.07f, 0.16f, 0.0f));
+        _flash = Cover(new Color(1, 1, 1, 0.0f));
+
+        PanelContainer bar = UiKit.Panel(UiKit.Paper, 34, 18);
+        bar.SetAnchorsAndOffsetsPreset(LayoutPreset.TopWide);
+        bar.OffsetLeft = 14;
+        bar.OffsetRight = -14;
+        bar.OffsetTop = 44;
+        bar.MouseFilter = MouseFilterEnum.Ignore;
+        AddChild(bar);
+        var rows = new VBoxContainer();
+        rows.AddThemeConstantOverride("separation", 8);
+        bar.AddChild(rows);
+
+        var top = new HBoxContainer();
+        top.AddThemeConstantOverride("separation", 12);
+        rows.AddChild(top);
+        PanelContainer stageChip = UiKit.Chip("", UiKit.Ink, Colors.White, 24);
+        _stage = stageChip.GetNode<Label>("Text");
+        top.AddChild(stageChip);
+        _score = UiKit.Label("0", 58);
+        _score.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        _score.HorizontalAlignment = HorizontalAlignment.Center;
+        top.AddChild(_score);
+        _lives = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.End, SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        _lives.AddThemeConstantOverride("separation", 6);
+        top.AddChild(_lives);
+
+        var mid = new HBoxContainer();
+        mid.AddThemeConstantOverride("separation", 12);
+        rows.AddChild(mid);
+        _goalText = UiKit.Label("", 22);
+        mid.AddChild(_goalText);
+        _goal = new ProgressBar
+        {
+            ShowPercentage = false,
+            CustomMinimumSize = new Vector2(0, 18),
+            SizeFlagsHorizontal = SizeFlags.ExpandFill,
+            SizeFlagsVertical = SizeFlags.ShrinkCenter,
+        };
+        _goal.AddThemeStyleboxOverride("background", UiKit.Box(new Color("E3E8EF"), 12));
+        _goal.AddThemeStyleboxOverride("fill", UiKit.Box(UiKit.Gold, 12));
+        mid.AddChild(_goal);
+        _combo = UiKit.Chip("x1.0", UiKit.Grey, Colors.White, 24);
+        mid.AddChild(_combo);
+
+        _chips = new HBoxContainer();
+        _chips.AddThemeConstantOverride("separation", 8);
+        rows.AddChild(_chips);
+
+        _toast = Banner(50, 0.3f, 1.3f, 16);
+
+        // 축하: 색종이와 큰 글자
+        _confetti = new CpuParticles2D
+        {
+            Emitting = false,
+            Amount = 160,
+            Lifetime = 3.2,
+            EmissionShape = CpuParticles2D.EmissionShapeEnum.Rectangle,
+            EmissionRectExtents = new Vector2(380, 10),
+            Direction = new Vector2(0, 1),
+            Spread = 35.0f,
+            Gravity = new Vector2(0, 520),
+            InitialVelocityMin = 120.0f,
+            InitialVelocityMax = 420.0f,
+            AngularVelocityMin = -360.0f,
+            AngularVelocityMax = 360.0f,
+            ScaleAmountMin = 10.0f,
+            ScaleAmountMax = 22.0f,
+            ColorInitialRamp = new Gradient
+            {
+                Offsets = new[] { 0.0f, 0.2f, 0.4f, 0.6f, 0.8f, 1.0f },
+                Colors = new[] { UiKit.Coral, UiKit.Gold, UiKit.Mint, UiKit.Sky, new Color("B58CF0"), new Color("FF8FB8") },
+            },
+        };
+        AddChild(_confetti);
+        _cheer = Banner(150, -0.08f, 0.92f, 34);
+        _cheerSub = Banner(54, 0.02f, 1.02f, 20);
+
+        _fps = UiKit.Label("", 18, new Color(0.08f, 0.13f, 0.24f, 0.55f));
+        _fps.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomRight);
+        _fps.OffsetLeft = -90;
+        _fps.OffsetTop = -34;
+        AddChild(_fps);
+    }
+
+    private ColorRect Cover(Color color)
+    {
+        var rect = new ColorRect { Color = color, MouseFilter = MouseFilterEnum.Ignore };
+        rect.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        AddChild(rect);
+        return rect;
+    }
+
+    /// 화면 가운데에 뜨는 큰 글자. 흰 테두리가 있고 처음에는 보이지 않는다.
+    private Label Banner(int size, float anchorTop, float anchorBottom, int outline)
+    {
+        Label l = UiKit.Label("", size);
+        l.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        l.AnchorTop = anchorTop;
+        l.AnchorBottom = anchorBottom;
+        l.HorizontalAlignment = HorizontalAlignment.Center;
+        l.VerticalAlignment = VerticalAlignment.Center;
+        l.AddThemeColorOverride("font_outline_color", Colors.White);
+        l.AddThemeConstantOverride("outline_size", outline);
+        l.Visible = false;
+        l.MouseFilter = MouseFilterEnum.Ignore;
+        AddChild(l);
+        return l;
+    }
+
+    /// 어느 도시의 몇 번째 스테이지인지.
+    public void SetStage(string city, int index, int total, string stageName) => _stage.Text = $"{city} {index}/{total} · {stageName}";
+
+    public override void _Process(double delta)
+    {
+        // 점수는 한 번에 바뀌지 않고 빠르게 세어 올라간다
+        if (Math.Abs(_shownScore - _targetScore) > 0.5)
+        {
+            _shownScore += (_targetScore - _shownScore) * Math.Min(1.0, delta * 12.0);
+            if (Math.Abs(_shownScore - _targetScore) < 6.0) _shownScore = _targetScore;
+            _score.Text = UiKit.Number((int)Math.Round(_shownScore, MidpointRounding.AwayFromZero));
+        }
+        _toastLeft -= delta;
+        if (_toastLeft <= 0.0) _toast.Visible = false;
+    }
+
+    /// 판의 지금 상태를 보여 준다.
+    /// goal 은 0~1 의 목표 진행도, effects 는 켜져 있는 것들의 [이름, 남은 초, 색] 목록이다.
+    public void ShowState(int score, int lives, double combo, bool fever, string goalName, double goal, GArray effects)
+    {
+        if (score != _targetScore)
+        {
+            if (score > _targetScore) Pop(_score, 1.18f);
+            _targetScore = score;
+        }
+        if (lives != _lastLives)
+        {
+            _lastLives = lives;
+            foreach (Node c in _lives.GetChildren()) c.QueueFree();
+            for (int i = 0; i < Math.Max(lives, 0); i++)
+            {
+                var dot = new Panel { CustomMinimumSize = new Vector2(26, 26) };
+                StyleBoxFlat sb = UiKit.Box(Colors.White, 13);
+                sb.SetBorderWidthAll(4);
+                sb.BorderColor = UiKit.Ink;
+                dot.AddThemeStyleboxOverride("panel", sb);
+                _lives.AddChild(dot);
+            }
+        }
+        _goalText.Text = goalName;
+        _goal.Value = Math.Clamp(goal, 0.0, 1.0) * 100.0;
+        _combo.GetNode<Label>("Text").Text = fever ? $"FEVER x{combo:0.0}" : $"x{combo:0.0}";
+        ((StyleBoxFlat)_combo.GetThemeStylebox("panel")).BgColor = fever ? UiKit.Coral : (combo > 1.05 ? UiKit.Gold : UiKit.Grey);
+
+        // 켜져 있는 아이템. 달라졌을 때만 다시 만든다.
+        int want = effects.Count;
+        while (_chips.GetChildCount() > want)
+        {
+            Node last = _chips.GetChild(_chips.GetChildCount() - 1);
+            _chips.RemoveChild(last);
+            last.QueueFree();
+        }
+        while (_chips.GetChildCount() < want) _chips.AddChild(UiKit.Chip("", UiKit.Sky, Colors.White, 22));
+        for (int i = 0; i < want; i++)
+        {
+            GArray effect = effects[i].AsGodotArray();
+            var chip = _chips.GetChild<PanelContainer>(i);
+            double left = effect[1].AsDouble();
+            chip.GetNode<Label>("Text").Text = left > 0.0 ? $"{effect[0].AsString()} {(int)Math.Ceiling(left)}" : effect[0].AsString();
+            ((StyleBoxFlat)chip.GetThemeStylebox("panel")).BgColor = effect[2].AsColor();
+        }
+        _chips.Visible = want > 0;
+    }
+
+    public void SetFps(int fps) => _fps.Text = $"{fps}fps";
+
+    /// 화면 전체가 한 번 번쩍인다.
+    public void Flash(Color color, double seconds)
+    {
+        _flash.Color = new Color(color, 0.85f);
+        _flash.CreateTween().TweenProperty(_flash, "color:a", 0.0, seconds).SetEase(Tween.EaseType.Out);
+    }
+
+    /// 화면을 어둡게 했다가 seconds 뒤에 되돌린다. 번개가 내리치는 동안 쓴다.
+    public void Darken(double seconds)
+    {
+        Tween tween = _dim.CreateTween();
+        tween.TweenProperty(_dim, "color:a", 0.42, 0.15);
+        tween.TweenInterval(seconds);
+        tween.TweenProperty(_dim, "color:a", 0.0, 0.5);
+    }
+
+    /// 판이 끝났음을 크게 알린다. 큰 글자가 튀어나오고, won 이면 색종이가 쏟아진다.
+    public void Celebrate(string text, string sub, bool won)
+    {
+        _toast.Visible = false;
+        _toastLeft = 0.0;
+        _cheer.Text = text;
+        // 긴 말("GAME OVER")은 화면 폭을 넘지 않게 줄인다
+        _cheer.AddThemeFontSizeOverride("font_size", text.Length > 6 ? 104 : 150);
+        _cheer.AddThemeColorOverride("font_color", won ? UiKit.Mint : UiKit.Coral);
+        _cheer.Visible = true;
+        _cheer.PivotOffset = _cheer.Size / 2.0f;
+        _cheer.Scale = Vector2.One * 0.2f;
+        Tween tween = _cheer.CreateTween();
+        tween.TweenProperty(_cheer, "scale", Vector2.One * 1.18f, 0.22).SetEase(Tween.EaseType.Out);
+        tween.TweenProperty(_cheer, "scale", Vector2.One, 0.14);
+        tween.TweenProperty(_cheer, "scale", Vector2.One * 1.05f, 0.5).SetTrans(Tween.TransitionType.Sine);
+        tween.TweenProperty(_cheer, "scale", Vector2.One, 0.5).SetTrans(Tween.TransitionType.Sine);
+        _cheerSub.Text = sub;
+        _cheerSub.Visible = true;
+        _cheerSub.Modulate = new Color(1, 1, 1, 0.0f);
+        Tween subTween = _cheerSub.CreateTween();
+        subTween.TweenInterval(0.4);
+        subTween.TweenProperty(_cheerSub, "modulate:a", 1.0, 0.3);
+        if (won)
+        {
+            _confetti.Position = new Vector2(Size.X / 2.0f, -20.0f);
+            _confetti.EmissionRectExtents = new Vector2(Size.X / 2.0f, 10.0f);
+            _confetti.Emitting = true;
+            Flash(Colors.White, 0.5);
+        }
+        else
+        {
+            _dim.CreateTween().TweenProperty(_dim, "color:a", 0.35, 0.6);
+        }
+    }
+
+    /// 화면 가운데에 잠깐 뜨는 한마디.
+    public void Say(string text)
+    {
+        _toast.Text = text;
+        _toast.Visible = true;
+        _toastLeft = 1.5;
+        Pop(_toast, 1.12f);
+    }
+
+    private static void Pop(Control node, float amount)
+    {
+        node.PivotOffset = node.Size / 2.0f;
+        Tween tween = node.CreateTween();
+        tween.TweenProperty(node, "scale", Vector2.One * amount, 0.06);
+        tween.TweenProperty(node, "scale", Vector2.One, 0.16);
+    }
+}

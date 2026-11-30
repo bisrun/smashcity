@@ -2,22 +2,27 @@
   "_comment": "스테이지의 수작업 기획. map.json 과 달리 손으로 고친다. 지금은 도구가 만든 초안이다.",
   "_auto": true,
   "theme": "hanok",
+  "sight": {
+    "name": "광화문",
+    "kind": "palace",
+    "color": "B5483A"
+  },
   "base": "road",
   "grade_target": 5.0,
-  "level": 0.784,
+  "level": 0.857,
   "balance": {
-    "ball_speed": 1329,
-    "paddle_width": 202,
-    "landmark_hp": 29,
-    "cell_hp_bonus": 1,
-    "drop_interval_start": 20.3,
-    "drop_interval_end": 9.9,
+    "ball_speed": 1360,
+    "paddle_width": 194,
+    "landmark_hp": 31,
+    "cell_hp_bonus": 2,
+    "drop_interval_start": 20.9,
+    "drop_interval_end": 10.3,
     "sky_items": {
       "multi": 3.0,
       "wide": 2.0,
       "fire": 2.0,
       "life": 0.5,
-      "narrow": 5.4
+      "narrow": 5.6
     }
   },
   "items": [
@@ -63,8 +68,8 @@
     },
     {
       "at": [
-        299,
-        690
+        382,
+        683
       ],
       "type": "multi",
       "from": "열기구 (상상)"
@@ -89,14 +94,14 @@
   "walls": [
     {
       "around": [
-        552,
-        1337
+        875,
+        1082
       ],
       "gap_toward": [
         0.2,
         1.0
       ],
-      "gap_width": 137,
+      "gap_width": 131,
       "offset": 10,
       "thickness": 12,
       "radius": 240,

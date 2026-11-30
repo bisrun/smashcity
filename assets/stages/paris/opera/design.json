@@ -2,22 +2,27 @@
   "_comment": "스테이지의 수작업 기획. map.json 과 달리 손으로 고친다. 지금은 도구가 만든 초안이다.",
   "_auto": true,
   "theme": "paris",
+  "sight": {
+    "name": "오페라 가르니에",
+    "kind": "dome",
+    "color": "7FB79A"
+  },
   "base": "river",
   "grade_target": 4.2,
-  "level": 0.269,
+  "level": 0.53,
   "balance": {
-    "ball_speed": 1113,
-    "paddle_width": 253,
-    "landmark_hp": 18,
-    "cell_hp_bonus": 0,
-    "drop_interval_start": 16.2,
-    "drop_interval_end": 7.3,
+    "ball_speed": 1223,
+    "paddle_width": 227,
+    "landmark_hp": 24,
+    "cell_hp_bonus": 1,
+    "drop_interval_start": 18.2,
+    "drop_interval_end": 8.7,
     "sky_items": {
       "multi": 3.0,
       "wide": 2.0,
       "fire": 2.0,
       "life": 0.5,
-      "narrow": 3.8,
+      "narrow": 4.6,
       "shield": 1.5,
       "wreck": 1.5
     }
@@ -81,14 +86,6 @@
     },
     {
       "at": [
-        201,
-        1172
-      ],
-      "type": "wide",
-      "from": "주차장 Madeleine Tronchet"
-    },
-    {
-      "at": [
         398,
         644
       ],
@@ -127,10 +124,10 @@
         1284
       ],
       "gap_toward": [
-        0.3,
-        -1.0
+        1.0,
+        -0.2
       ],
-      "gap_width": 178,
+      "gap_width": 158,
       "offset": 10,
       "thickness": 12,
       "radius": 240,

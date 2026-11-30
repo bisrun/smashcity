@@ -15,3 +15,9 @@
 /tools/stage_baker/.cache/
 .env
 .claude/settings.local.json
+
+# C#
+/bin/
+/obj/
+*.DotSettings.user
+.idea/
