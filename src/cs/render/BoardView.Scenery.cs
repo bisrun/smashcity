@@ -239,6 +239,34 @@ public partial class BoardView
         if (IsInsideTree()) GetTree().CreateTimer(1.4).Timeout += drops.QueueFree;
     }
 
+    /// 손끝이 닿은 자리의 물결. 강에서는 흰 물결이, 큰 도로에서는 옅은 먼지 고리가 퍼진다. tap 이면 조금 더 크다.
+    public void ShowRipple(Vector2 mapPos, bool tap)
+    {
+        bool road = _base == "road";
+        var mat = new StandardMaterial3D
+        {
+            AlbedoColor = road ? new Color(1.0f, 0.98f, 0.92f, 0.7f) : new Color(1, 1, 1, 0.75f),
+            ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+            Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+        };
+        var ring = new MeshInstance3D
+        {
+            Mesh = RippleMesh,
+            MaterialOverride = mat,
+            CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            Position = At(mapPos, 1.2f),
+        };
+        AddChild(ring);
+        float grow = tap ? 4.2f : 2.8f;
+        double time = tap ? 0.7 : 0.5;
+        Tween tween = ring.CreateTween();
+        tween.TweenProperty(ring, "scale", new Vector3(grow, 1.0f, grow), time).SetEase(Tween.EaseType.Out);
+        tween.Parallel().TweenProperty(mat, "albedo_color:a", 0.0, time);
+        tween.TweenCallback(Callable.From(ring.QueueFree));
+    }
+
+    private static readonly TorusMesh RippleMesh = new() { InnerRadius = 15.0f, OuterRadius = 19.0f, Rings = 24, RingSegments = 6 };
+
     /// 판을 둘러싼 풍경. 지도와 패들 사이를 강이나 큰 도로로 잇고, 판의 옆과 위는 풀밭과 언덕으로 감싼다.
     ///
     /// 강은 지도 쪽 강가(풀밭, 모래, 물거품)에서 시작해 깊어질수록 짙어지고, 화면 아래쪽 강가에서 끝난다.
@@ -249,7 +277,7 @@ public partial class BoardView
         bool road = _base == "road";
         float x0 = -Outside;
         float x1 = _w + Outside;
-        float bottom = -riverWidth - Outside;
+        float bottom = Math.Min(-riverWidth - Outside, nearBankY - 120.0f);
         float x = x0;
         while (x < x1)
         {

@@ -485,4 +485,18 @@ public partial class RunTests
         Check(view.HasRim, "둘레의 풍경을 그린다");
         view.Free();
     }
+
+    /// 강을 화면 끝까지 이어 그려도 판은 차려지고, 손끝 물결은 잠깐 떴다가 사라진다.
+    private void RiverReachesScreenEdge()
+    {
+        StageData jamsil = StageData.LoadFile("res://assets/stages/seoul/jamsil/map.json");
+        var view = new SmashCity.Render.BoardView();
+        Root.AddChild(view);
+        view.Build(jamsil, 760.0f, -690.0f - 700.0f);
+        int before = view.GetChildCount();
+        view.ShowRipple(new Vector2(400, -900), true);
+        view.ShowRipple(new Vector2(500, -900), false);
+        Check(view.GetChildCount() == before + 2, "손끝 물결이 생긴다");
+        view.QueueFree();
+    }
 }

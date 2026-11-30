@@ -127,7 +127,9 @@ public partial class Main : Node3D
         _board = new BoardView();
         if (Env("SMASHCITY_BADGE")) _board.BadgeStyle = OS.GetEnvironment("SMASHCITY_BADGE"); // 비교용: rim, plain, none
         AddChild(_board);
-        _board.Build(_stage, _river, Cfg("paddle_y") - Cfg("fall_margin"), design, _sim.CellMaxHp);
+        // 강(큰 도로)은 공을 잃는 선에서 끝나지 않고 화면 맨 아래까지 이어진다. 패들 아래는 엄지를 올려 두는 자리이고,
+        // 따로 꾸민 칸이 아니라 같은 물로 보이게 한다. 아래쪽 강가는 화면 밖에 둔다. 판정과는 무관하다.
+        _board.Build(_stage, _river, Cfg("paddle_y") - Cfg("fall_margin") - WaterBelow, design, _sim.CellMaxHp);
         _board.AddWalls(_sim.Walls, _sim.Gates);
         SetupCamera();
         SetupPaddleAndBall();
@@ -393,7 +395,6 @@ public partial class Main : Node3D
         _pauseButton.Visible = true;
         _lastResult = new GDict();
         _playing = true;
-        _hud.SetThumbZone((float)_settings.Values["thumb_zone"].AsDouble());
         if (!_autoplay) _hud.ShowDragHint((float)_settings.Values["thumb_zone"].AsDouble());
     }
 
@@ -401,6 +402,9 @@ public partial class Main : Node3D
     public override void _UnhandledInput(InputEvent e)
     {
         if (_sim == null || !_playing) return;
+        if (e is InputEventScreenTouch or InputEventScreenDrag) Ripple(e is InputEventScreenTouch t ? t.Position : ((InputEventScreenDrag)e).Position, e is InputEventScreenTouch);
+        else if (e is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } mb) Ripple(mb.Position, true);
+        else if (e is InputEventMouseMotion mm && (mm.ButtonMask & MouseButtonMask.Left) != 0) Ripple(mm.Position, false);
         if (e is InputEventScreenTouch touch)
         {
             Press(touch.Pressed, touch.Position.X);
@@ -418,6 +422,26 @@ public partial class Main : Node3D
             Drag(motion.Position.X);
         }
     }
+
+    /// 손끝이 닿은 물(도로)에 물결을 낸다. 끄는 동안에는 일정한 거리마다 하나씩 낸다. 그림일 뿐이다.
+    private void Ripple(Vector2 screen, bool tap)
+    {
+        if (_camera == null) return;
+        if (!tap && screen.DistanceTo(_lastRipple) < RippleGap) return;
+        _lastRipple = screen;
+        Vector3 from = _camera.ProjectRayOrigin(screen);
+        Vector3 dir = _camera.ProjectRayNormal(screen);
+        if (Math.Abs(dir.Y) < 0.001f) return;
+        Vector3 ground = from - dir * (from.Y / dir.Y);
+        var map = new Vector2(ground.X + (float)_stage.Width / 2.0f, (float)_stage.Height / 2.0f - ground.Z);
+        // 강(도로) 위에서만 낸다. 판 위를 눌렀을 때는 내지 않는다.
+        if (map.Y > -30.0f) return;
+        _board.ShowRipple(map, tap);
+    }
+
+    private const float WaterBelow = 700.0f;
+    private const float RippleGap = 46.0f;
+    private Vector2 _lastRipple = new(-999, -999);
 
     private void Press(bool pressed, float x)
     {
