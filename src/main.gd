@@ -16,20 +16,20 @@ const SfxScript := preload("res://src/audio/sfx.gd")
 const SessionScript := preload("res://src/ui/session.gd")
 const SettingsScript := preload("res://src/meta/settings_data.gd")
 const SCREENS := {
-	"login": preload("res://src/ui/screens/login_screen.gd"),
-	"menu": preload("res://src/ui/screens/menu_screen.gd"),
-	"regions": preload("res://src/ui/screens/regions_screen.gd"),
-	"settings": preload("res://src/ui/screens/settings_screen.gd"),
-	"dev": preload("res://src/ui/screens/dev_screen.gd"),
-	"title": preload("res://src/ui/screens/title_screen.gd"),
-	"crew": preload("res://src/ui/screens/crew_screen.gd"),
-	"trophies": preload("res://src/ui/screens/trophies_screen.gd"),
-	"ranking": preload("res://src/ui/screens/ranking_screen.gd"),
+	"login": preload("res://src/cs/ui/LoginScreen.cs"),
+	"menu": preload("res://src/cs/ui/MenuScreen.cs"),
+	"regions": preload("res://src/cs/ui/RegionsScreen.cs"),
+	"settings": preload("res://src/cs/ui/SettingsScreen.cs"),
+	"dev": preload("res://src/cs/ui/DevScreen.cs"),
+	"title": preload("res://src/cs/ui/TitleScreen.cs"),
+	"crew": preload("res://src/cs/ui/CrewScreen.cs"),
+	"trophies": preload("res://src/cs/ui/TrophiesScreen.cs"),
+	"ranking": preload("res://src/cs/ui/RankingScreen.cs"),
 }
 ## 다른 화면 위에 얹히는 판
 const SHEETS := {
-	"ready": preload("res://src/ui/screens/ready_screen.gd"),
-	"pause": preload("res://src/ui/screens/pause_screen.gd"),
+	"ready": preload("res://src/cs/ui/ReadyScreen.cs"),
+	"pause": preload("res://src/cs/ui/PauseScreen.cs"),
 }
 const ProgressionScript := preload("res://src/meta/progression.gd")
 ## 안드로이드의 뒤로 단추가 데려가는 곳. 없는 공간에서는 아무 일도 없다(플레이 중).
@@ -585,30 +585,30 @@ func _show(which: String) -> void:
 	_layer.add_child(_screen)
 	match which:
 		"login":
-			_screen.setup()
+			_screen.Setup()
 		"menu":
-			_screen.setup("%s %d/%d · %s" % [_city_name, _stage_index + 1, _stage_list.size(), _stage_name],
+			_screen.Setup("%s %d/%d · %s" % [_city_name, _stage_index + 1, _stage_list.size(), _stage_name],
 				"%s  LV %d" % [_save.display_name(), _prog.level_of(int(_save.profile["xp"]))], int(_save.profile["coins"]))
 		"title":
-			_screen.setup()
+			_screen.Setup()
 		"crew":
-			_screen.setup(_save, _prog, _cities)
+			_screen.Setup(_save, _prog, _cities)
 		"trophies":
-			_screen.setup(_cities, _save.cleared)
+			_screen.Setup(_cities, _save.cleared)
 		"ranking":
 			var at := 0
 			for i in _cities.size():
 				if _cities[i]["stages"] == _stage_list:
 					at = i
-			_screen.setup(_cities, _save, at)
+			_screen.Setup(_cities, _save, at)
 		"regions":
-			_screen.setup(_cities, _save.cleared)
+			_screen.Setup(_cities, _save.cleared)
 		"settings":
-			_screen.setup(_settings, _save.account, String(ProjectSettings.get_setting("application/config/version", "")))
-			_screen.changed.connect(_apply_settings)
+			_screen.Setup(_settings, _save.account, String(ProjectSettings.get_setting("application/config/version", "")))
+			_screen.Changed.connect(_apply_settings)
 		"dev":
-			_screen.setup(_cities, _save.cleared, _stage_info())
-	_screen.go.connect(_on_go)
+			_screen.Setup(_cities, _save.cleared, _stage_info())
+	_screen.Go.connect(_on_go)
 
 
 ## 화면이 알려 온 일을 처리한다.
@@ -674,7 +674,7 @@ func _open_sheet(which: String) -> void:
 	_close_sheet()
 	_sheet = SHEETS[which].new()
 	_layer.add_child(_sheet)
-	_sheet.go.connect(_on_go)
+	_sheet.Go.connect(_on_go)
 
 
 ## 출발 준비. 스테이지 지도에서 PLAY 를 누르면 뜬다.
@@ -688,7 +688,7 @@ func _show_ready() -> void:
 		var count = _save.gear_count(String(g["id"]))
 		if count > 0:
 			owned.append({"id": g["id"], "name": g["name"], "about": g["about"], "count": count})
-	_sheet.setup({"title": "%s %d · %s" % [_city_name, _stage_index + 1, _stage_name], "grade": design.get("grade_target", "?"),
+	_sheet.Setup({"title": "%s %d · %s" % [_city_name, _stage_index + 1, _stage_name], "grade": design.get("grade_target", "?"),
 		"best": _save.best(_stage_id), "ride": "BUS" if _base == "road" else "SHIP", "top": _save.top(_stage_id, 3), "gear": owned})
 
 
@@ -700,7 +700,7 @@ func _pause() -> void:
 	_drag_from = NAN
 	_pause_button.visible = false
 	_open_sheet("pause")
-	_sheet.setup("%s %d · %s" % [_city_name, _stage_index + 1, _stage_name])
+	_sheet.Setup("%s %d · %s" % [_city_name, _stage_index + 1, _stage_name])
 
 
 ## 스테이지를 골라 들어간다. 지금 떠 있는 스테이지면 화면만 바꾸고, 아니면 장면을 다시 부른다.
@@ -749,10 +749,10 @@ func _notification(what: int) -> void:
 	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
 		return
 	# 얹힌 판과 단계가 있는 화면은 스스로 한 단계 물러난다
-	if _sheet != null and _sheet.has_method("back"):
-		_sheet.back()
-	elif _screen != null and _screen.has_method("back"):
-		_screen.back()
+	if _sheet != null and _sheet.has_method("Back"):
+		_sheet.Back()
+	elif _screen != null and _screen.has_method("Back"):
+		_screen.Back()
 	elif _playing:
 		_pause()
 	elif BACK_TO.has(Session.screen):

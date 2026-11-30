@@ -672,17 +672,17 @@ func _test_save_data_ranks_scores() -> void:
 
 ## 설정 화면에 숨긴 동작: 위쪽 띠를 왼쪽에서 오른쪽으로 끌고 오른쪽 위를 빠르게 열 번 두드린다.
 func _gesture_run(drag: bool, taps: int, gap: float, tap_at: Vector2) -> bool:
-	var g: SecretGesture = load("res://src/ui/secret_gesture.gd").new()
+	var g = load("res://src/cs/ui/SecretGesture.cs").new()
 	var size := Vector2(720, 1600)
 	var now := 10.0
 	if drag:
-		g.press(Vector2(60, 120))
-		g.release(Vector2(640, 140), size, now)
+		g.Press(Vector2(60, 120))
+		g.Release(Vector2(640, 140), size, now)
 	var opened := false
 	for i in taps:
 		now += gap
-		g.press(tap_at)
-		opened = g.release(tap_at, size, now) or opened
+		g.Press(tap_at)
+		opened = g.Release(tap_at, size, now) or opened
 	return opened
 
 
@@ -695,13 +695,13 @@ func _test_secret_gesture_opens_dev_room() -> void:
 	_check(not _gesture_run(true, 10, 0.15, Vector2(100, 100)), "왼쪽 위를 두드리면 열리지 않는다")
 	_check(not _gesture_run(true, 10, 0.15, Vector2(650, 900)), "화면 가운데를 두드리면 열리지 않는다")
 	# 오른쪽에서 왼쪽으로 끈 것은 치지 않는다
-	var g: SecretGesture = load("res://src/ui/secret_gesture.gd").new()
-	g.press(Vector2(640, 120))
-	g.release(Vector2(60, 120), Vector2(720, 1600), 1.0)
+	var g = load("res://src/cs/ui/SecretGesture.cs").new()
+	g.Press(Vector2(640, 120))
+	g.Release(Vector2(60, 120), Vector2(720, 1600), 1.0)
 	var opened := false
 	for i in 10:
-		g.press(corner)
-		opened = g.release(corner, Vector2(720, 1600), 1.2 + i * 0.1) or opened
+		g.Press(corner)
+		opened = g.Release(corner, Vector2(720, 1600), 1.2 + i * 0.1) or opened
 	_check(not opened, "반대로 끌면 열리지 않는다")
 
 
@@ -761,9 +761,9 @@ func _test_screens_build() -> void:
 	var went: Array = []
 	var note := func(to: String, arg: String) -> void: went.append(to + ":" + arg)
 
-	var login: Control = load("res://src/ui/screens/login_screen.gd").new()
-	login.setup()
-	login.go.connect(note)
+	var login: Control = load("res://src/cs/ui/LoginScreen.cs").new()
+	login.Setup()
+	login.Go.connect(note)
 	var found: Array = []
 	_buttons(login, found)
 	_check(found.size() == 2, "로그인 화면에 단추가 둘 있다")
@@ -772,10 +772,10 @@ func _test_screens_build() -> void:
 	_check(went == ["login_done:guest", "login_done:guest"], "지금은 어느 단추를 눌러도 게스트로 지나간다")
 	login.free()
 
-	var menu: Control = load("res://src/ui/screens/menu_screen.gd").new()
-	menu.setup("서울 1/10 · 잠실", "CAPTAIN  LV 1", 120)
+	var menu: Control = load("res://src/cs/ui/MenuScreen.cs").new()
+	menu.Setup("서울 1/10 · 잠실", "CAPTAIN  LV 1", 120)
 	went.clear()
-	menu.go.connect(note)
+	menu.Go.connect(note)
 	found = []
 	_buttons(menu, found)
 	for b: Button in found:
@@ -784,10 +784,10 @@ func _test_screens_build() -> void:
 		_check(went.has(to), "메인 메뉴에서 %s 로 갈 수 있다" % to)
 	menu.free()
 
-	var regions: Control = load("res://src/ui/screens/regions_screen.gd").new()
-	regions.setup(cities, cleared)
+	var regions: Control = load("res://src/cs/ui/RegionsScreen.cs").new()
+	regions.Setup(cities, cleared)
 	went.clear()
-	regions.go.connect(note)
+	regions.Go.connect(note)
 	found = []
 	_buttons(regions, found)
 	_check(found.size() == 2, "처음에는 첫 지역만 열려 있다 (첫 지역과 BACK)")
@@ -796,8 +796,8 @@ func _test_screens_build() -> void:
 	regions.free()
 	for s: Dictionary in cities[0]["stages"]:
 		cleared.append(String(s["id"]))
-	regions = load("res://src/ui/screens/regions_screen.gd").new()
-	regions.setup(cities, cleared)
+	regions = load("res://src/cs/ui/RegionsScreen.cs").new()
+	regions.Setup(cities, cleared)
 	found = []
 	_buttons(regions, found)
 	_check(found.size() == 3, "첫 지역을 다 깨면 둘째 지역이 열린다")
@@ -805,8 +805,8 @@ func _test_screens_build() -> void:
 
 	var path := "user://test_settings_screen.json"
 	var settings = load("res://src/meta/settings_data.gd").open(path)
-	var options: Control = load("res://src/ui/screens/settings_screen.gd").new()
-	options.setup(settings, "guest", "0.0.0")
+	var options: Control = load("res://src/cs/ui/SettingsScreen.cs").new()
+	options.Setup(settings, "guest", "0.0.0")
 	found = []
 	_buttons(options, found)
 	var before := bool(settings.values["vibrate"])
@@ -818,10 +818,10 @@ func _test_screens_build() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 	# 개발자 창은 단계로 나뉜다: 처음 → 지역 → 스테이지
-	var dev: Control = load("res://src/ui/screens/dev_screen.gd").new()
-	dev.setup(cities, cleared, {})
+	var dev: Control = load("res://src/cs/ui/DevScreen.cs").new()
+	dev.Setup(cities, cleared, {})
 	went.clear()
-	dev.go.connect(note)
+	dev.Go.connect(note)
 	found = []
 	_buttons(dev, found)
 	_check(found.size() == 2 and found[0].text.begins_with("STAGE JUMP"), "개발자 창의 처음에는 스테이지 바로가기가 있다")
@@ -836,10 +836,10 @@ func _test_screens_build() -> void:
 	_check(found.size() == last.size() + 1, "지역을 누르면 그 지역의 스테이지가 나온다")
 	found[last.size() - 1].pressed.emit()
 	_check(went == ["dev_stage:" + String(last[last.size() - 1]["id"])], "스테이지를 누르면 그 스테이지로 들어간다")
-	dev.back()
-	dev.back()
+	dev.Back()
+	dev.Back()
 	_check(went.size() == 1, "뒤로 가면 한 단계씩 물러난다")
-	dev.back()
+	dev.Back()
 	_check(went[went.size() - 1] == "settings:", "처음 단계에서 뒤로 가면 설정으로 나간다")
 	dev.free()
 
@@ -918,9 +918,9 @@ func _test_more_screens_build() -> void:
 	var note := func(to: String, arg: String) -> void: went.append(to + ":" + arg)
 	var found: Array = []
 
-	var ready: Control = load("res://src/ui/screens/ready_screen.gd").new()
-	ready.setup({"title": "서울 1 · 잠실", "grade": 1.0, "best": 1200, "ride": "SHIP", "top": [], "gear": [{"id": "shield", "name": "SHIELD", "about": "", "count": 2}]})
-	ready.go.connect(note)
+	var ready: Control = load("res://src/cs/ui/ReadyScreen.cs").new()
+	ready.Setup({"title": "서울 1 · 잠실", "grade": 1.0, "best": 1200, "ride": "SHIP", "top": [], "gear": [{"id": "shield", "name": "SHIELD", "about": "", "count": 2}]})
+	ready.Go.connect(note)
 	_buttons(ready, found)
 	for b: Button in found:
 		if b.text.begins_with("SHIELD") or b.text == "START":
@@ -928,10 +928,10 @@ func _test_more_screens_build() -> void:
 	_check(went == ["start:shield"], "출발 준비에서 고른 출발 아이템을 가지고 시작한다")
 	ready.free()
 
-	var pause: Control = load("res://src/ui/screens/pause_screen.gd").new()
-	pause.setup("서울 1 · 잠실")
+	var pause: Control = load("res://src/cs/ui/PauseScreen.cs").new()
+	pause.Setup("서울 1 · 잠실")
 	went.clear()
-	pause.go.connect(note)
+	pause.Go.connect(note)
 	found = []
 	_buttons(pause, found)
 	for b: Button in found:
@@ -939,11 +939,11 @@ func _test_more_screens_build() -> void:
 	_check(went == ["resume:", "retry:", "home:"], "일시정지에서 계속, 다시 하기, 나가기를 고른다")
 	pause.free()
 
-	var crew: Control = load("res://src/ui/screens/crew_screen.gd").new()
-	crew.setup(save, prog, cities)
+	var crew: Control = load("res://src/cs/ui/CrewScreen.cs").new()
+	crew.Setup(save, prog, cities)
 	for tab in 4:
-		crew._open(tab)
-	crew._open(2)
+		crew.Open(tab)
+	crew.Open(2)
 	found = []
 	_buttons(crew, found)
 	for b: Button in found:
@@ -954,7 +954,7 @@ func _test_more_screens_build() -> void:
 	for g: Dictionary in prog.data["gear"]:
 		owned += save.gear_count(String(g["id"]))
 	_check(owned == 1 and int(save.profile["coins"]) < 500, "CREW 의 GEAR 에서 코인으로 출발 아이템을 산다")
-	crew._open(1)
+	crew.Open(1)
 	found = []
 	_buttons(crew, found)
 	var open_bus := 0
@@ -965,22 +965,22 @@ func _test_more_screens_build() -> void:
 	crew.free()
 
 	var cleared: Array[String] = [String(cities[0]["stages"][0]["id"])]
-	var trophies: Control = load("res://src/ui/screens/trophies_screen.gd").new()
-	trophies.setup(cities, cleared)
+	var trophies: Control = load("res://src/cs/ui/TrophiesScreen.cs").new()
+	trophies.Setup(cities, cleared)
 	trophies.free()
-	var ranking: Control = load("res://src/ui/screens/ranking_screen.gd").new()
-	ranking.setup(cities, save, 0)
-	ranking._open(-1)
-	_check(ranking._region == cities.size() - 1, "순위는 지역을 넘기면 끝에서 처음으로 돈다")
+	var ranking: Control = load("res://src/cs/ui/RankingScreen.cs").new()
+	ranking.Setup(cities, save, 0)
+	ranking.Open(-1)
+	_check(ranking.Region == cities.size() - 1, "순위는 지역을 넘기면 끝에서 처음으로 돈다")
 	ranking.free()
 	# 시작 화면은 어디를 눌러도 넘어가야 한다. 화면 안의 어떤 부품도 누름을 삼키면 안 된다.
-	var title: Control = load("res://src/ui/screens/title_screen.gd").new()
-	title.setup()
+	var title: Control = load("res://src/cs/ui/TitleScreen.cs").new()
+	title.Setup()
 	var blockers: Array = []
 	_stoppers(title, blockers)
 	_check(blockers.is_empty(), "시작 화면에 누름을 삼키는 부품이 없다 (%d개)" % blockers.size())
 	went.clear()
-	title.go.connect(note)
+	title.Go.connect(note)
 	var press := InputEventMouseButton.new()
 	press.button_index = MOUSE_BUTTON_LEFT
 	press.pressed = true
@@ -988,8 +988,8 @@ func _test_more_screens_build() -> void:
 	_check(went == ["title_done:"], "시작 화면은 누르면 넘어간다")
 	title.free()
 	# 다른 화면의 바탕도 누름을 삼키지 않는다. 화면 자신이 받아 뒤의 것을 가린다.
-	var any: Control = load("res://src/ui/screens/login_screen.gd").new()
-	any.setup()
+	var any: Control = load("res://src/cs/ui/LoginScreen.cs").new()
+	any.Setup()
 	_check(any.mouse_filter == Control.MOUSE_FILTER_STOP and (any.get_child(0) as Control).mouse_filter == Control.MOUSE_FILTER_IGNORE, "화면은 누름을 직접 받고 바탕은 받지 않는다")
 	any.free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
