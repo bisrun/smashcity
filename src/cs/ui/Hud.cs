@@ -27,6 +27,7 @@ public partial class Hud : Control
     private Label _cheer;
     private Label _cheerSub;
     private CpuParticles2D _confetti;
+    private Label _dragHint;
 
     public override void _Ready()
     {
@@ -86,6 +87,15 @@ public partial class Hud : Control
         rows.AddChild(_chips);
 
         _toast = Banner(50, 0.3f, 1.3f, 16);
+        // 조작 띠의 안내. 판이 시작될 때 잠깐 떴다 사라진다.
+        _dragHint = UiKit.Label("◀   DRAG HERE   ▶", 34, new Color(1, 1, 1, 0.95f));
+        _dragHint.HorizontalAlignment = HorizontalAlignment.Center;
+        _dragHint.VerticalAlignment = VerticalAlignment.Center;
+        _dragHint.AddThemeColorOverride("font_outline_color", new Color(0.08f, 0.13f, 0.24f, 0.6f));
+        _dragHint.AddThemeConstantOverride("outline_size", 10);
+        _dragHint.MouseFilter = MouseFilterEnum.Ignore;
+        _dragHint.Visible = false;
+        AddChild(_dragHint);
 
         // 축하: 색종이와 큰 글자
         _confetti = new CpuParticles2D
@@ -262,6 +272,23 @@ public partial class Hud : Control
         {
             _dim.CreateTween().TweenProperty(_dim, "color:a", 0.35, 0.6);
         }
+    }
+
+    /// 패들 아래의 조작 띠에 "여기를 끄세요"를 잠깐 띄운다. share 는 조작 띠가 화면 높이에서 차지하는 몫이다. 띠가 없으면 띄우지 않는다.
+    public void ShowDragHint(float share)
+    {
+        if (share <= 0.01f) return;
+        _dragHint.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        _dragHint.AnchorTop = 1.0f - share;
+        _dragHint.AnchorBottom = 1.0f;
+        _dragHint.OffsetTop = 0;
+        _dragHint.OffsetBottom = 0;
+        _dragHint.Visible = true;
+        _dragHint.Modulate = Colors.White;
+        Tween tween = _dragHint.CreateTween();
+        tween.TweenInterval(2.2);
+        tween.TweenProperty(_dragHint, "modulate:a", 0.0, 0.8);
+        tween.TweenCallback(Callable.From(() => _dragHint.Visible = false));
     }
 
     /// 화면 가운데에 잠깐 뜨는 한마디.

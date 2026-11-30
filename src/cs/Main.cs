@@ -393,6 +393,7 @@ public partial class Main : Node3D
         _pauseButton.Visible = true;
         _lastResult = new GDict();
         _playing = true;
+        if (!_autoplay) _hud.ShowDragHint((float)_settings.Values["thumb_zone"].AsDouble());
     }
 
     /// 패들은 손가락이 닿은 자리로 튀지 않는다. 닿은 곳을 기준으로 끈 만큼만 움직인다.
@@ -496,6 +497,8 @@ public partial class Main : Node3D
         double volume = _settings.Values["sound"].AsDouble();
         AudioServer.SetBusMute(0, volume <= 0.01);
         AudioServer.SetBusVolumeDb(0, (float)Mathf.LinearToDb(Math.Max(volume, 0.01)));
+        // 조작 띠의 높이가 바뀌었으면 화면을 다시 맞춘다
+        FrameCamera();
     }
 
     private void Buzz(int milliseconds)

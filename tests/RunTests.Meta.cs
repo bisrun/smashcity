@@ -423,4 +423,35 @@ public partial class RunTests
         Check(found[0].Text.Contains("REPLAY") && went.Count == 1 && went[0] == "stage:" + IdOf(seoul[0]), "다 깬 지역을 고르면 그 지역의 첫 스테이지로 들어간다");
         regions.Free();
     }
+
+    /// 카메라는 패들 아래에 엄지를 올려 둘 조작 띠를 남긴다. 판은 HUD 와 조작 띠 사이에 다 들어온다.
+    private void CameraLeavesThumbZone()
+    {
+        const float width = 1478.0f, height = 2628.0f, river = 760.0f, aspect = 2400.0f / 1080.0f, hud = 0.13f;
+        float e = Mathf.DegToRad(58.0f);
+        float sin = Mathf.Sin(e);
+        foreach (float thumb in new[] { 0.0f, 0.12f, 0.18f })
+        {
+            CameraFrame.Result f = CameraFrame.Compute(width, height, river, aspect, hud, thumb, e);
+            float visibleV = f.Size * aspect;
+            // 화면 아래에서 잰 자리(화면 높이에 대한 몫). 바닥의 z 가 클수록 화면 아래다.
+            float FromBottom(float z) => 0.5f - (z - f.TargetZ) * sin / visibleV;
+            float riverBottom = FromBottom(height / 2.0f + river);
+            float boardTop = FromBottom(-height / 2.0f);
+            Check(Mathf.IsEqualApprox(riverBottom, thumb, 0.001f), $"강의 아래 끝이 조작 띠 바로 위에 온다 (띠 {thumb}, 실제 {riverBottom:0.000})");
+            Check(boardTop <= 1.0f - hud + 0.001f, $"판의 위 끝이 HUD 아래에 들어온다 (띠 {thumb}, 위 끝 {boardTop:0.000})");
+            Check(f.Size >= width, "판의 가로가 다 보인다");
+        }
+        float plain = CameraFrame.Compute(width, height, river, aspect, hud, 0.0f, e).Size;
+        float lifted = CameraFrame.Compute(width, height, river, aspect, hud, 0.12f, e).Size;
+        Check(lifted > plain, "조작 띠를 두면 그만큼 판이 작게 보인다");
+
+        const string path = "user://test_thumb.json";
+        Remove(path);
+        SettingsData s = OpenSettings(path);
+        Check(Mathf.IsEqualApprox(s.Values["thumb_zone"].AsDouble(), 0.12), "조작 띠는 처음부터 켜져 있다");
+        s.Put("thumb_zone", 0.9);
+        Check(OpenSettings(path).Values["thumb_zone"].AsDouble() <= SettingsData.ThumbZoneMax, "조작 띠는 한도를 넘지 않는다");
+        Remove(path);
+    }
 }
