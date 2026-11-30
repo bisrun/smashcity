@@ -117,7 +117,8 @@ Unity로 돌아갈 이유가 되는 경우는 둘이다. 광고 수익이 사업
 | 4a | UI 화면 열한 개와 공용 부품 (`src/cs/ui/`) | 끝 |
 | 4b | 플레이 중 표시 (`Hud.cs`), 스테이지 지도 (`StageMapScreen.cs`) | 끝. `src/ui`에 남은 GDScript는 `session.gd`뿐이고 본체와 함께 옮긴다 |
 | 4c | 스테이지 읽기 (`StageData.cs`), 그리는 코드 (`src/cs/render/BoardView*.cs`, `ModelLibrary.cs`), 소리 (`Sfx.cs`) | 끝. 그리는 코드는 길어서 여섯 파일로 나눴다 |
-| 4d | 본체 (`src/main.gd`), 테스트 (`tests/run_tests.gd`), 맵 에디터의 판정 덤프 (`tools/map_editor/dump.gd`) | 시작 전 |
+| 4d | 본체 (`src/cs/Main*.cs`, `Session.cs`) | 끝 |
+| 4e | 테스트 (`tests/run_tests.gd`), 맵 에디터의 판정 덤프 (`tools/map_editor/dump.gd`) | 시작 전 |
 | 5 | C# 식 이름으로 바꾸고 GDScript에 남긴 얇은 파일을 지운다 | 시작 전 |
 
 판정을 옮긴 결과(2026-11-30):

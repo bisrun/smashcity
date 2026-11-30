@@ -82,7 +82,7 @@ public partial class ReadyScreen : BaseScreen
             b.Modulate = id == _gear ? Colors.White : new Color(0.62f, 0.66f, 0.72f);
     }
 
-    public bool Back()
+    public override bool Back()
     {
         Emit("close");
         return true;

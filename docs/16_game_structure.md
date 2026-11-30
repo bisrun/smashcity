@@ -170,9 +170,9 @@ CREW의 탭은 CAPTAIN(내 정보), RIDES(탈것과 꾸밈), GEAR(소지품), RE
 ## 구현 구조
 
 - 공간 하나가 화면 하나다. `src/cs/ui/` 아래에 공간마다 C# 클래스를 둔다(`MenuScreen.cs` 등). 화면은 스스로 다른 공간을 열지 않고 어디로 가려는지만 알린다.
-- 지금은 `src/main.gd`가 그 알림을 받아 화면을 바꾼다. 스테이지를 바꿀 때는 장면을 다시 부르며, 다시 부른 뒤에 보여 줄 공간과 스테이지는 `src/ui/session.gd`에 적어 둔다.
-- 화면이 더 늘면 전환을 따로 떼어 낸다(`src/ui/navigator.gd`). `src/main.gd`에는 판 진행만 남긴다.
-- 설정은 `src/meta/settings_data.gd`가 `user://settings.json`에 남긴다.
+- 본체(`src/cs/Main.Screens.cs`)가 그 알림을 받아 화면을 바꾼다. 스테이지를 바꿀 때는 장면을 다시 부르며, 다시 부른 뒤에 보여 줄 공간과 스테이지는 `src/cs/Session.cs`에 적어 둔다.
+- 화면이 더 늘면 전환을 따로 떼어 낸다.
+- 설정은 `src/cs/SettingsData.cs`가 `user://settings.json`에 남긴다.
 - 판정(`src/sim`)은 이 구조를 모른다. 화면은 스테이지 id와 시작 설정을 넘기고 결과를 돌려받는다.
 
 ## 만드는 순서

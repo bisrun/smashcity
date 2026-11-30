@@ -26,7 +26,7 @@ public partial class PauseScreen : BaseScreen
         v.AddChild(Link(UiKit.Button("HOME", UiKit.Ink, 36), "home"));
     }
 
-    public bool Back()
+    public override bool Back()
     {
         Emit("resume");
         return true;

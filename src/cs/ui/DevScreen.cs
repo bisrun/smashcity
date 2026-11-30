@@ -98,7 +98,7 @@ public partial class DevScreen : BaseScreen
     }
 
     /// 한 단계 위로 간다. 처음 단계에서는 설정으로 나간다.
-    public bool Back()
+    public override bool Back()
     {
         if (_at == -2) Emit("settings");
         else Open(_at >= 0 ? -1 : -2);

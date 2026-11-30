@@ -11,6 +11,9 @@ public partial class BaseScreen : Control
 
     protected void Emit(string to, string arg = "") => EmitSignal(SignalName.Go, to, arg);
 
+    /// 안드로이드의 뒤로 단추를 눌렀다. 화면이 스스로 한 단계 물러났으면 true. 아니면 본체가 위 공간으로 보낸다.
+    public virtual bool Back() => false;
+
     /// 화면을 가득 채우고 바탕색을 깐다. 바탕색의 알파가 낮으면 뒤의 도시가 비친다.
     protected void Fill(Color bg)
     {
