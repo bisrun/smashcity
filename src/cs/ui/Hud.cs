@@ -234,6 +234,8 @@ public partial class Hud : Control
         _toast.Visible = false;
         _toastLeft = 0.0;
         _cheer.Text = text;
+        // 긴 말("GAME OVER")은 화면 폭을 넘지 않게 줄인다
+        _cheer.AddThemeFontSizeOverride("font_size", text.Length > 6 ? 104 : 150);
         _cheer.AddThemeColorOverride("font_color", won ? UiKit.Mint : UiKit.Coral);
         _cheer.Visible = true;
         _cheer.PivotOffset = _cheer.Size / 2.0f;
