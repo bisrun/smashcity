@@ -55,7 +55,7 @@ public partial class Sfx : Node
         p.Play();
     }
 
-    /// 모든 효과음을 만들어 돌려준다. 이름 → AudioStreamWAV. GDScript 테스트가 부른다.
+    /// 모든 효과음을 만들어 돌려준다. 이름 → AudioStreamWAV. 테스트가 읽는다.
     public static GDict BuildAll()
     {
         var d = new GDict();

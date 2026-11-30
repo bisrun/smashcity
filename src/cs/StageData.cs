@@ -74,28 +74,6 @@ public partial class StageData : RefCounted
     /// 명소가 선 자리. 없으면 null.
     public StageSight Sight;
 
-    // 아래 넷은 아직 GDScript 로 남은 본체와 테스트가 읽는 길이다. C# 의 배열은 GDScript 에서 바로 읽지 못한다. 그쪽을 옮기면 없앤다.
-    private GArray _cellDicts;
-
-    /// 셀들을 {points, hp, landmark, empty, solid} 사전의 목록으로 돌려준다.
-    public GArray CellList()
-    {
-        if (_cellDicts != null) return _cellDicts;
-        _cellDicts = new GArray();
-        foreach (StageCell c in Cells)
-            _cellDicts.Add(new GDict { { "points", c.Points }, { "hp", c.Hp }, { "landmark", c.Landmark }, { "empty", c.Empty }, { "solid", c.Solid } });
-        return _cellDicts;
-    }
-
-    public int BuildingCount() => Buildings.Length;
-
-    public int LakeCount() => Lakes.Length;
-
-    public int CorridorCount() => Corridors.Length;
-
-    /// 명소의 자리를 {at, solid, target} 사전으로 돌려준다. 없으면 빈 사전.
-    public GDict SightDict() => Sight == null ? new GDict() : new GDict { { "at", Sight.At }, { "solid", Sight.Solid }, { "target", Sight.Target } };
-
     /// 파일을 읽는다. 못 읽으면 null.
     public static StageData LoadFile(string path)
     {

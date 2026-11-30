@@ -205,27 +205,6 @@ public partial class BoardView : Node3D
     private readonly List<float> _sink = new();
     private readonly List<int> _maxTier = new();
 
-    // 아래 셋은 아직 GDScript 로 남은 본체와 테스트가 부르는 길이다. 그쪽을 옮기면 없앤다.
-    public int CellNodeCount() => CellNodes.Count;
-
-    public static string[] SightKindList() => SightKinds;
-
-    /// 판을 꾸미는 데 쓰는 모델의 이름들. 테스트가 모두 읽히는지 본다.
-    public static string[] DecorModelNames()
-    {
-        var names = new List<string>();
-        foreach (string[] group in new[] { ModelLibrary.RoundTrees, ModelLibrary.PointedTrees, ModelLibrary.Bushes, ModelLibrary.Flowers, ModelLibrary.Rocks, ModelLibrary.Parasols })
-            names.AddRange(group);
-        return names.ToArray();
-    }
-
-    /// 가져온 모델을 {points, colors, half} 사전으로 돌려준다. 못 읽으면 빈 사전.
-    public static GDict ModelDict(string name)
-    {
-        Model m = ModelLibrary.Get(name);
-        return m == null ? new GDict() : new GDict { { "points", m.Points }, { "colors", m.Colors }, { "half", m.Half } };
-    }
-
     /// 명소가 섰는지. 테스트가 읽는다.
     public bool HasSight => !float.IsPositiveInfinity(_sightTop.X);
     /// 명소 모형의 꼭대기 높이. 명소가 없으면 0.

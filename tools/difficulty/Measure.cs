@@ -59,8 +59,10 @@ public partial class Measure : SceneTree
             line.Append($"\"runs\":{runs}}}");
             GD.Print(line.ToString());
         }
-        Quit();
     }
+
+    /// 첫 프레임에 끝낸다. _Initialize 안에서 바로 끝내면 엔진이 정리 도중에 비정상 종료한다.
+    public override bool _Process(double delta) => true;
 
     private static string Row(string name, StageData stage, GDict baseCfg, GDict design, Bot bot, int runs)
     {
