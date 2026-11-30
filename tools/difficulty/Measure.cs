@@ -44,11 +44,10 @@ public partial class Measure : SceneTree
                     if (s.AsGodotDictionary()["ready"].AsBool()) ids.Add(s.AsGodotDictionary()["id"].AsString());
         }
         GDict baseCfg = Balance.Load();
-        var stageData = GD.Load<GDScript>("res://src/data/stage_data.gd");
         foreach (string id in ids)
         {
             string dir = $"res://assets/stages/{id}/";
-            var stage = stageData.Call("load_file", dir + "map.json").AsGodotObject();
+            StageData stage = StageData.LoadFile(dir + "map.json");
             if (stage == null) continue;
             GDict design = FileAccess.FileExists(dir + "design.json") ? Balance.Load(dir + "design.json") : new GDict();
             // 찍는 차례는 GDScript 판과 같게 이름순이다
@@ -63,13 +62,13 @@ public partial class Measure : SceneTree
         Quit();
     }
 
-    private static string Row(string name, GodotObject stage, GDict baseCfg, GDict design, Bot bot, int runs)
+    private static string Row(string name, StageData stage, GDict baseCfg, GDict design, Bot bot, int runs)
     {
         var (clear, time, lost, broken) = Run(stage, baseCfg, design, bot, runs);
         return string.Format(CultureInfo.InvariantCulture, "\"{0}\":{{\"broken\":{1:0.0#},\"clear\":{2:0.0#},\"lost\":{3:0.0#},\"time\":{4:0.0}}}", name, broken, clear, lost, time);
     }
 
-    private static (double clear, double time, double lost, double broken) Run(GodotObject stage, GDict baseCfg, GDict design, Bot bot, int runs)
+    private static (double clear, double time, double lost, double broken) Run(StageData stage, GDict baseCfg, GDict design, Bot bot, int runs)
     {
         int clears = 0;
         double timeSum = 0.0;

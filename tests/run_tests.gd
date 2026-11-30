@@ -5,9 +5,9 @@ extends SceneTree
 ## 실패가 하나라도 있으면 종료 코드 1로 끝난다.
 ## 테스트를 더할 때는 _test_ 로 시작하는 함수를 만들고 _init 의 목록에 넣는다.
 
-const StageDataScript := preload("res://src/data/stage_data.gd")
+const StageDataScript := preload("res://src/cs/StageData.cs")
 const BalanceScript := preload("res://src/data/balance.gd")
-const BoardViewScript := preload("res://src/render/board_view.gd")
+const BoardViewScript := preload("res://src/cs/render/BoardView.cs")
 
 const JAMSIL := "res://assets/stages/seoul/jamsil/map.json"
 
@@ -41,10 +41,10 @@ func _check(ok: bool, what: String) -> void:
 
 
 ## 가로 1000, 세로 2000의 빈 판. 공 지름 40.
-func _stage(extra: Dictionary = {}) -> StageData:
+func _stage(extra: Dictionary = {}) -> RefCounted:
 	var d := {"W": 1000, "H": 2000, "ball": 40}
 	d.merge(extra)
-	return StageDataScript.from_dict(d)
+	return StageDataScript.FromDict(d)
 
 
 func _square(x: float, y: float, size: float, hp: int, landmark: int = 0) -> Dictionary:
@@ -76,35 +76,35 @@ func _no_gravity() -> Dictionary:
 
 
 func _test_jamsil_loads() -> void:
-	var s: StageData = StageDataScript.load_file(JAMSIL)
+	var s = StageDataScript.LoadFile(JAMSIL)
 	_check(s != null, "잠실 스테이지 파일을 읽는다")
 	if s == null:
 		return
-	_check(s.width > 1000.0 and s.height > s.width, "판은 세로로 길다")
-	_check(s.ball_diameter > 0.0, "공 지름이 있다")
-	_check(s.cells.size() >= 80, "벽돌이 80개 이상이다 (실제 %d)" % s.cells.size())
-	_check(s.buildings.size() > s.cells.size(), "건물이 벽돌보다 많다")
-	_check(s.cells.filter(func(c: Dictionary) -> bool: return c["landmark"]).size() >= 1, "랜드마크가 선 벽돌이 있다")
-	_check(s.lakes.size() >= 1, "호수가 있다")
-	_check(s.corridors.size() >= 1, "통로 면이 있다")
+	_check(s.Width > 1000.0 and s.Height > s.Width, "판은 세로로 길다")
+	_check(s.BallDiameter > 0.0, "공 지름이 있다")
+	_check(s.CellList().size() >= 80, "벽돌이 80개 이상이다 (실제 %d)" % s.CellList().size())
+	_check(s.BuildingCount() > s.CellList().size(), "건물이 벽돌보다 많다")
+	_check(s.CellList().filter(func(c: Dictionary) -> bool: return c["landmark"]).size() >= 1, "랜드마크가 선 벽돌이 있다")
+	_check(s.LakeCount() >= 1, "호수가 있다")
+	_check(s.CorridorCount() >= 1, "통로 면이 있다")
 	_check(not BalanceScript.load_file().is_empty(), "밸런스 값 파일을 읽는다")
 
 
 func _test_jamsil_shapes_are_valid() -> void:
-	var s: StageData = StageDataScript.load_file(JAMSIL)
+	var s = StageDataScript.LoadFile(JAMSIL)
 	if s == null:
 		return
 	var outside := 0
 	var bad_hp := 0
 	var untriangulated := 0
-	for c in s.cells:
+	for c in s.CellList():
 		var pts: PackedVector2Array = c["points"]
 		if c["hp"] < 1 or c["hp"] > 4:
 			bad_hp += 1
 		if Geometry2D.triangulate_polygon(pts).is_empty():
 			untriangulated += 1
 		for p in pts:
-			if p.x < -5.0 or p.x > s.width + 5.0 or p.y < -5.0 or p.y > s.height + 5.0:
+			if p.x < -5.0 or p.x > s.Width + 5.0 or p.y < -5.0 or p.y > s.Height + 5.0:
 				outside += 1
 	_check(bad_hp == 0, "벽돌 HP는 1~4다 (벗어난 것 %d)" % bad_hp)
 	_check(outside == 0, "벽돌은 판 안에 있다 (벗어난 꼭짓점 %d)" % outside)
@@ -116,29 +116,29 @@ func _test_nearest_road_point() -> void:
 		{"l": [0, 0, 10, 10], "c": "primary", "w": 20},
 		{"l": [50, 50, 60, 60], "c": "residential", "w": 7},
 	]})
-	_check(s.nearest_road_point(PackedStringArray(["primary"]), Vector2(55, 55)) == Vector2(10, 10), "지정한 등급의 도로에서만 찾는다")
-	_check(s.nearest_road_point(PackedStringArray(["trunk"]), Vector2(55, 55)) == Vector2(55, 55), "해당 등급이 없으면 목표 지점을 돌려준다")
+	_check(s.NearestRoadPoint(PackedStringArray(["primary"]), Vector2(55, 55)) == Vector2(10, 10), "지정한 등급의 도로에서만 찾는다")
+	_check(s.NearestRoadPoint(PackedStringArray(["trunk"]), Vector2(55, 55)) == Vector2(55, 55), "해당 등급이 없으면 목표 지점을 돌려준다")
 
 
 func _test_display_height() -> void:
-	_check(is_equal_approx(BoardViewScript.display_height(10, false), 32.0), "10층은 그대로 32m로 그린다")
-	_check(BoardViewScript.display_height(1, false) == 9.0, "아주 낮은 건물도 9m로는 그린다")
-	var tower: float = BoardViewScript.display_height(123, true)
+	_check(is_equal_approx(BoardViewScript.DisplayHeight(10, false), 32.0), "10층은 그대로 32m로 그린다")
+	_check(BoardViewScript.DisplayHeight(1, false) == 9.0, "아주 낮은 건물도 9m로는 그린다")
+	var tower: float = BoardViewScript.DisplayHeight(123, true)
 	_check(tower > 60.0 and tower < 555.0, "랜드마크는 눌러 그린다 (실제 %.0f)" % tower)
 
 
 func _test_board_view_builds() -> void:
-	var s: StageData = StageDataScript.load_file(JAMSIL)
+	var s = StageDataScript.LoadFile(JAMSIL)
 	if s == null:
 		return
-	var first: BoardView = BoardViewScript.new()
-	first.build(s, 760.0, -690.0)
-	var second: BoardView = BoardViewScript.new()
-	second.build(s, 760.0, -690.0)
-	_check(first.cell_nodes.size() == s.cells.size(), "셀마다 블록이 하나씩 있다")
-	_check(first.object_count >= s.cells.size() * 0.5, "블록의 절반 이상이 건물이다 (블록 %d, 건물 %d)" % [s.cells.size(), first.object_count])
-	_check(first.object_count < s.cells.size(), "나머지는 공원이거나 랜드마크다 (블록 %d, 건물 %d)" % [s.cells.size(), first.object_count])
-	_check(first.object_count == second.object_count, "같은 스테이지는 늘 같게 꾸며진다")
+	var first = BoardViewScript.new()
+	first.Build(s, 760.0, -690.0)
+	var second = BoardViewScript.new()
+	second.Build(s, 760.0, -690.0)
+	_check(first.CellNodeCount() == s.CellList().size(), "셀마다 블록이 하나씩 있다")
+	_check(first.ObjectCount >= s.CellList().size() * 0.5, "블록의 절반 이상이 건물이다 (블록 %d, 건물 %d)" % [s.CellList().size(), first.ObjectCount])
+	_check(first.ObjectCount < s.CellList().size(), "나머지는 공원이거나 랜드마크다 (블록 %d, 건물 %d)" % [s.CellList().size(), first.ObjectCount])
+	_check(first.ObjectCount == second.ObjectCount, "같은 스테이지는 늘 같게 꾸며진다")
 	first.free()
 	second.free()
 
@@ -408,7 +408,7 @@ func _test_extra_ball_splits_too() -> void:
 
 
 func _test_sounds_are_built() -> void:
-	var sounds: Dictionary = load("res://src/audio/sfx.gd").build_all()
+	var sounds: Dictionary = load("res://src/cs/Sfx.cs").BuildAll()
 	var empty := 0
 	for name: String in sounds:
 		var wav: AudioStreamWAV = sounds[name]
@@ -578,8 +578,8 @@ func _test_wall_blocks_but_gap_lets_through() -> void:
 	var design := {"walls": [{"around": [500, 1100], "gap_toward": [0, -1], "gap_width": 120, "offset": 20, "thickness": 12}]}
 	var sim = Sim.create(_stage({"cells": [_square(300, 1000, 400, 3)]}), _no_gravity(), design)
 	# 판정이 만든 벽을 화면이 그대로 받아 그릴 수 있어야 한다
-	var wall_view: BoardView = BoardViewScript.new()
-	wall_view.add_walls(sim.walls, sim.gates)
+	var wall_view = BoardViewScript.new()
+	wall_view.AddWalls(sim.walls, sim.gates)
 	_check(wall_view.get_child_count() > 0, "판정의 벽을 화면이 받아 그린다")
 	wall_view.free()
 	_check(sim.walls.size() >= 4 and sim.gates.size() == 1, "셀이 선 구획을 벽이 두르고 구멍이 하나 난다 (벽 조각 %d)" % sim.walls.size())
@@ -626,13 +626,12 @@ func _test_bolt_finishes_the_last_cells() -> void:
 
 
 func _test_models_load() -> void:
-	var Lib = load("res://src/render/model_library.gd")
 	var loaded := 0
 	var total := 0
-	for group: Array in [Lib.ROUND_TREES, Lib.POINTED_TREES, Lib.BUSHES, Lib.FLOWERS, Lib.ROCKS, Lib.PARASOLS]:
+	for group: Array in [Array(BoardViewScript.DecorModelNames())]:
 		for name: String in group:
 			total += 1
-			var m: Dictionary = Lib.get_model(name)
+			var m: Dictionary = BoardViewScript.ModelDict(name)
 			if m.is_empty():
 				printerr("  읽지 못한 모델: " + name)
 				continue
@@ -996,24 +995,24 @@ func _test_more_screens_build() -> void:
 
 
 func _test_sight_shapes_build() -> void:
-	var s: StageData = StageDataScript.load_file(JAMSIL)
+	var s = StageDataScript.LoadFile(JAMSIL)
 	if s == null:
 		return
-	for kind: String in BoardViewScript.SIGHT_KINDS:
-		var view: BoardView = BoardViewScript.new()
-		view.build(s, 760.0, -690.0, {"sight": {"name": kind, "kind": kind, "color": "E8E2D4"}})
-		_check(view._sight_top != Vector3.INF and view._sight_top.y > 20.0, "명소 모양 %s 이 선다 (높이 %d)" % [kind, int(view._sight_top.y)])
+	for kind: String in BoardViewScript.SightKindList():
+		var view = BoardViewScript.new()
+		view.Build(s, 760.0, -690.0, {"sight": {"name": kind, "kind": kind, "color": "E8E2D4"}})
+		_check(view.HasSight and view.SightTopHeight > 20.0, "명소 모양 %s 이 선다 (높이 %d)" % [kind, int(view.SightTopHeight)])
 		view.free()
-	var plain: BoardView = BoardViewScript.new()
-	plain.build(s, 760.0, -690.0)
-	_check(plain._sight_top == Vector3.INF, "명소가 없는 판은 전처럼 그린다")
+	var plain = BoardViewScript.new()
+	plain.Build(s, 760.0, -690.0)
+	_check(not plain.HasSight, "명소가 없는 판은 전처럼 그린다")
 	plain.free()
 
 
 ## 선처럼 삐져나온 가지의 수. 길이가 40 넘는 두 변이 3도 안쪽으로 접혀 있으면 가지로 본다.
-func _spikes(stage: StageData) -> int:
+func _spikes(stage) -> int:
 	var n := 0
-	for c in stage.cells:
+	for c in stage.CellList():
 		var pts: PackedVector2Array = c["points"]
 		for i in pts.size():
 			var a := pts[(i + pts.size() - 1) % pts.size()] - pts[i]
@@ -1034,29 +1033,29 @@ func _test_stage_list_is_valid() -> void:
 			ready += 1
 			var dir := "res://assets/stages/%s/" % s["id"]
 			_check(FileAccess.file_exists(dir + "map.json") and FileAccess.file_exists(dir + "design.json"), "만들어졌다고 한 스테이지는 파일이 있다 (%s)" % s["id"])
-			var stage: StageData = StageDataScript.load_file(dir + "map.json")
+			var stage = StageDataScript.LoadFile(dir + "map.json")
 			if stage == null:
 				continue
 			var goals := 0
-			for c in stage.cells:
+			for c in stage.CellList():
 				if c["landmark"]:
 					goals += 1
 					_check(not c["solid"], "목표 건물은 부술 수 있다 (%s)" % s["id"])
 				# 보호하는 시설은 없다. 모든 셀이 부서질 수 있다 (2026-11-25 사용자 결정)
 				_check(not c["solid"], "깨지지 않는 셀이 없다 (%s)" % s["id"])
-			_check(goals == 1 and stage.cells.size() >= 40, "스테이지에 목표 건물이 하나 있고 셀이 넉넉하다 (%s)" % s["id"])
+			_check(goals == 1 and stage.CellList().size() >= 40, "스테이지에 목표 건물이 하나 있고 셀이 넉넉하다 (%s)" % s["id"])
 			# 명소: 스테이지마다 이름과 그릴 줄 아는 모양이 있고, 지도의 자리가 판정과 맞는다
 			var sight: Dictionary = BalanceScript.load_file(dir + "design.json").get("sight", {})
-			_check(String(sight.get("name", "")) != "" and BoardViewScript.SIGHT_KINDS.has(sight.get("kind", "")), "스테이지에 명소의 이름과 모양이 있다 (%s)" % s["id"])
-			if not stage.sight.is_empty():
+			_check(String(sight.get("name", "")) != "" and BoardViewScript.SightKindList().has(sight.get("kind", "")), "스테이지에 명소의 이름과 모양이 있다 (%s)" % s["id"])
+			if not stage.SightDict().is_empty():
 				var under := -1
-				for ci in stage.cells.size():
-					if Geometry2D.is_point_in_polygon(stage.sight["at"], stage.cells[ci]["points"]):
+				for ci in stage.CellList().size():
+					if Geometry2D.is_point_in_polygon(stage.SightDict()["at"], stage.CellList()[ci]["points"]):
 						under = ci
-				if stage.sight["target"]:
-					_check(under >= 0 and stage.cells[under]["landmark"], "목표인 명소는 목표 셀 위에 있다 (%s)" % s["id"])
-				if stage.sight["solid"]:
-					_check(under >= 0 and stage.cells[under]["solid"] and not stage.cells[under]["landmark"], "부서지지 않는 명소는 보호 시설 셀 위에 있다 (%s)" % s["id"])
+				if stage.SightDict()["target"]:
+					_check(under >= 0 and stage.CellList()[under]["landmark"], "목표인 명소는 목표 셀 위에 있다 (%s)" % s["id"])
+				if stage.SightDict()["solid"]:
+					_check(under >= 0 and stage.CellList()[under]["solid"] and not stage.CellList()[under]["landmark"], "부서지지 않는 명소는 보호 시설 셀 위에 있다 (%s)" % s["id"])
 			_check(_spikes(stage) == 0, "셀 옆으로 선처럼 삐져나온 가지가 없다 (%s: %d개)" % [s["id"], _spikes(stage)])
 	_check(ready >= 1, "플레이할 수 있는 스테이지가 하나 이상 있다")
 
@@ -1108,7 +1107,7 @@ func _test_narrow_item_hurts() -> void:
 
 func _play(seconds: float) -> RefCounted:
 	var dir := JAMSIL.get_base_dir()
-	var sim = Sim.create(StageDataScript.load_file(JAMSIL), BalanceScript.load_file(), BalanceScript.load_file(dir + "/design.json"))
+	var sim = Sim.create(StageDataScript.LoadFile(JAMSIL), BalanceScript.load_file(), BalanceScript.load_file(dir + "/design.json"))
 	for i in int(seconds / Sim.STEP):
 		var target = sim.paddle_x
 		var lowest := INF
@@ -1136,7 +1135,7 @@ func _test_jamsil_plays() -> void:
 	var sane := true
 	for ball in sim.balls:
 		var p = ball.pos
-		if is_nan(p.x) or is_nan(p.y) or p.x < 0.0 or p.x > sim.stage.width or p.y > sim.stage.height:
+		if is_nan(p.x) or is_nan(p.y) or p.x < 0.0 or p.x > sim.stage.Width or p.y > sim.stage.Height:
 			sane = false
 	_check(sane, "공이 판 밖으로 나가거나 위치가 깨지지 않는다")
 	_check(sim.destroyed >= 10, "2분 동안 벽돌이 10개 이상 부서진다 (실제 %d)" % sim.destroyed)

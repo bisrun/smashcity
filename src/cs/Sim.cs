@@ -76,7 +76,7 @@ public partial class Sim : RefCounted
     /// 하늘에서 떨어지는 아이템의 기본 비율. 스테이지가 값(sky_items)으로 바꿀 수 있다.
     private static readonly (string, double)[] SkyItems = { ("multi", 3.0), ("wide", 2.0), ("fire", 2.0), ("narrow", 3.0), ("life", 0.5) };
 
-    public GodotObject stage;
+    public StageData stage;
     public GDict cfg;
     /// 일어난 일을 적어 둘지. 화면 없이 봇만 돌릴 때는 꺼서 쓸데없는 일을 줄인다. 판정 결과는 달라지지 않는다.
     public bool record_events = true;
@@ -208,14 +208,14 @@ public partial class Sim : RefCounted
     {
     }
 
-    public Sim(GodotObject pStage, GDict pCfg, GDict design = null)
+    public Sim(StageData pStage, GDict pCfg, GDict design = null)
     {
         setup(pStage, pCfg, design ?? new GDict());
     }
 
     /// 판을 차린다. GDScript 는 인자를 받는 생성자를 부르지 못해서 new() 뒤에 이것을 부른다.
     /// design 은 스테이지의 수작업 기획(design.json)이다. 비어 있으면 아이템 없이 돈다.
-    public void setup(GodotObject pStage, GDict pCfg, GDict design)
+    public void setup(StageData pStage, GDict pCfg, GDict design)
     {
         stage = pStage;
         cfg = pCfg;
@@ -239,11 +239,10 @@ public partial class Sim : RefCounted
             for (int i = 0; i < steps.Count; i++) _forestSteps[i] = steps[i].AsDouble();
         }
 
-        _width = stage.Get("width").AsDouble();
-        _height = stage.Get("height").AsDouble();
-        ball_radius = stage.Get("ball_diameter").AsDouble() / 2.0;
-        var cells = stage.Get("cells").AsGodotArray();
-        int n = cells.Count;
+        _width = stage.Width;
+        _height = stage.Height;
+        ball_radius = stage.BallDiameter / 2.0;
+        int n = stage.Cells.Length;
         _cells = new Vector2[n][];
         _landmark = new bool[n];
         _park = new bool[n];
@@ -253,32 +252,27 @@ public partial class Sim : RefCounted
         int bonus = (int)C("cell_hp_bonus", 0.0);
         for (int i = 0; i < n; i++)
         {
-            var c = cells[i].AsGodotDictionary();
-            _cells[i] = c["points"].AsVector2Array();
-            _landmark[i] = c["landmark"].AsBool();
-            _park[i] = IsPark(c);
-            bool solid = c.ContainsKey("solid") && c["solid"].AsBool();
-            _solid[i] = (byte)(solid && !_landmark[i] ? 1 : 0);
-            int hp = _landmark[i] ? (int)C("landmark_hp") : c["hp"].AsInt32() + bonus;
-            if (_park[i]) hp = forest_hp(_cells[i]);
+            StageCell c = stage.Cells[i];
+            _cells[i] = c.Points;
+            _landmark[i] = c.Landmark;
+            _park[i] = c.IsPark;
+            _solid[i] = (byte)(c.Solid && !c.Landmark ? 1 : 0);
+            int hp = c.Landmark ? (int)C("landmark_hp") : c.Hp + bonus;
+            if (_park[i]) hp = forest_hp(c.Points);
             _hp[i] = hp;
             _maxHp[i] = hp;
-            if (_landmark[i]) _landmarksLeft++;
+            if (c.Landmark) _landmarksLeft++;
             if (_solid[i] == 0) _breakable++;
         }
-        var lakes = stage.Get("lakes").AsGodotArray();
-        _lakes = new Vector2[lakes.Count][];
-        _lakeBoxes = new Rect2[lakes.Count];
-        _lakeCenters = new Vector2[lakes.Count];
-        for (int i = 0; i < lakes.Count; i++)
+        _lakes = stage.Lakes;
+        _lakeBoxes = new Rect2[_lakes.Length];
+        _lakeCenters = new Vector2[_lakes.Length];
+        for (int i = 0; i < _lakes.Length; i++)
         {
-            _lakes[i] = lakes[i].AsGodotDictionary()["points"].AsVector2Array();
             _lakeBoxes[i] = Bounds(_lakes[i]);
             _lakeCenters[i] = Center(_lakes[i]);
         }
-        var corridors = stage.Get("corridors").AsGodotArray();
-        _corridors = new Vector2[corridors.Count][];
-        for (int i = 0; i < corridors.Count; i++) _corridors[i] = corridors[i].AsVector2Array();
+        _corridors = stage.Corridors;
 
         BuildGrid();
         BuildNeighbors();
@@ -369,15 +363,6 @@ public partial class Sim : RefCounted
         foreach (double step in _forestSteps)
             if (area >= step) hp++;
         return Math.Min(hp, (int)C("forest_hp"));
-    }
-
-    /// 숲이나 공원인 셀인지. 실제로 건물이 없던 낮은 구획이 그렇다. 화면도 같은 기준으로 그린다.
-    public static bool IsPark(GDict cell)
-    {
-        bool empty = cell.ContainsKey("empty") && cell["empty"].AsBool();
-        int hp = cell.ContainsKey("hp") ? cell["hp"].AsInt32() : 1;
-        bool landmark = cell.ContainsKey("landmark") && cell["landmark"].AsBool();
-        return empty && hp <= 1 && !landmark;
     }
 
     /// 지금의 공 속도. 셀을 부술수록, 그리고 시간이 흐를수록 빨라진다.

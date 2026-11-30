@@ -5,10 +5,9 @@ extends Node3D
 ## 흐름: 스테이지 지도 → 플레이 → (장면을 다시 불러) 결과가 얹힌 스테이지 지도.
 ## 지금 플레이할 수 있는 스테이지는 잠실 하나다.
 
-const ModelLibraryScript := preload("res://src/render/model_library.gd")
-const StageDataScript := preload("res://src/data/stage_data.gd")
+const StageDataScript := preload("res://src/cs/StageData.cs")
 const BalanceScript := preload("res://src/data/balance.gd")
-const BoardViewScript := preload("res://src/render/board_view.gd")
+const BoardViewScript := preload("res://src/cs/render/BoardView.cs")
 const SaveDataScript := preload("res://src/meta/save_data.gd")
 const HudScript := preload("res://src/cs/ui/Hud.cs")
 const StageMapScript := preload("res://src/cs/ui/StageMapScreen.cs")
@@ -18,7 +17,7 @@ const CORAL := Color("F0645A")
 const GOLD := Color("F5A623")
 const MINT := Color("3DBE8B")
 const SKY_BLUE := Color("6FB8FF")
-const SfxScript := preload("res://src/audio/sfx.gd")
+const SfxScript := preload("res://src/cs/Sfx.cs")
 const SessionScript := preload("res://src/ui/session.gd")
 const SettingsScript := preload("res://src/meta/settings_data.gd")
 const SCREENS := {
@@ -68,10 +67,10 @@ const ITEM_NAMES := {"shield": "SHIELD!", "wreck": "WRECKING BALL!", "multi": "M
 ## 방금 끝난 판의 결과. 장면을 다시 불러도 남아 있어 스테이지 지도에 보여 준다.
 static var last_result := {}
 
-var _stage: StageData
+var _stage
 var _cfg: Dictionary
 var _sim
-var _board: BoardView
+var _board
 var _save
 var _camera: Camera3D
 var _paddle: Node3D
@@ -88,7 +87,7 @@ var _pause_button: Button
 var _prog
 ## 이 판에 가져온 출발 아이템
 var _gear_used := ""
-var _sfx: Sfx
+var _sfx
 var _ball_nodes := {}
 var _item_nodes := {}
 var _ball_mesh: SphereMesh
@@ -127,7 +126,7 @@ func _ready() -> void:
 	_cfg = BalanceScript.load_file()
 	_pick_stage()
 	var dir := "res://assets/stages/%s/" % _stage_id
-	_stage = StageDataScript.load_file(dir + "map.json")
+	_stage = StageDataScript.LoadFile(dir + "map.json")
 	if _stage == null or _cfg.is_empty():
 		return
 	var design: Dictionary = BalanceScript.load_file(dir + "design.json")
@@ -146,8 +145,8 @@ func _ready() -> void:
 	_river = float(_cfg["river_width"])
 	_sim = Sim.create(_stage, _cfg, design)
 	_paddle_target = _sim.paddle_x
-	for i in _stage.cells.size():
-		if _stage.cells[i]["landmark"]:
+	for i in _stage.CellList().size():
+		if _stage.CellList()[i]["landmark"]:
 			_landmark = i
 	_setup_light()
 	if OS.has_environment("SMASHCITY_SIGHT"):
@@ -155,10 +154,10 @@ func _ready() -> void:
 		design["sight"] = {"name": OS.get_environment("SMASHCITY_SIGHT"), "kind": OS.get_environment("SMASHCITY_SIGHT"), "color": "E8E2D4"}
 	_board = BoardViewScript.new()
 	if OS.has_environment("SMASHCITY_BADGE"):
-		_board.badge_style = OS.get_environment("SMASHCITY_BADGE")  # 비교용: rim, plain, none
+		_board.BadgeStyle = OS.get_environment("SMASHCITY_BADGE")  # 비교용: rim, plain, none
 	add_child(_board)
-	_board.build(_stage, _river, float(_cfg["paddle_y"]) - float(_cfg["fall_margin"]), design, _sim.cell_max_hp)
-	_board.add_walls(_sim.walls, _sim.gates)
+	_board.Build(_stage, _river, float(_cfg["paddle_y"]) - float(_cfg["fall_margin"]), design, _sim.cell_max_hp)
+	_board.AddWalls(_sim.walls, _sim.gates)
 	_setup_camera()
 	_setup_paddle_and_ball()
 	_setup_ui()
@@ -218,52 +217,52 @@ func _process(delta: float) -> void:
 	for e in _sim.take_events():
 		match e["type"]:
 			"hit":
-				_board.show_hit(e["cell"], e["hp"], e["max_hp"])
+				_board.ShowHit(e["cell"], e["hp"], e["max_hp"])
 				if e["hp"] > 0:
-					_board.show_debris(_board.cell_center(e["cell"]), _board.cell_color(e["cell"]), false, 6)
-					_sfx.play("hit", clampi(e["max_hp"] - e["hp"], 0, 4), -4.0)
+					_board.ShowDebris(_board.CellCenter(e["cell"]), _board.CellColor(e["cell"]), false, 6)
+					_sfx.Play("hit", clampi(e["max_hp"] - e["hp"], 0, 4), -4.0)
 			"destroyed":
-				var at := _board.cell_center(e["cell"])
-				_board.show_debris(at, _board.cell_color(e["cell"]), e["landmark"] or e["chained"])
-				_board.show_popup(at, "+%d" % e["points"], Color("FFE27A") if e["chained"] else Color.WHITE)
-				_board.show_destroyed(e["cell"])
+				var at = _board.CellCenter(e["cell"])
+				_board.ShowDebris(at, _board.CellColor(e["cell"]), e["landmark"] or e["chained"])
+				_board.ShowPopup(at, "+%d" % e["points"], Color("FFE27A") if e["chained"] else Color.WHITE)
+				_board.ShowDestroyed(e["cell"])
 				_shake = maxf(_shake, 16.0 if e["chained"] else 9.0)
 				if e["landmark"]:
 					# 랜드마크가 무너질 때는 크게 터뜨린다
-					_board.show_shockwave(at, 420.0, Color.WHITE)
+					_board.ShowShockwave(at, 420.0, Color.WHITE)
 					for k in 4:
-						_board.show_debris(at + Vector2(cos(k * 1.6), sin(k * 1.6)) * 40.0, [Color("F6C53B"), Color("6FB3E8"), Color.WHITE, Color("F0645A")][k], true, 34)
+						_board.ShowDebris(at + Vector2(cos(k * 1.6), sin(k * 1.6)) * 40.0, [Color("F6C53B"), Color("6FB3E8"), Color.WHITE, Color("F0645A")][k], true, 34)
 					_shake = maxf(_shake, 34.0)
 					_buzz(260)
 				_buzz(18)
 				# 연달아 부술수록 음이 올라간다
 				_pop_step = _pop_step + 1 if _since_pop < 1.2 else 0
 				_since_pop = 0.0
-				_sfx.play("pop", _pop_step)
+				_sfx.Play("pop", _pop_step)
 			"shield_used":
 				_hud.Say("SAVED!")
-				_sfx.play("emerge")
-				_board.show_shockwave(e["pos"], 160.0, Color("5AC8E0"))
+				_sfx.Play("emerge")
+				_board.ShowShockwave(e["pos"], 160.0, Color("5AC8E0"))
 			"thud":
-				_board.show_thud(e["cell"], e["pos"])
-				_sfx.play("wall", 0, -3.0)
+				_board.ShowThud(e["cell"], e["pos"])
+				_sfx.Play("wall", 0, -3.0)
 			"paddle":
-				_sfx.play("paddle")
+				_sfx.Play("paddle")
 			"wall":
-				_sfx.play("wall", 0, -6.0)
+				_sfx.Play("wall", 0, -6.0)
 			"launch":
-				_sfx.play("emerge", 0, -4.0)
+				_sfx.Play("emerge", 0, -4.0)
 			"splash":
-				_board.show_splash(e["pos"], false)
-				_sfx.play("splash")
+				_board.ShowSplash(e["pos"], false)
+				_sfx.Play("splash")
 			"emerge":
-				_board.show_splash(e["pos"], true)
-				_sfx.play("emerge")
+				_board.ShowSplash(e["pos"], true)
+				_sfx.Play("emerge")
 			"ball_faded":
-				_sfx.play("fade")
+				_sfx.Play("fade")
 			"item_caught":
 				_hud.Say(ITEM_NAMES.get(e["type_of"], ""))
-				_sfx.play("bad" if e["type_of"] == "narrow" else "item")
+				_sfx.Play("bad" if e["type_of"] == "narrow" else "item")
 				_buzz(30)
 				if e["type_of"] == "bolt":
 					# 번개: 화면 전체가 번쩍이고 어두워진 하늘 아래 건물이 차례로 무너진다
@@ -273,34 +272,34 @@ func _process(delta: float) -> void:
 					_buzz(200)
 			"speed_up":
 				_hud.Say("SPEED UP!")
-				_sfx.play("speed")
+				_sfx.Play("speed")
 			"rush":
 				_hud.Say("RUSH!")
-				_sfx.play("fever")
+				_sfx.Play("fever")
 				_shake = maxf(_shake, 18.0)
 			"fever":
 				_hud.Say("FEVER!")
-				_sfx.play("fever")
+				_sfx.Play("fever")
 			"finale":
 				_hud.Say("FINALE!")
-				_sfx.play("fever")
+				_sfx.Play("fever")
 			"bolt":
-				_board.show_bolt(e["pos"])
-				_board.show_shockwave(e["pos"], 150.0, Color("FFF7B0"))
-				_board.show_debris(e["pos"], Color("FFE27A"), true, 30)
+				_board.ShowBolt(e["pos"])
+				_board.ShowShockwave(e["pos"], 150.0, Color("FFF7B0"))
+				_board.ShowDebris(e["pos"], Color("FFE27A"), true, 30)
 				_hud.Flash(Color("FFFBE0"), 0.12)
-				_sfx.play("bolt")
+				_sfx.Play("bolt")
 				_shake = maxf(_shake, 22.0)
 			"lost":
 				_hud.Say("MISS!")
-				_sfx.play("miss")
+				_sfx.Play("miss")
 				_shake = maxf(_shake, 26.0)
 				_buzz(120)
 			"cleared":
-				_sfx.play("clear")
+				_sfx.Play("clear")
 				_finish(true)
 			"over":
-				_sfx.play("over")
+				_sfx.Play("over")
 				_finish(false)
 	_since_pop += delta
 	# 클리어 축하: 판 곳곳에서 불꽃이 터진다
@@ -309,10 +308,10 @@ func _process(delta: float) -> void:
 		if _firework_in <= 0.0:
 			_firework_in = 0.45
 			_fireworks -= 1
-			var spot := Vector2(randf_range(0.15, 0.85) * _stage.width, randf_range(0.2, 0.8) * _stage.height)
-			_board.show_debris(spot, [CORAL, GOLD, MINT, SKY_BLUE][_fireworks % 4], true, 40)
-			_board.show_shockwave(spot, 200.0, Color.WHITE)
-			_sfx.play("pop", 4 + _fireworks % 5)
+			var spot := Vector2(randf_range(0.15, 0.85) * _stage.Width, randf_range(0.2, 0.8) * _stage.Height)
+			_board.ShowDebris(spot, [CORAL, GOLD, MINT, SKY_BLUE][_fireworks % 4], true, 40)
+			_board.ShowShockwave(spot, 200.0, Color.WHITE)
+			_sfx.Play("pop", 4 + _fireworks % 5)
 	# 화면 흔들림
 	_shake = maxf(0.0, _shake - delta * 60.0)
 	_camera.position = _camera_home + Vector3(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0), 0.0) * (_shake if bool(_settings.values["shake"]) else 0.0)
@@ -355,7 +354,7 @@ func _finish(cleared: bool) -> void:
 
 func _start() -> void:
 	if _sfx != null:
-		_sfx.play("tap")
+		_sfx.Play("tap")
 	_clear_screens()
 	Session.screen = "play"
 	_hud.visible = true
@@ -383,7 +382,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_paddle_target = _drag_paddle + (event.position.x - _drag_from) * per_pixel
 		# 판 끝에 닿은 뒤 더 끌어도 반대로 돌아올 때 바로 반응하도록 기준을 다시 잡는다
 		var half = _sim.paddle_width() / 2.0
-		var clamped := clampf(_paddle_target, half, _stage.width - half)
+		var clamped := clampf(_paddle_target, half, _stage.Width - half)
 		if clamped != _paddle_target:
 			_paddle_target = clamped
 			_drag_from = event.position.x
@@ -402,11 +401,11 @@ func _lowest_ball_x() -> float:
 
 
 func _to_scene(p: Vector2, height: float) -> Vector3:
-	return Vector3(p.x - _stage.width / 2.0, height, _stage.height / 2.0 - p.y)
+	return Vector3(p.x - _stage.Width / 2.0, height, _stage.Height / 2.0 - p.y)
 
 
 func _sync_paddle() -> void:
-	_paddle.position.x = _sim.paddle_x - _stage.width / 2.0
+	_paddle.position.x = _sim.paddle_x - _stage.Width / 2.0
 	_paddle.scale.x = _sim.paddle_width() / float(_cfg["paddle_width"])
 
 
@@ -480,7 +479,7 @@ func _sync_items() -> void:
 		seen[it["id"]] = true
 		var node: Node3D = _item_nodes.get(it["id"])
 		if node == null:
-			node = BoardViewScript.make_item_node(it["type"], _sim.ball_radius * 1.5)
+			node = BoardViewScript.MakeItemNode(it["type"], _sim.ball_radius * 1.5)
 			add_child(node)
 			_item_nodes[it["id"]] = node
 		node.position = _to_scene(it["pos"], _sim.ball_radius * 2.6)
@@ -620,7 +619,7 @@ func _show(which: String) -> void:
 ## 화면이 알려 온 일을 처리한다.
 func _on_go(to: String, arg: String) -> void:
 	if _sfx != null:
-		_sfx.play("tap")
+		_sfx.Play("tap")
 	match to:
 		"title_done":
 			# 처음 켠 사람에게만 로그인이 뜬다
@@ -686,7 +685,7 @@ func _open_sheet(which: String) -> void:
 ## 출발 준비. 스테이지 지도에서 PLAY 를 누르면 뜬다.
 func _show_ready() -> void:
 	if _sfx != null:
-		_sfx.play("tap")
+		_sfx.Play("tap")
 	_open_sheet("ready")
 	var design: Dictionary = BalanceScript.load_file("res://assets/stages/%s/design.json" % _stage_id)
 	var owned: Array = []
@@ -845,11 +844,11 @@ func _frame_camera() -> void:
 	if view.x <= 0.0 or view.y <= 0.0:
 		return
 	var e := deg_to_rad(ELEVATION_DEG)
-	var board_v := (_stage.height + _river) * sin(e)
-	var need_v := board_v / (1.0 - HUD_SHARE)
-	_camera.size = maxf(_stage.width + 24.0, need_v * view.x / view.y)
+	var board_v = (_stage.Height + _river) * sin(e)
+	var need_v = board_v / (1.0 - HUD_SHARE)
+	_camera.size = maxf(_stage.Width + 24.0, need_v * view.x / view.y)
 	var visible_v := _camera.size * view.y / view.x
-	var bottom_z := _stage.height / 2.0 + _river
+	var bottom_z = _stage.Height / 2.0 + _river
 	var target := Vector3(0.0, 0.0, bottom_z - visible_v / (2.0 * sin(e)))
 	_camera.look_at_from_position(target + Vector3(0.0, sin(e), cos(e)) * CAMERA_DISTANCE, target, Vector3.UP)
 	_camera_home = _camera.position
@@ -859,7 +858,7 @@ func _setup_paddle_and_ball() -> void:
 	var width := float(_cfg["paddle_width"])
 	var thick := float(_cfg["paddle_thickness"])
 	_paddle = Node3D.new()
-	_paddle.position = Vector3(0.0, 0.0, _stage.height / 2.0 - float(_cfg["paddle_y"]))
+	_paddle.position = Vector3(0.0, 0.0, _stage.Height / 2.0 - float(_cfg["paddle_y"]))
 	add_child(_paddle)
 	if _base == "road":
 		# 패들이 큰 도로를 다니는 판에서는 배가 아니라 버스다
@@ -896,7 +895,7 @@ func _setup_paddle_and_ball() -> void:
 ## 패들로 쓰는 배. Kenney Watercraft Kit 의 여객선 모델이다(CC0). 길이가 패들의 폭이다.
 ## 모델을 못 읽으면 null 을 돌려주고, 그때는 직접 만든 배(_boat)를 쓴다.
 func _ship(length: float, beam: float) -> MeshInstance3D:
-	var model: Dictionary = ModelLibraryScript.get_model(SHIP_MODEL)
+	var model: Dictionary = BoardViewScript.ModelDict(SHIP_MODEL)
 	if model.is_empty():
 		return null
 	var half: Vector2 = model["half"]

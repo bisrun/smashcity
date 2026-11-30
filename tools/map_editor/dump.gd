@@ -4,7 +4,7 @@ extends SceneTree
 ## 실행: godot --headless --path . -s tools/map_editor/dump.gd -- <스테이지 id> [design.json 경로]
 ## design 경로를 주면 저장하지 않은 편집 내용으로 계산한다.
 
-const StageDataScript := preload("res://src/data/stage_data.gd")
+const StageDataScript := preload("res://src/cs/StageData.cs")
 const BalanceScript := preload("res://src/data/balance.gd")
 
 
@@ -14,7 +14,7 @@ func _init() -> void:
 		quit(1)
 		return
 	var dir := "res://assets/stages/%s/" % args[0]
-	var stage: StageData = StageDataScript.load_file(dir + "map.json")
+	var stage = StageDataScript.LoadFile(dir + "map.json")
 	var design_path := args[1] if args.size() > 1 else dir + "design.json"
 	var design: Dictionary = BalanceScript.load_file(design_path) if FileAccess.file_exists(design_path) else {}
 	if stage == null:
@@ -33,7 +33,7 @@ func _init() -> void:
 	for g in sim.gates:
 		gates.append([snappedf(g[0].x, 0.1), snappedf(g[0].y, 0.1), snappedf(g[1].x, 0.1), snappedf(g[1].y, 0.1)])
 	var items := {}
-	for i in stage.cells.size():
+	for i in stage.CellList().size():
 		var t: String = sim.item_in_cell(i)
 		if t != "":
 			items[str(i)] = t
