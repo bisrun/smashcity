@@ -25,6 +25,7 @@
 | | [13 데이터 파이프라인](13_data_pipeline.md) | OSM에서 스테이지 파일을 어떻게 만드나 |
 | | [14 로드맵](14_roadmap.md) | 무엇을 어떤 순서로 만드나 |
 | | [15 난이도 측정 결과](15_difficulty_report.md) | 봇으로 잰 스테이지별 난이도 (도구가 씀) |
+| | [19 Firebase와 스토어 등록 안내](19_release_guide.md) | 앱을 Firebase와 Play 스토어에 어떻게 등록하나 (다른 앱에도 쓰는 안내) |
 | 관리 | [90 결정 기록](90_decision_log.md) | 무엇이 정해졌고 무엇이 열려 있나 |
 | | [91 용어집](91_glossary.md) | 블록, 셀, 코어가 무슨 뜻인가 |
 
