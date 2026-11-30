@@ -31,19 +31,25 @@ OSM 지도를 뼈대로 삼아 상상으로 꾸민 도시에서 하는 2.5D 벽�
 - **뼈대는 실제, 그 위는 상상이다.** 큰 도로, 물, 랜드마크의 자리는 실제 지도를 따른다. 색, 건물 모양, 숲, 지도에 없는 도시 아이템은 지어내도 된다(`docs/03_map_conversion.md`). 지어낸 것은 `design.json`에만 두고 `map.json`에는 넣지 않는다.
 - **보호하는 시설은 없다.** 종교시설, 추모시설, 병원, 문화재도 부술 수 있다(2026-11-25 사용자 결정, `docs/03_map_conversion.md`). 굽는 도구의 `PROTECT`를 꺼 둔 상태다.
 
-엔진은 Godot 4(개발 PC는 4.7.2)이고 스크립트는 GDScript다. 들여쓰기는 탭을 쓴다. 다른 스크립트를 가리킬 때는 `preload`로 경로를 적는다. 전역 클래스 이름만 쓰면 화면 없이 도는 테스트에서 찾지 못할 수 있다.
+엔진은 Godot 4의 .NET판(개발 PC는 4.7.2, `/Applications/Godot_mono.app`)이다. 일반판으로는 이 프로젝트를 돌릴 수 없다. `godot` 명령은 .NET판을 가리킨다.
+
+언어는 C#으로 옮기는 중이다(2026-11-30 사용자 결정). 새 코드는 C#으로 쓴다. 아직 옮기지 않은 GDScript는 그대로 돌아가며, 옮긴 것부터 지운다. 순서와 지금 상태는 `docs/12_tech_architecture.md`의 "C# 이식"에 있다.
+
+- C#: `src/cs/` 아래에 둔다. 네임스페이스는 `SmashCity`. 편집은 Rider, 빌드는 `dotnet build`(.NET SDK 8 이상, 안드로이드 내보내기는 9).
+- GDScript(남은 것): 들여쓰기는 탭을 쓴다. 다른 스크립트를 가리킬 때는 `preload`로 경로를 적는다. 전역 클래스 이름만 쓰면 화면 없이 도는 테스트에서 찾지 못할 수 있다.
 
 ## 검증
 
-작업을 마쳤다고 말하기 전에 `/verify`를 실행한다. 아래 세 가지를 돌린다.
+작업을 마쳤다고 말하기 전에 `/verify`를 실행한다. 아래 네 가지를 돌린다.
 
 ```
+dotnet build
 godot --headless --path . --import
 godot --headless --path . -s tests/run_tests.gd
 python3 tools/check_docs.py
 ```
 
-- 첫 줄은 스크립트 오류를 잡는다. 출력에 `ERROR`나 `SCRIPT ERROR`가 없어야 한다.
+- 첫 줄은 C#을 빌드한다. 경고와 오류가 없어야 한다. 둘째 줄은 스크립트 오류를 잡는다. 출력에 `ERROR`나 `SCRIPT ERROR`가 없어야 한다.
 - 코드를 바꿨으면 테스트를 붙인다. `tests/run_tests.gd`에 `_test_`로 시작하는 함수를 더하고 목록에 넣는다.
 - 화면이 바뀌는 변경이면 직접 본다. `SMASHCITY_SHOT=<저장할 경로.png> godot --path . --resolution 540x1200`을 실행하면 창이 잠깐 떴다가 화면을 저장하고 닫힌다. 앞에 `SMASHCITY_SCREEN=<title, login, menu, regions, map, ready, pause, crew, trophies, ranking, settings, dev>`을 붙이면 그 공간을 띄운다.
 - 단말기 확인은 `godot --headless --path . --export-debug Android build/smashcity.apk` 뒤 `adb install -r build/smashcity.apk`로 한다. 내보내기 템플릿이 설치되어 있어야 한다.
