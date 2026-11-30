@@ -30,7 +30,7 @@ public partial class RunTests : SceneTree
                      ExtraBallFadesAfterBounces, ExtraBallSplitsToo, SoundsAreBuilt, LandmarkClearsStage, ItemDropsAndIsCaught, Multiball, WideFireLife,
                      ExtraBallsDoNotCostALife, SpeedGrowsWithProgress, IdleBallIsPulledToACell, FeverChainsToNeighbors, WallBlocksButGapLetsThrough,
                      BoltFinishesTheLastCells, PressureBuildsOverTime, NarrowItemHurts, ModelsLoad, SaveDataRanksScores, StageListIsValid, SimIsDeterministic, JamsilPlays,
-                     SecretGestureOpensDevRoom, SettingsAreKept, AccountIsKept, ScreensBuild, StartGear, ProgressionAndProfile, MoreScreensBuild, SightShapesBuild, TourRules, CameraLeavesThumbZone,
+                     SecretGestureOpensDevRoom, SettingsAreKept, AccountIsKept, ScreensBuild, StartGear, ProgressionAndProfile, MoreScreensBuild, SightShapesBuild, TourRules, CameraLeavesThumbZone, RimIsSceneryOnly,
                  })
         {
             test();

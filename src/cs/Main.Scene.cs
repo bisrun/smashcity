@@ -37,6 +37,7 @@ public partial class Main
     private void SyncPaddle()
     {
         _paddle.Position = new Vector3((float)(_sim.PaddleX - _stage.Width / 2.0), _paddle.Position.Y, _paddle.Position.Z);
+        if (_camera != null && _hud != null) _hud.MoveKnob(_camera.UnprojectPosition(_paddle.Position).X);
         _paddle.Scale = new Vector3((float)(_sim.PaddleWidth() / Cfg("paddle_width")), 1.0f, 1.0f);
     }
 

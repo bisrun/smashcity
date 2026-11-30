@@ -28,6 +28,8 @@ public partial class Hud : Control
     private Label _cheerSub;
     private CpuParticles2D _confetti;
     private Label _dragHint;
+    private Panel _rail;
+    private Panel _knob;
 
     public override void _Ready()
     {
@@ -87,6 +89,19 @@ public partial class Hud : Control
         rows.AddChild(_chips);
 
         _toast = Banner(50, 0.3f, 1.3f, 16);
+        // 조작 띠의 레일과 손잡이. 손잡이는 패들 바로 아래에서 패들을 따라 움직인다.
+        _rail = new Panel { MouseFilter = MouseFilterEnum.Ignore, Visible = false };
+        _rail.AddThemeStyleboxOverride("panel", UiKit.Box(new Color(0.08f, 0.13f, 0.24f, 0.16f), 40, 0));
+        AddChild(_rail);
+        _knob = new Panel { MouseFilter = MouseFilterEnum.Ignore };
+        _knob.AddThemeStyleboxOverride("panel", UiKit.Box(new Color(1, 1, 1, 0.85f), 40, 0));
+        _rail.AddChild(_knob);
+        var grip = UiKit.Label("◀  ▶", 26, new Color(0.08f, 0.13f, 0.24f, 0.55f));
+        grip.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        grip.HorizontalAlignment = HorizontalAlignment.Center;
+        grip.VerticalAlignment = VerticalAlignment.Center;
+        grip.MouseFilter = MouseFilterEnum.Ignore;
+        _knob.AddChild(grip);
         // 조작 띠의 안내. 판이 시작될 때 잠깐 떴다 사라진다.
         _dragHint = UiKit.Label("◀   DRAG HERE   ▶", 34, new Color(1, 1, 1, 0.95f));
         _dragHint.HorizontalAlignment = HorizontalAlignment.Center;
@@ -274,13 +289,33 @@ public partial class Hud : Control
         }
     }
 
+    /// 조작 띠에 레일을 놓는다. share 는 조작 띠가 화면 높이에서 차지하는 몫이다. 띠가 없으면 감춘다.
+    public void SetThumbZone(float share)
+    {
+        _rail.Visible = share > 0.01f;
+        if (!_rail.Visible) return;
+        float h = Size.Y * share;
+        float thick = Math.Clamp(h * 0.42f, 40.0f, 96.0f);
+        _rail.Position = new Vector2(28.0f, Size.Y - h / 2.0f - thick / 2.0f - h * 0.08f);
+        _rail.Size = new Vector2(Size.X - 56.0f, thick);
+        _knob.Size = new Vector2(Math.Max(150.0f, thick * 2.2f), thick);
+    }
+
+    /// 손잡이를 패들 아래로 옮긴다. screenX 는 패들의 화면 x다.
+    public void MoveKnob(float screenX)
+    {
+        if (!_rail.Visible) return;
+        float x = Math.Clamp(screenX - _rail.Position.X - _knob.Size.X / 2.0f, 0.0f, _rail.Size.X - _knob.Size.X);
+        _knob.Position = new Vector2(x, 0.0f);
+    }
+
     /// 패들 아래의 조작 띠에 "여기를 끄세요"를 잠깐 띄운다. share 는 조작 띠가 화면 높이에서 차지하는 몫이다. 띠가 없으면 띄우지 않는다.
     public void ShowDragHint(float share)
     {
         if (share <= 0.01f) return;
         _dragHint.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        _dragHint.AnchorTop = 1.0f - share;
-        _dragHint.AnchorBottom = 1.0f;
+        _dragHint.AnchorTop = 1.0f - share - 0.07f;
+        _dragHint.AnchorBottom = 1.0f - share;
         _dragHint.OffsetTop = 0;
         _dragHint.OffsetBottom = 0;
         _dragHint.Visible = true;

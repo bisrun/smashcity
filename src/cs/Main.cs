@@ -393,6 +393,7 @@ public partial class Main : Node3D
         _pauseButton.Visible = true;
         _lastResult = new GDict();
         _playing = true;
+        _hud.SetThumbZone((float)_settings.Values["thumb_zone"].AsDouble());
         if (!_autoplay) _hud.ShowDragHint((float)_settings.Values["thumb_zone"].AsDouble());
     }
 

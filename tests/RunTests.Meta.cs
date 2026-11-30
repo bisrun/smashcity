@@ -449,9 +449,31 @@ public partial class RunTests
         const string path = "user://test_thumb.json";
         Remove(path);
         SettingsData s = OpenSettings(path);
-        Check(Mathf.IsEqualApprox(s.Values["thumb_zone"].AsDouble(), 0.12), "조작 띠는 처음부터 켜져 있다");
+        Check(Mathf.IsEqualApprox(s.Values["thumb_zone"].AsDouble(), 0.09), "조작 띠는 처음부터 켜져 있다");
         s.Put("thumb_zone", 0.9);
         Check(OpenSettings(path).Values["thumb_zone"].AsDouble() <= SettingsData.ThumbZoneMax, "조작 띠는 한도를 넘지 않는다");
         Remove(path);
+    }
+
+    /// 판 둘레의 풍경은 판 밖에만 있고, 굽지 않은 스테이지에서는 비어 있다.
+    private void RimIsSceneryOnly()
+    {
+        StageData jamsil = StageData.LoadFile("res://assets/stages/seoul/jamsil/map.json");
+        Check(jamsil.Rim != null && jamsil.Rim.Buildings.Length > 100, "잠실에는 둘레의 풍경이 있다");
+        int inside = 0;
+        foreach (StageBuilding b in jamsil.Rim.Buildings)
+        {
+            Vector2 c = Vector2.Zero;
+            foreach (Vector2 p in b.Points) c += p;
+            c /= b.Points.Length;
+            if (c.X > 3.0f && c.X < jamsil.Width - 3.0f && c.Y < jamsil.Height - 3.0f) inside++;
+        }
+        Check(inside == 0, $"둘레의 건물은 판 안에 들어오지 않는다 (들어온 것 {inside})");
+        var plain = new StageData { Width = 100, Height = 100 };
+        Check(plain.Rim == null, "굽지 않은 스테이지에는 둘레의 풍경이 없다");
+        var view = new SmashCity.Render.BoardView();
+        view.Build(jamsil, 760.0f, -690.0f);
+        Check(view.HasRim, "둘레의 풍경을 그린다");
+        view.Free();
     }
 }

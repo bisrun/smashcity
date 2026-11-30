@@ -12,7 +12,7 @@ public partial class SettingsData : RefCounted
     public const double DragGainMax = 2.0;
     /// 조작 띠가 화면 높이에서 차지하는 몫의 한도와, 설정 화면에서 고르는 단계
     public const double ThumbZoneMax = 0.2;
-    public static readonly double[] ThumbZoneSteps = { 0.0, 0.08, 0.12, 0.18 };
+    public static readonly double[] ThumbZoneSteps = { 0.0, 0.06, 0.09, 0.13 };
     public static readonly string[] ThumbZoneNames = { "OFF", "LOW", "MID", "HIGH" };
 
     public string Path = DefaultPath;
@@ -20,7 +20,7 @@ public partial class SettingsData : RefCounted
     /// thumb_zone: 패들 아래에 엄지를 올려 두려고 비우는 조작 띠가 화면 높이에서 차지하는 몫
     public GDict Values = Defaults();
 
-    private static GDict Defaults() => new() { { "sound", 0.8 }, { "vibrate", true }, { "shake", true }, { "drag_gain", 1.25 }, { "thumb_zone", 0.12 } };
+    private static GDict Defaults() => new() { { "sound", 0.8 }, { "vibrate", true }, { "shake", true }, { "drag_gain", 1.25 }, { "thumb_zone", 0.09 } };
 
     /// 파일을 읽는다.
     public void Open(string pPath)
