@@ -381,4 +381,46 @@ public partial class RunTests
         hud.Free();
         Remove(path);
     }
+
+    /// 지역과 스테이지를 오가는 규칙: 깬 곳은 다시 할 수 있고, 못 깬 곳은 차례대로만 열린다.
+    private void TourRules()
+    {
+        GArray cities = Cities();
+        GArray seoul = StagesOf(cities, 0);
+        GArray tokyo = StagesOf(cities, 1);
+        var none = new Godot.Collections.Array<string>();
+        Check(Tour.IsOpen(cities, none, 0) && !Tour.IsOpen(cities, none, 1), "처음에는 첫 지역만 열려 있다");
+        Check(Tour.EntryStage(cities, none, 0) == IdOf(seoul[0]), "지역에 들어가면 아직 못 깬 첫 스테이지에 선다");
+        Check(Tour.CanPlay(cities, none, IdOf(seoul[0])) && !Tour.CanPlay(cities, none, IdOf(seoul[1])), "아직 못 깬 스테이지는 차례대로만 할 수 있다");
+        Check(Tour.StageAfter(cities, none, IdOf(seoul[0]), true) == "", "처음 하는 스테이지를 마치면 진행에 따라 다음으로 간다");
+
+        var some = new Godot.Collections.Array<string> { IdOf(seoul[0]), IdOf(seoul[1]), IdOf(seoul[2]) };
+        Check(Tour.CanPlay(cities, some, IdOf(seoul[1])) && Tour.CanPlay(cities, some, IdOf(seoul[3])) && !Tour.CanPlay(cities, some, IdOf(seoul[4])), "깬 스테이지와 그다음 하나까지 할 수 있다");
+        Check(Tour.StageAfter(cities, some, IdOf(seoul[0]), true) == IdOf(seoul[1]), "깬 스테이지를 다시 해서 깨면 같은 지역의 다음 스테이지에 선다");
+        Check(Tour.StageAfter(cities, some, IdOf(seoul[0]), false) == IdOf(seoul[0]), "다시 하다 실패하면 그 스테이지에 머문다");
+        Check(Tour.StageAfter(cities, some, IdOf(seoul[2]), true) == IdOf(seoul[3]), "마지막으로 깬 스테이지를 다시 깨면 아직 못 깬 다음 스테이지로 간다");
+
+        var done = new Godot.Collections.Array<string>();
+        foreach (Variant s in seoul) done.Add(IdOf(s));
+        Check(Tour.IsComplete(cities, done, 0) && Tour.IsOpen(cities, done, 1) && !Tour.IsOpen(cities, done, 2), "지역을 다 깨면 다음 지역이 열린다");
+        Check(Tour.EntryStage(cities, done, 0) == IdOf(seoul[0]), "다 깬 지역에 들어가면 첫 스테이지에 선다");
+        Check(Tour.StageAfter(cities, done, IdOf(seoul[seoul.Count - 1]), true) == IdOf(seoul[seoul.Count - 1]), "지역의 마지막 스테이지를 다시 깨면 그 자리에 머문다");
+        Check(Tour.CanPlay(cities, done, IdOf(tokyo[0])) && !Tour.CanPlay(cities, done, IdOf(tokyo[1])), "다음 지역은 첫 스테이지부터 한다");
+
+        // 스테이지 지도: 깬 스테이지를 다시 하러 와 있어도 아직 못 깬 첫 스테이지는 열려 있다
+        var map = new StageMapScreen();
+        map.Setup("서울", seoul, some, 0, new GDict(), new GArray(), new GDict());
+        Check(map.State(0) == 2 && map.State(3) == 1 && map.State(4) == 0, "지도에서 깬 곳, 이제 할 곳, 잠긴 곳이 구분된다");
+        map.Free();
+
+        // 지역 선택: 다 깬 지역도 눌러서 다시 들어갈 수 있다
+        var regions = new RegionsScreen();
+        regions.Setup(cities, done);
+        var went = new List<string>();
+        regions.Go += (to, arg) => went.Add(to + ":" + arg);
+        List<Button> found = Buttons(regions);
+        Tap(found[0]);
+        Check(found[0].Text.Contains("REPLAY") && went.Count == 1 && went[0] == "stage:" + IdOf(seoul[0]), "다 깬 지역을 고르면 그 지역의 첫 스테이지로 들어간다");
+        regions.Free();
+    }
 }

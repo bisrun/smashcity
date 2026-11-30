@@ -361,6 +361,8 @@ public partial class Main : Node3D
         Godot.Collections.Dictionary now = Time.GetDatetimeDictFromSystem();
         string at = $"{now["month"].AsInt32():00}.{now["day"].AsInt32():00} {now["hour"].AsInt32():00}:{now["minute"].AsInt32():00}";
         _lastResult = new GDict { { "cleared", cleared }, { "score", _sim.Score }, { "rank", 0 }, { "stage", _stageId } };
+        // 다시 불린 장면이 설 스테이지. 처음 하는 스테이지였으면 진행을 따르고, 이미 깬 스테이지를 다시 한 것이면 그 지역에 머문다.
+        string after = Tour.StageAfter(_cities, _save.Cleared, _stageId, cleared);
         // 자동 플레이와 개발자 창에서 들어간 판은 기록에 남기지 않는다
         if (!_autoplay && !Session.Dev)
         {
@@ -376,9 +378,8 @@ public partial class Main : Node3D
         }
         _pauseButton.Visible = false;
         _ending = cleared ? ClearPause : OverPause;
-        // 다시 불린 장면이 보여 줄 곳. 고른 스테이지는 한 판으로 끝나고, 다음부터는 진행에 따라 고른다.
         Session.Screen = Session.Dev ? "dev" : "map";
-        if (!Session.Dev) Session.Stage = "";
+        if (!Session.Dev) Session.Stage = after;
         _hud.Celebrate(cleared ? "CLEAR!" : "GAME OVER", $"{UiKit.Number(_sim.Score)}점", cleared);
         _fireworks = cleared ? 6 : 0;
     }

@@ -342,6 +342,27 @@ public partial class Main
         else if (Session.Screen is "menu" or "login" or "title") GetTree().Quit();
     }
 
+    /// 스테이지 지도의 머리말 아래 양옆에 지역을 넘기는 화살표를 단다. 열려 있는 지역으로만 간다.
+    /// 다 깬 지역으로 돌아가 다시 하려는 사람이 메인 메뉴를 거치지 않아도 되게 하려는 것이다.
+    private void AddRegionArrows()
+    {
+        foreach (int dir in new[] { -1, 1 })
+        {
+            int to = _regionIndex + dir;
+            if (to < 0 || to >= _cities.Count || !Tour.IsOpen(_cities, _save.Cleared, to)) continue;
+            string entry = Tour.EntryStage(_cities, _save.Cleared, to);
+            if (entry == "") continue;
+            Button arrow = UiKit.Button(dir < 0 ? "◀" : "▶", Ink, 26);
+            arrow.SetAnchorsAndOffsetsPreset(dir < 0 ? Control.LayoutPreset.TopLeft : Control.LayoutPreset.TopRight);
+            arrow.OffsetLeft = dir < 0 ? 16 : -86;
+            arrow.OffsetRight = dir < 0 ? 86 : -16;
+            arrow.OffsetTop = 206;
+            arrow.OffsetBottom = 262;
+            arrow.Pressed += () => Enter(entry, "map", false);
+            _map.AddChild(arrow);
+        }
+    }
+
     /// 스테이지 지도. 방금 끝난 판이 있으면 그 결과와 순위를 함께 보여 준다.
     private void ShowMap()
     {
@@ -350,7 +371,8 @@ public partial class Main
         GDict result = _lastResult;
         Godot.Collections.Array<string> cleared = _save.Cleared;
         string ranked = result.ContainsKey("stage") ? result["stage"].AsString() : _stageId;
-        GArray ranking = _save.Top(ranked, 5);
+        // 순위는 셋만 보여 준다. 판이 길어지면 아래쪽 스테이지 단추를 가려서 다시 하려는 스테이지를 누를 수 없다.
+        GArray ranking = _save.Top(ranked, 3);
         var best = new GDict();
         foreach (Variant sv in _stageList)
         {
@@ -371,8 +393,9 @@ public partial class Main
         }
         _map.Setup(_cityName, _stageList, cleared, _stageIndex, best, ranking, result);
         _map.Started += ShowReady;
-        // 깬 스테이지의 단추를 누르면 그 스테이지를 다시 할 수 있다
-        _map.Picked += i => Enter(_stageList[i].AsGodotDictionary()["id"].AsString(), "map", false);
+        // 깬 스테이지의 단추를 누르면 그 스테이지의 출발 준비가 뜬다. 다시 해서 점수를 올릴 수 있다.
+        _map.Picked += i => Enter(_stageList[i].AsGodotDictionary()["id"].AsString(), "ready", false);
+        AddRegionArrows();
         Button home = UiKit.Button("HOME", Ink, 24);
         // 위쪽은 지역 이름표가, 아래 가운데는 PLAY 가 차지하므로 왼쪽 아래 구석에 둔다
         home.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomLeft);

@@ -157,7 +157,7 @@ public partial class StageMapScreen : Control
         if (n == 0 || Size.Y <= 0.0f) return;
         const float top = 300.0f;
         float bottom = Size.Y - 250.0f - _card.Size.Y - 60.0f;
-        bottom = Math.Max(bottom, top + 80.0f * n);
+        bottom = Math.Max(bottom, top + 70.0f * n);
         float gap = (bottom - top) / Math.Max(1.0f, n - 1.0f);
         _radius = Math.Clamp(gap * 0.34f, 30.0f, 54.0f);
         _points = new Vector2[n];
@@ -302,11 +302,14 @@ public partial class StageMapScreen : Control
         if (font != null) Text(font, "PLAY", topRect.GetCenter() + new Vector2(0, 22), 64, Colors.White, UiKit.Coral.Darkened(0.35f), 12);
     }
 
-    /// 0은 아직 못 가는 곳, 1은 지금 할 곳, 2는 클리어한 곳.
-    private int State(int i)
+    /// 0은 아직 못 가는 곳, 1은 이제 할 수 있는 곳(아직 못 깬 첫 스테이지), 2는 클리어한 곳.
+    /// 깬 스테이지를 다시 하러 와 있어도, 아직 못 깬 첫 스테이지는 잠기지 않고 열려 있다.
+    public int State(int i)
     {
         if (_cleared.Contains(StageId(i))) return 2;
-        return i == _current ? 1 : 0;
+        for (int k = 0; k < i; k++)
+            if (!_cleared.Contains(StageId(k))) return 0;
+        return 1;
     }
 
     private bool NearButton(Vector2 at, float within)
