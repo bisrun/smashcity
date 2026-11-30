@@ -118,6 +118,6 @@ B로 한다. [확정] (2026-11-25) 재화가 하나면 값을 매기기 쉽고, 
 
 - 경험치, 레벨 구간, 코인, 출발 아이템의 값, 꾸밈 목록과 여는 레벨: `assets/progression.json`
 - 출발 아이템이 판정에서 내는 효과의 값(넓은 출발의 지속 시간): `assets/balance.json`
-- 성장 규칙의 코드는 `src/meta/progression.gd`에 있다.
+- 성장 규칙의 코드는 `src/cs/Progression.cs`에 있다.
 
 가진 것과 고른 것은 저장의 캐릭터 덩이에 담는다([17 계정과 저장](17_account_save.md)).

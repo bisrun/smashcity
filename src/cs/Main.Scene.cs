@@ -36,24 +36,24 @@ public partial class Main
 
     private void SyncPaddle()
     {
-        _paddle.Position = new Vector3((float)(_sim.paddle_x - _stage.Width / 2.0), _paddle.Position.Y, _paddle.Position.Z);
-        _paddle.Scale = new Vector3((float)(_sim.paddle_width() / Cfg("paddle_width")), 1.0f, 1.0f);
+        _paddle.Position = new Vector3((float)(_sim.PaddleX - _stage.Width / 2.0), _paddle.Position.Y, _paddle.Position.Z);
+        _paddle.Scale = new Vector3((float)(_sim.PaddleWidth() / Cfg("paddle_width")), 1.0f, 1.0f);
     }
 
     private void SyncBalls()
     {
         // 공의 색은 지금의 힘을 알린다: 주황 불공, 쇳빛 레킹볼, 노랑 달아오른 공, 흰 보통 공
-        _ballMat.AlbedoColor = _sim.fire_left > 0.0 ? Fire : (_sim.wreck_left > 0.0 ? Wreck : (_sim.any_fever() ? Hot : Colors.White));
+        _ballMat.AlbedoColor = _sim.FireLeft > 0.0 ? Fire : (_sim.WreckLeft > 0.0 ? Wreck : (_sim.AnyFever() ? Hot : Colors.White));
         var seen = new HashSet<int>();
-        float radius = (float)_sim.ball_radius;
+        float radius = (float)_sim.BallRadius;
         foreach (SimBall b in _sim.BallList)
         {
-            seen.Add(b.id);
-            if (!_ballNodes.TryGetValue(b.id, out MeshInstance3D node))
+            seen.Add(b.Id);
+            if (!_ballNodes.TryGetValue(b.Id, out MeshInstance3D node))
             {
                 node = new MeshInstance3D { Mesh = _outlineMesh };
                 var core = new MeshInstance3D { Name = "Core", Mesh = _ballMesh };
-                if (b.temporary)
+                if (b.Temporary)
                 {
                     // 덤 공은 저마다의 재질을 가져, 튕길수록 옅어진다
                     node.MaterialOverride = SeeThrough(Ink, 5);
@@ -67,12 +67,12 @@ public partial class Main
                 }
                 node.AddChild(core);
                 AddChild(node);
-                _ballNodes[b.id] = node;
+                _ballNodes[b.Id] = node;
             }
-            node.Position = ToScene(b.pos, radius);
-            node.Visible = b.state != Sim.Sunk;
-            if (!b.temporary) continue;
-            float left = Math.Clamp(b.bounces_left / Cfg("lake_extra_bounces"), 0.0f, 1.0f);
+            node.Position = ToScene(b.Pos, radius);
+            node.Visible = b.State != Sim.Sunk;
+            if (!b.Temporary) continue;
+            float left = Math.Clamp(b.BouncesLeft / Cfg("lake_extra_bounces"), 0.0f, 1.0f);
             float alpha = Mathf.Lerp(0.18f, 0.95f, left);
             Fade((StandardMaterial3D)node.MaterialOverride, alpha * 0.8f);
             Fade((StandardMaterial3D)node.GetNode<MeshInstance3D>("Core").MaterialOverride, alpha);
@@ -123,8 +123,8 @@ public partial class Main
     private void SyncItems()
     {
         var seen = new HashSet<int>();
-        float radius = (float)_sim.ball_radius;
-        foreach (Variant v in _sim.items)
+        float radius = (float)_sim.BallRadius;
+        foreach (Variant v in _sim.Items)
         {
             GDict it = v.AsGodotDictionary();
             int id = it["id"].AsInt32();
@@ -214,14 +214,14 @@ public partial class Main
         if (_base == "road")
         {
             // 패들이 큰 도로를 다니는 판에서는 배가 아니라 버스다
-            _paddle.AddChild(Bus(width, thick, new Color(_prog.cosmetic("bus", _save.profile["bus"].AsString())["color"].AsString())));
+            _paddle.AddChild(Bus(width, thick, new Color(_prog.Cosmetic("bus", _save.Profile["bus"].AsString())["color"].AsString())));
         }
         else
         {
             _paddle.AddChild(Ship(width, thick) ?? Boat(width, thick));
         }
 
-        float r = (float)_sim.ball_radius;
+        float r = (float)_sim.BallRadius;
         _outlineMesh = new SphereMesh { Radius = r + 5.0f, Height = (r + 5.0f) * 2.0f };
         // 공은 높은 건물에 가려도 보이게 그린다
         _outlineMat = Flat(Ink, true);
@@ -233,7 +233,7 @@ public partial class Main
         _ballMat.NoDepthTest = true;
         _ballMat.RenderPriority = 6;
         // 고른 자취 색. 고르지 않았으면 공의 색을 따라간다.
-        string trail = _prog.cosmetic("trail", _save.profile["trail"].AsString())["color"].AsString();
+        string trail = _prog.Cosmetic("trail", _save.Profile["trail"].AsString())["color"].AsString();
         _trailMesh = new SphereMesh
         {
             Radius = r * 0.8f,

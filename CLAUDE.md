@@ -33,10 +33,13 @@ OSM 지도를 뼈대로 삼아 상상으로 꾸민 도시에서 하는 2.5D 벽�
 
 엔진은 Godot 4의 .NET판(개발 PC는 4.7.2, `/Applications/Godot_mono.app`)이다. 일반판으로는 이 프로젝트를 돌릴 수 없다. `godot` 명령은 .NET판을 가리킨다.
 
-언어는 C#으로 옮기는 중이다(2026-11-30 사용자 결정). 새 코드는 C#으로 쓴다. 아직 옮기지 않은 GDScript는 그대로 돌아가며, 옮긴 것부터 지운다. 순서와 지금 상태는 `docs/12_tech_architecture.md`의 "C# 이식"에 있다.
+언어는 C#이다(2026-11-30 사용자 결정으로 GDScript에서 옮겼다). GDScript 파일은 남아 있지 않다.
 
-- C#: `src/cs/` 아래에 둔다. 네임스페이스는 `SmashCity`. 편집은 Rider, 빌드는 `dotnet build`(.NET SDK 8 이상, 안드로이드 내보내기는 9).
-- GDScript(남은 것): 들여쓰기는 탭을 쓴다. 다른 스크립트를 가리킬 때는 `preload`로 경로를 적는다. 전역 클래스 이름만 쓰면 화면 없이 도는 테스트에서 찾지 못할 수 있다.
+- 코드는 `src/cs/` 아래에 둔다. 네임스페이스는 `SmashCity`이고 화면은 `SmashCity.Ui`, 그리는 쪽은 `SmashCity.Render`다.
+- 편집은 Rider, 빌드는 `dotnet build`(.NET SDK 8 이상, 안드로이드 내보내기는 9)다.
+- 이름은 C# 관례를 따른다. 공개 멤버는 `PascalCase`, 비공개 필드는 `_camelCase`.
+- 긴 클래스는 `partial`로 파일을 나눈다(`BoardView.*.cs`, `Main.*.cs`).
+- 화면 없이 도는 도구(`tests/RunTests.cs`, `tools/difficulty/Measure.cs`)는 `_Initialize` 안에서 `Quit`을 부르지 않는다. 엔진이 정리 도중에 비정상 종료한다. 첫 `_Process`에서 끝낸다.
 
 ## 검증
 
@@ -45,12 +48,12 @@ OSM 지도를 뼈대로 삼아 상상으로 꾸민 도시에서 하는 2.5D 벽�
 ```
 dotnet build
 godot --headless --path . --import
-godot --headless --path . -s tests/run_tests.gd
+godot --headless --path . -s tests/RunTests.cs
 python3 tools/check_docs.py
 ```
 
 - 첫 줄은 C#을 빌드한다. 경고와 오류가 없어야 한다. 둘째 줄은 스크립트 오류를 잡는다. 출력에 `ERROR`나 `SCRIPT ERROR`가 없어야 한다.
-- 코드를 바꿨으면 테스트를 붙인다. `tests/run_tests.gd`에 `_test_`로 시작하는 함수를 더하고 목록에 넣는다.
+- 코드를 바꿨으면 테스트를 붙인다. `tests/RunTests.*.cs`에 메서드를 더하고 `tests/RunTests.cs`의 목록에 넣는다.
 - 화면이 바뀌는 변경이면 직접 본다. `SMASHCITY_SHOT=<저장할 경로.png> godot --path . --resolution 540x1200`을 실행하면 창이 잠깐 떴다가 화면을 저장하고 닫힌다. 앞에 `SMASHCITY_SCREEN=<title, login, menu, regions, map, ready, pause, crew, trophies, ranking, settings, dev>`을 붙이면 그 공간을 띄운다.
 - 단말기 확인은 `godot --headless --path . --export-debug Android build/smashcity.apk` 뒤 `adb install -r build/smashcity.apk`로 한다. 내보내기 템플릿이 설치되어 있어야 한다.
 - 문서만 바꿨어도 `check_docs.py`는 돌린다. 스테이지 번호나 파일 이름을 바꾸면 다른 문서의 링크와 표가 낡는다.

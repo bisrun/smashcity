@@ -86,18 +86,18 @@ public partial class RunTests : SceneTree
     private static void Run(Sim sim, double seconds)
     {
         int steps = (int)(seconds / Sim.Step);
-        for (int i = 0; i < steps; i++) sim.step();
+        for (int i = 0; i < steps; i++) sim.Tick();
     }
 
-    private static double Cfg(Sim sim, string key) => sim.cfg[key].AsDouble();
+    private static double Cfg(Sim sim, string key) => sim.Cfg[key].AsDouble();
 
     /// 발사를 기다린 뒤 공을 원하는 자리와 방향에 놓는다.
     private static void Place(Sim sim, Vector2 pos, Vector2 dir)
     {
         Run(sim, Cfg(sim, "launch_delay") + 0.05);
-        sim.take_events();
-        sim.ball_pos = pos;
-        sim.ball_vel = dir.Normalized() * (float)Cfg(sim, "ball_speed");
+        sim.TakeEvents();
+        sim.BallPos = pos;
+        sim.BallVel = dir.Normalized() * (float)Cfg(sim, "ball_speed");
     }
 
     /// 중력과, 시간에 따라 조여 오는 장치를 끈 밸런스 값. 한 가지 규칙만 따로 볼 때 쓴다.
@@ -113,7 +113,7 @@ public partial class RunTests : SceneTree
     }
 
     /// 지난 사건들 가운데 그 종류가 있는지. 사건을 가져가 비운다.
-    private static bool Happened(Sim sim, string type) => Has(sim.take_events(), type);
+    private static bool Happened(Sim sim, string type) => Has(sim.TakeEvents(), type);
 
     private static bool Has(GArray events, string type)
     {

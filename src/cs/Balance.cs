@@ -6,7 +6,6 @@ namespace SmashCity;
 /// 밸런스 값 파일(assets/balance.json)을 읽는다.
 ///
 /// 속도, 폭, 점수 같은 숫자는 코드에 쓰지 않고 이 파일에 둔다.
-/// GDScript 쪽은 아직 src/data/balance.gd 를 쓴다. 화면을 옮긴 뒤 그 파일을 지운다.
 public static class Balance
 {
     public const string DefaultPath = "res://assets/balance.json";

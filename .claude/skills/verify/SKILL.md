@@ -9,7 +9,7 @@ description: 작업을 마치기 전에 정적 분석, 테스트, 기획서 점�
 
 ```
 godot --headless --path . --import
-godot --headless --path . -s tests/run_tests.gd
+godot --headless --path . -s tests/RunTests.cs
 python3 tools/check_docs.py
 ```
 

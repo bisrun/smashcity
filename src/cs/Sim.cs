@@ -7,32 +7,30 @@ using GDict = Godot.Collections.Dictionary;
 namespace SmashCity;
 
 /// 판 위의 공 하나.
-///
-/// 이름이 소문자인 것은 아직 GDScript 로 남은 화면과 테스트가 이 이름으로 읽기 때문이다. 그쪽을 옮긴 뒤 C# 식 이름으로 바꾼다.
 public partial class SimBall : RefCounted
 {
-    public int id;
-    public Vector2 pos;
-    public Vector2 vel;
-    public int state = Sim.Waiting;
-    public double wait;
+    public int Id;
+    public Vector2 Pos;
+    public Vector2 Vel;
+    public int State = Sim.Waiting;
+    public double Wait;
     /// 물에서 막 튀어 오른 공인지. 그 물을 벗어날 때까지는 다시 빠지지 않는다.
-    public bool skipping;
+    public bool Skipping;
     /// 패들에 닿지 않고 연속으로 부순 셀의 수
-    public int combo;
+    public int Combo;
     /// 마지막으로 셀을 맞힌 뒤 지난 시간 (초)
-    public double idle;
+    public double Idle;
     /// 끌려가고 있는 셀. 없으면 -1
-    public int target = -1;
-    public double retarget_in;
+    public int Target = -1;
+    public double RetargetIn;
     /// 호수에서 갈라져 나온 덤 공인지. 덤 공은 정해진 횟수만큼 튕기면 사라진다.
-    public bool temporary;
-    public int bounces_left;
+    public bool Temporary;
+    public int BouncesLeft;
     /// 사라질 차례가 된 공
-    public bool gone;
+    public bool Gone;
     /// 빠져 있는 호수의 번호와, 물에서 나온 뒤 다시 빠지지 않는 남은 시간
-    public int lake = -1;
-    public double grace;
+    public int Lake = -1;
+    public double Grace;
 }
 
 /// 한 판의 판정. 공, 패들, 셀, 아이템의 상태를 고정 간격으로 진행시킨다.
@@ -41,11 +39,10 @@ public partial class SimBall : RefCounted
 /// 좌표는 지도 좌표다. x는 0에서 판 가로까지, y는 기준선 쪽이 0이고 화면 위쪽으로 커진다.
 /// 패들은 y가 음수인 강 쪽에 있다.
 ///
-/// 쓰는 법: step()을 Step 초마다 한 번 부르고, 그 전에 set_paddle()로 패들 위치를 준다.
-/// 일어난 일은 take_events()로 가져간다.
+/// 쓰는 법: Tick()을 Step 초마다 한 번 부르고, 그 전에 SetPaddle()로 패들 위치를 준다.
+/// 일어난 일은 TakeEvents()로 가져간다.
 ///
-/// 계산의 자릿수는 GDScript 판을 따른다: 낱수는 double, 벡터의 성분은 float 다.
-/// 이름이 소문자인 것은 아직 GDScript 로 남은 화면과 테스트가 이 이름으로 부르기 때문이다. 그쪽을 옮긴 뒤 C# 식 이름으로 바꾼다.
+/// 계산의 자릿수: 낱수는 double, 벡터의 성분은 float 다. 처음 GDScript 로 썼을 때의 자릿수를 그대로 따른 것이라, 바꾸면 난이도 측정값이 달라진다.
 public partial class Sim : RefCounted
 {
     public const double Step = 1.0 / 120.0;
@@ -67,7 +64,7 @@ public partial class Sim : RefCounted
     /// 방어막: 놓친 공을 한 번 받아 준다. 레킹볼: 잠깐 동안 한 번에 두 칸씩 깎는다.
     public const string ItemShield = "shield";
     public const string ItemWreck = "wreck";
-    // 출발 아이템. cfg["loadout"] 에 하나를 적어 넘긴다.
+    // 출발 아이템. Cfg["loadout"] 에 하나를 적어 넘긴다.
     public const string GearSpareBall = "spare_ball";
     public const string GearShield = "shield";
     public const string GearWideStart = "wide_start";
@@ -76,10 +73,10 @@ public partial class Sim : RefCounted
     /// 하늘에서 떨어지는 아이템의 기본 비율. 스테이지가 값(sky_items)으로 바꿀 수 있다.
     private static readonly (string, double)[] SkyItems = { ("multi", 3.0), ("wide", 2.0), ("fire", 2.0), ("narrow", 3.0), ("life", 0.5) };
 
-    public StageData stage;
-    public GDict cfg;
+    public StageData Stage;
+    public GDict Cfg;
     /// 일어난 일을 적어 둘지. 화면 없이 봇만 돌릴 때는 꺼서 쓸데없는 일을 줄인다. 판정 결과는 달라지지 않는다.
-    public bool record_events = true;
+    public bool RecordEvents = true;
 
     /// C# 쪽에서 공과 판의 크기를 변환 없이 읽는 길
     public IReadOnlyList<SimBall> BallList => _balls;
@@ -91,41 +88,41 @@ public partial class Sim : RefCounted
     private byte[] _solid = Array.Empty<byte>();
     private readonly List<SimBall> _balls = new();
     /// 떨어지고 있는 아이템. 각 원소: {id: int, type: String, pos: Vector2}
-    public GArray items = new();
-    public double ball_radius;
-    public double paddle_x;
-    public int score;
+    public GArray Items = new();
+    public double BallRadius;
+    public double PaddleX;
+    public int Score;
     /// 호수에 빠진 횟수
-    public int falls;
-    public int lives;
+    public int Falls;
+    public int Lives;
     /// 공을 다 잃어 판이 끝났는지
-    public bool over;
-    public int destroyed;
-    public double elapsed;
-    public bool cleared;
+    public bool Over;
+    public int Destroyed;
+    public double Elapsed;
+    public bool Cleared;
     /// 넓은 패들, 불공, 좁은 패들의 남은 시간 (초)
-    public double wide_left;
-    public double fire_left;
+    public double WideLeft;
+    public double FireLeft;
     /// 레킹볼이 남은 시간, 남은 방어막의 수
-    public double wreck_left;
+    public double WreckLeft;
     private bool _multiStart;
     /// 한 공이 패들에 닿지 않고 연달아 부순 수의 최고 기록
-    public int best_combo;
-    public int shield;
-    public double narrow_left;
+    public int BestCombo;
+    public int Shield;
+    public double NarrowLeft;
     /// 시간이 흘러 빨라진 단계. 0부터.
-    public int speed_tier;
+    public int SpeedTier;
     /// 판이 길어져 몰아치는 단계에 들어갔는지. 아이템이 쏟아진다.
-    public bool rush;
+    public bool Rush;
     /// 남은 셀이 얼마 없어 마무리 단계에 들어갔는지
-    public bool finale;
+    public bool Finale;
 
-    public int[] cell_hp => _hp;
-    public int[] cell_max_hp => _maxHp;
-    public byte[] cell_solid => _solid;
+    public int[] CellHp => _hp;
+    public int[] CellMaxHp => _maxHp;
+    public byte[] CellSolid => _solid;
 
     /// 판 위의 공들. 부를 때마다 새 목록을 만들어 주지만 안의 공은 같은 것이다.
-    public GArray balls
+    public GArray Balls
     {
         get
         {
@@ -136,25 +133,25 @@ public partial class Sim : RefCounted
     }
 
     // 첫 번째 공을 가리키는 지름길. 공이 하나뿐인 상황과 테스트에서 쓴다.
-    public Vector2 ball_pos
+    public Vector2 BallPos
     {
-        get => _balls.Count > 0 ? _balls[0].pos : Vector2.Zero;
-        set { if (_balls.Count > 0) _balls[0].pos = value; }
+        get => _balls.Count > 0 ? _balls[0].Pos : Vector2.Zero;
+        set { if (_balls.Count > 0) _balls[0].Pos = value; }
     }
-    public Vector2 ball_vel
+    public Vector2 BallVel
     {
-        get => _balls.Count > 0 ? _balls[0].vel : Vector2.Zero;
-        set { if (_balls.Count > 0) _balls[0].vel = value; }
+        get => _balls.Count > 0 ? _balls[0].Vel : Vector2.Zero;
+        set { if (_balls.Count > 0) _balls[0].Vel = value; }
     }
-    public int ball_state => _balls.Count > 0 ? _balls[0].state : Waiting;
-    public int combo
+    public int BallState => _balls.Count > 0 ? _balls[0].State : Waiting;
+    public int Combo
     {
-        get => _balls.Count > 0 ? _balls[0].combo : 0;
-        set { if (_balls.Count > 0) _balls[0].combo = value; }
+        get => _balls.Count > 0 ? _balls[0].Combo : 0;
+        set { if (_balls.Count > 0) _balls[0].Combo = value; }
     }
 
     /// 깨지지 않는 벽의 조각들. 공은 튕기기만 한다. 각 원소는 얇은 사각형이다.
-    public GArray walls
+    public GArray Walls
     {
         get
         {
@@ -164,7 +161,7 @@ public partial class Sim : RefCounted
         }
     }
     /// 벽에 난 구멍의 양 끝. 각 원소: [Vector2, Vector2]
-    public GArray gates = new();
+    public GArray Gates = new();
 
     // 스테이지에서 읽어 둔 것. 판정은 이 배열들만 본다.
     private double _width;
@@ -210,39 +207,39 @@ public partial class Sim : RefCounted
 
     public Sim(StageData pStage, GDict pCfg, GDict design = null)
     {
-        setup(pStage, pCfg, design ?? new GDict());
+        Setup(pStage, pCfg, design ?? new GDict());
     }
 
-    /// 판을 차린다. GDScript 는 인자를 받는 생성자를 부르지 못해서 new() 뒤에 이것을 부른다.
+    /// 판을 차린다. 생성자가 부른다.
     /// design 은 스테이지의 수작업 기획(design.json)이다. 비어 있으면 아이템 없이 돈다.
-    public void setup(StageData pStage, GDict pCfg, GDict design)
+    public void Setup(StageData pStage, GDict pCfg, GDict design)
     {
-        stage = pStage;
-        cfg = pCfg;
-        foreach (var key in cfg.Keys)
+        Stage = pStage;
+        Cfg = pCfg;
+        foreach (var key in Cfg.Keys)
         {
-            Variant v = cfg[key];
+            Variant v = Cfg[key];
             if (v.VariantType == Variant.Type.Float || v.VariantType == Variant.Type.Int)
                 _c[key.AsString()] = v.AsDouble();
         }
-        if (cfg.ContainsKey("sky_items"))
+        if (Cfg.ContainsKey("sky_items"))
         {
-            var table = cfg["sky_items"].AsGodotDictionary();
+            var table = Cfg["sky_items"].AsGodotDictionary();
             var list = new List<(string, double)>();
             foreach (var key in table.Keys) list.Add((key.AsString(), table[key].AsDouble()));
             _skyTable = list.ToArray();
         }
-        if (cfg.ContainsKey("forest_area_steps"))
+        if (Cfg.ContainsKey("forest_area_steps"))
         {
-            var steps = cfg["forest_area_steps"].AsGodotArray();
+            var steps = Cfg["forest_area_steps"].AsGodotArray();
             _forestSteps = new double[steps.Count];
             for (int i = 0; i < steps.Count; i++) _forestSteps[i] = steps[i].AsDouble();
         }
 
-        _width = stage.Width;
-        _height = stage.Height;
-        ball_radius = stage.BallDiameter / 2.0;
-        int n = stage.Cells.Length;
+        _width = Stage.Width;
+        _height = Stage.Height;
+        BallRadius = Stage.BallDiameter / 2.0;
+        int n = Stage.Cells.Length;
         _cells = new Vector2[n][];
         _landmark = new bool[n];
         _park = new bool[n];
@@ -252,19 +249,19 @@ public partial class Sim : RefCounted
         int bonus = (int)C("cell_hp_bonus", 0.0);
         for (int i = 0; i < n; i++)
         {
-            StageCell c = stage.Cells[i];
+            StageCell c = Stage.Cells[i];
             _cells[i] = c.Points;
             _landmark[i] = c.Landmark;
             _park[i] = c.IsPark;
             _solid[i] = (byte)(c.Solid && !c.Landmark ? 1 : 0);
             int hp = c.Landmark ? (int)C("landmark_hp") : c.Hp + bonus;
-            if (_park[i]) hp = forest_hp(c.Points);
+            if (_park[i]) hp = ForestHp(c.Points);
             _hp[i] = hp;
             _maxHp[i] = hp;
             if (c.Landmark) _landmarksLeft++;
             if (_solid[i] == 0) _breakable++;
         }
-        _lakes = stage.Lakes;
+        _lakes = Stage.Lakes;
         _lakeBoxes = new Rect2[_lakes.Length];
         _lakeCenters = new Vector2[_lakes.Length];
         for (int i = 0; i < _lakes.Length; i++)
@@ -272,7 +269,7 @@ public partial class Sim : RefCounted
             _lakeBoxes[i] = Bounds(_lakes[i]);
             _lakeCenters[i] = Center(_lakes[i]);
         }
-        _corridors = stage.Corridors;
+        _corridors = Stage.Corridors;
 
         BuildGrid();
         BuildNeighbors();
@@ -282,7 +279,7 @@ public partial class Sim : RefCounted
             {
                 var it = item.AsGodotDictionary();
                 var at = it["at"].AsGodotArray();
-                int cell = cell_at(new Vector2((float)at[0].AsDouble(), (float)at[1].AsDouble()));
+                int cell = CellAt(new Vector2((float)at[0].AsDouble(), (float)at[1].AsDouble()));
                 if (cell >= 0 && !_landmark[cell]) _itemInCell[cell] = it["type"].AsString();
             }
         }
@@ -290,10 +287,10 @@ public partial class Sim : RefCounted
         {
             foreach (Variant w in design["walls"].AsGodotArray()) BuildWall(w.AsGodotDictionary());
         }
-        lives = (int)C("lives");
-        ApplyLoadout(cfg.ContainsKey("loadout") ? cfg["loadout"].AsString() : "");
+        Lives = (int)C("lives");
+        ApplyLoadout(Cfg.ContainsKey("loadout") ? Cfg["loadout"].AsString() : "");
         _rng.Seed = (ulong)(long)C("seed");
-        paddle_x = _width / 2.0;
+        PaddleX = _width / 2.0;
         _dropIn = C("drop_interval_start");
         AddWaitingBall(C("launch_delay"));
     }
@@ -303,28 +300,28 @@ public partial class Sim : RefCounted
     private double C(string key, double fallback) => _c.TryGetValue(key, out double v) ? v : fallback;
 
     /// 패들의 가운데 x를 정한다. 판 밖으로 나가지 않게 잘린다.
-    public void set_paddle(double x)
+    public void SetPaddle(double x)
     {
-        double half = paddle_width() / 2.0;
-        paddle_x = Math.Clamp(x, half, _width - half);
+        double half = PaddleWidth() / 2.0;
+        PaddleX = Math.Clamp(x, half, _width - half);
     }
 
     /// 지금의 패들 폭. 넓은 패들 아이템이 켜져 있으면 넓다.
-    public double paddle_width()
+    public double PaddleWidth()
     {
         double factor = 1.0;
-        if (wide_left > 0.0) factor = C("wide_factor");
-        else if (narrow_left > 0.0) factor = C("narrow_factor");
+        if (WideLeft > 0.0) factor = C("wide_factor");
+        else if (NarrowLeft > 0.0) factor = C("narrow_factor");
         return C("paddle_width") * factor;
     }
 
-    /// 지난 take_events() 뒤에 일어난 일을 돌려주고 비운다.
-    /// 종류: hit{cell,hp,max_hp}, destroyed{cell,landmark}, paddle, launch, splash{pos}, emerge{pos},
-    ///       ball_lost{ball}, lost, over, cleared, item_spawn{id,type_of,pos}, item_caught{id,type_of}, item_gone{id},
-    ///       fever, finale, wall{pos}, bolt{cell,pos}, speed_up{tier}, rush, ball_split{ball,pos}, ball_faded{ball,pos},
+    /// 지난 TakeEvents() 뒤에 일어난 일을 돌려주고 비운다.
+    /// 종류: hit{cell,hp,max_hp}, Destroyed{cell,landmark}, paddle, launch, splash{pos}, emerge{pos},
+    ///       ball_lost{ball}, lost, Over, Cleared, item_spawn{id,type_of,pos}, item_caught{id,type_of}, item_gone{id},
+    ///       fever, Finale, wall{pos}, bolt{cell,pos}, speed_up{tier}, Rush, ball_split{ball,pos}, ball_faded{ball,pos},
     ///       thud{cell,pos}, shield_used{pos}
-    /// destroyed 에는 points(얻은 점수)와 chained(연쇄로 부서졌는지)가 함께 온다.
-    public GArray take_events()
+    /// Destroyed 에는 points(얻은 점수)와 chained(연쇄로 부서졌는지)가 함께 온다.
+    public GArray TakeEvents()
     {
         var o = _events;
         _events = new GArray();
@@ -333,23 +330,23 @@ public partial class Sim : RefCounted
 
     private void Emit(string type)
     {
-        if (record_events) _events.Add(new GDict { { "type", type } });
+        if (RecordEvents) _events.Add(new GDict { { "type", type } });
     }
 
     /// 화면에 보여 줄 콤보 배율. 공이 여럿이면 가장 높은 것.
-    public double combo_multiplier()
+    public double ComboMultiplier()
     {
         int best = 0;
-        foreach (var b in _balls) best = Math.Max(best, b.combo);
+        foreach (var b in _balls) best = Math.Max(best, b.Combo);
         return Multiplier(best);
     }
 
     /// 부술 수 있는 셀의 수.
-    public int breakable_count() => _breakable;
+    public int BreakableCount() => _breakable;
 
     /// 숲이 버티는 횟수. 넓은 숲일수록 오래 버틴다: 작은 쉼터 1, 보통 숲 2, 큰 숲 3.
-    /// 넓이의 경계는 forest_area_steps 에 있고, forest_hp 를 넘지 않는다.
-    public int forest_hp(Vector2[] points)
+    /// 넓이의 경계는 forest_area_steps 에 있고, ForestHp 를 넘지 않는다.
+    public int ForestHp(Vector2[] points)
     {
         double area = 0.0;
         for (int i = 0; i < points.Length; i++)
@@ -360,34 +357,34 @@ public partial class Sim : RefCounted
         }
         area = Math.Abs(area) / 2.0;
         int hp = 1;
-        foreach (double step in _forestSteps)
-            if (area >= step) hp++;
+        foreach (double limit in _forestSteps)
+            if (area >= limit) hp++;
         return Math.Min(hp, (int)C("forest_hp"));
     }
 
     /// 지금의 공 속도. 셀을 부술수록, 그리고 시간이 흐를수록 빨라진다.
-    public double ball_speed()
+    public double BallSpeed()
     {
-        double progress = destroyed / Math.Max(1.0, _breakable);
-        return C("ball_speed") * (1.0 + C("speed_gain") * progress) * (1.0 + C("time_speed_gain") * speed_tier);
+        double progress = Destroyed / Math.Max(1.0, _breakable);
+        return C("ball_speed") * (1.0 + C("speed_gain") * progress) * (1.0 + C("time_speed_gain") * SpeedTier);
     }
 
     /// 그 공이 달아올랐는지. 달아오른 공이 부순 셀은 맞닿은 셀까지 깎는다.
-    public bool is_fever(SimBall b) => b.combo >= (int)C("fever_combo");
+    public bool IsFever(SimBall b) => b.Combo >= (int)C("fever_combo");
 
     /// 판 위에 달아오른 공이 하나라도 있는지.
-    public bool any_fever()
+    public bool AnyFever()
     {
         foreach (var b in _balls)
-            if (is_fever(b)) return true;
+            if (IsFever(b)) return true;
         return false;
     }
 
     /// 셀에 든 아이템의 종류. 없으면 빈 문자열.
-    public string item_in_cell(int cell) => _itemInCell.TryGetValue(cell, out string t) ? t : "";
+    public string ItemInCell(int cell) => _itemInCell.TryGetValue(cell, out string t) ? t : "";
 
     /// 그 자리의 셀 번호. 어느 셀 안도 아니면 가장 가까운 셀.
-    public int cell_at(Vector2 p)
+    public int CellAt(Vector2 p)
     {
         int nearest = -1;
         float nearestD = float.PositiveInfinity;
@@ -404,22 +401,22 @@ public partial class Sim : RefCounted
         return nearest;
     }
 
-    public void step()
+    public void Tick()
     {
-        if (cleared || over) return;
-        elapsed += Step;
-        wide_left = Math.Max(0.0, wide_left - Step);
-        fire_left = Math.Max(0.0, fire_left - Step);
-        wreck_left = Math.Max(0.0, wreck_left - Step);
-        narrow_left = Math.Max(0.0, narrow_left - Step);
+        if (Cleared || Over) return;
+        Elapsed += Step;
+        WideLeft = Math.Max(0.0, WideLeft - Step);
+        FireLeft = Math.Max(0.0, FireLeft - Step);
+        WreckLeft = Math.Max(0.0, WreckLeft - Step);
+        NarrowLeft = Math.Max(0.0, NarrowLeft - Step);
         StepPressure();
         foreach (var b in _balls.ToArray())
         {
             StepBall(b);
-            if (cleared) return;
+            if (Cleared) return;
         }
         StepItems();
-        if (cleared) return;
+        if (Cleared) return;
         if (_boltRetry > 0.0)
         {
             _boltRetry -= Step;
@@ -428,18 +425,18 @@ public partial class Sim : RefCounted
         if (_strikes.Count > 0)
         {
             _strikeWait -= Step;
-            while (_strikeWait <= 0.0 && _strikes.Count > 0 && !cleared)
+            while (_strikeWait <= 0.0 && _strikes.Count > 0 && !Cleared)
             {
                 int cell = _strikes[0];
                 _strikes.RemoveAt(0);
                 if (_hp[cell] > 0)
                 {
-                    if (record_events) _events.Add(new GDict { { "type", "bolt" }, { "cell", cell }, { "pos", _centers[cell] } });
+                    if (RecordEvents) _events.Add(new GDict { { "type", "bolt" }, { "cell", cell }, { "pos", _centers[cell] } });
                     Strike(_sky, cell, _hp[cell], true);
                     _strikeWait += C("bolt_interval");
                 }
             }
-            if (cleared) return;
+            if (Cleared) return;
         }
         if (_balls.Count == 0) LoseLife();
     }
@@ -448,23 +445,23 @@ public partial class Sim : RefCounted
     /// 한참 지나면 몰아치는 단계에 들어가 아이템이 쏟아진다.
     private void StepPressure()
     {
-        int tier = Math.Min((int)(elapsed / C("time_speed_every")), (int)C("time_speed_max_tiers"));
-        if (tier > speed_tier)
+        int tier = Math.Min((int)(Elapsed / C("time_speed_every")), (int)C("time_speed_max_tiers"));
+        if (tier > SpeedTier)
         {
-            speed_tier = tier;
-            if (record_events) _events.Add(new GDict { { "type", "speed_up" }, { "tier", tier } });
+            SpeedTier = tier;
+            if (RecordEvents) _events.Add(new GDict { { "type", "speed_up" }, { "tier", tier } });
         }
-        if (!rush && elapsed >= C("rush_after"))
+        if (!Rush && Elapsed >= C("rush_after"))
         {
-            rush = true;
+            Rush = true;
             _dropIn = Math.Min(_dropIn, 0.5);
             Emit("rush");
         }
         _dropIn -= Step;
         if (_dropIn > 0.0) return;
-        _dropIn = rush
+        _dropIn = Rush
             ? C("rush_drop_interval")
-            : Lerp(C("drop_interval_start"), C("drop_interval_end"), Math.Clamp(elapsed / C("drop_ramp_seconds"), 0.0, 1.0));
+            : Lerp(C("drop_interval_start"), C("drop_interval_end"), Math.Clamp(Elapsed / C("drop_ramp_seconds"), 0.0, 1.0));
         double total = 0.0;
         foreach (var (_, w) in _skyTable) total += w;
         double roll = _rng.Randf() * total;
@@ -486,8 +483,8 @@ public partial class Sim : RefCounted
     private void SpawnItem(string type, Vector2 pos)
     {
         int id = _nextId++;
-        items.Add(new GDict { { "id", id }, { "type", type }, { "pos", pos } });
-        if (record_events) _events.Add(new GDict { { "type", "item_spawn" }, { "id", id }, { "type_of", type }, { "pos", pos } });
+        Items.Add(new GDict { { "id", id }, { "type", type }, { "pos", pos } });
+        if (RecordEvents) _events.Add(new GDict { { "type", "item_spawn" }, { "id", id }, { "type_of", type }, { "pos", pos } });
     }
 
     private static double Lerp(double a, double b, double t) => a + (b - a) * t;
@@ -497,88 +494,88 @@ public partial class Sim : RefCounted
     private void StepBall(SimBall b)
     {
         double paddleY = C("paddle_y");
-        if (b.state == Waiting)
+        if (b.State == Waiting)
         {
-            b.pos = HoldPosition();
-            b.wait -= Step;
-            if (b.wait <= 0.0)
+            b.Pos = HoldPosition();
+            b.Wait -= Step;
+            if (b.Wait <= 0.0)
             {
-                double a = DegToRad(C("launch_angle_deg")) * (lives % 2 == 1 ? 1.0 : -1.0);
-                b.vel = new Vector2((float)Math.Sin(a), (float)Math.Cos(a)) * (float)ball_speed();
-                b.state = Flying;
+                double a = DegToRad(C("launch_angle_deg")) * (Lives % 2 == 1 ? 1.0 : -1.0);
+                b.Vel = new Vector2((float)Math.Sin(a), (float)Math.Cos(a)) * (float)BallSpeed();
+                b.State = Flying;
                 Emit("launch");
                 if (_multiStart)
                 {
                     // 출발 아이템: 첫 발사가 세 갈래로 나간다
                     _multiStart = false;
-                    _apply_item(ItemMulti);
+                    ApplyItem(ItemMulti);
                 }
             }
             return;
         }
-        if (b.state == Sunk)
+        if (b.State == Sunk)
         {
-            b.wait -= Step;
-            if (b.wait <= 0.0) Emerge(b);
+            b.Wait -= Step;
+            if (b.Wait <= 0.0) Emerge(b);
             return;
         }
 
-        double speed = ball_speed();
-        b.idle += Step;
-        b.vel.Y = (float)(b.vel.Y - C("gravity") * Step);
+        double speed = BallSpeed();
+        b.Idle += Step;
+        b.Vel.Y = (float)(b.Vel.Y - C("gravity") * Step);
         Steer(b);
-        b.vel = b.vel.Normalized() * (float)speed;
-        int subs = Math.Max(1, (int)Math.Ceiling(speed * Step / (ball_radius * 0.5)));
+        b.Vel = b.Vel.Normalized() * (float)speed;
+        int subs = Math.Max(1, (int)Math.Ceiling(speed * Step / (BallRadius * 0.5)));
         float dt = (float)(Step / subs);
         for (int i = 0; i < subs; i++)
         {
-            b.pos += b.vel * dt;
+            b.Pos += b.Vel * dt;
             CollideWalls(b);
             CollidePaddle(b);
             CollideBarriers(b);
             CollideCells(b);
-            if (cleared) return;
+            if (Cleared) return;
         }
-        if (b.gone)
+        if (b.Gone)
         {
             // 덤 공이 정해진 횟수만큼 튕겼다
             _balls.Remove(b);
-            if (record_events) _events.Add(new GDict { { "type", "ball_faded" }, { "ball", b.id }, { "pos", b.pos } });
+            if (RecordEvents) _events.Add(new GDict { { "type", "ball_faded" }, { "ball", b.Id }, { "pos", b.Pos } });
             return;
         }
         double floor = paddleY - C("fall_margin");
-        if (b.pos.Y < floor && shield > 0 && !b.temporary)
+        if (b.Pos.Y < floor && Shield > 0 && !b.Temporary)
         {
             // 방어막이 한 번 받아 준다
-            shield--;
-            b.pos.Y = (float)(floor + 1.0);
-            b.vel.Y = Math.Abs(b.vel.Y);
+            Shield--;
+            b.Pos.Y = (float)(floor + 1.0);
+            b.Vel.Y = Math.Abs(b.Vel.Y);
             KeepMinAngle(b);
-            if (record_events) _events.Add(new GDict { { "type", "shield_used" }, { "pos", b.pos } });
+            if (RecordEvents) _events.Add(new GDict { { "type", "shield_used" }, { "pos", b.Pos } });
             return;
         }
-        if (b.pos.Y < floor)
+        if (b.Pos.Y < floor)
         {
             // 패들을 지나쳐 뒤로 넘어갔다
             _balls.Remove(b);
-            if (record_events) _events.Add(new GDict { { "type", "ball_lost" }, { "ball", b.id } });
+            if (RecordEvents) _events.Add(new GDict { { "type", "ball_lost" }, { "ball", b.Id } });
             return;
         }
-        int lake = LakeAt(b.pos);
+        int lake = LakeAt(b.Pos);
         if (lake < 0)
         {
-            b.skipping = false;
-            b.grace = Math.Max(0.0, b.grace - Step);
+            b.Skipping = false;
+            b.Grace = Math.Max(0.0, b.Grace - Step);
         }
-        else if (!b.skipping && b.grace <= 0.0)
+        else if (!b.Skipping && b.Grace <= 0.0)
         {
-            b.lake = lake;
-            falls++;
-            b.combo = 0;
-            b.state = Sunk;
-            b.vel = Vector2.Zero;
-            b.wait = C("splash_delay");
-            if (record_events) _events.Add(new GDict { { "type", "splash" }, { "pos", b.pos } });
+            b.Lake = lake;
+            Falls++;
+            b.Combo = 0;
+            b.State = Sunk;
+            b.Vel = Vector2.Zero;
+            b.Wait = C("splash_delay");
+            if (RecordEvents) _events.Add(new GDict { { "type", "splash" }, { "pos", b.Pos } });
         }
     }
 
@@ -586,34 +583,34 @@ public partial class Sim : RefCounted
     /// 위로 가는 공에만 건다. 내려오는 공은 건드리지 않아 패들로 받는 일은 그대로 남는다.
     private void Steer(SimBall b)
     {
-        if (b.vel.Y <= 0.0f || b.pos.Y < 0.0f) return;
-        if (!finale && b.idle < C("homing_after"))
+        if (b.Vel.Y <= 0.0f || b.Pos.Y < 0.0f) return;
+        if (!Finale && b.Idle < C("homing_after"))
         {
-            b.target = -1;
+            b.Target = -1;
             return;
         }
-        b.retarget_in -= Step;
-        if (b.retarget_in <= 0.0 || b.target < 0 || _hp[b.target] <= 0)
+        b.RetargetIn -= Step;
+        if (b.RetargetIn <= 0.0 || b.Target < 0 || _hp[b.Target] <= 0)
         {
-            b.retarget_in = 0.25;
-            b.target = -1;
+            b.RetargetIn = 0.25;
+            b.Target = -1;
             float best = float.PositiveInfinity;
             for (int i = 0; i < _hp.Length; i++)
             {
                 if (_hp[i] <= 0 || _solid[i] == 1) continue;
-                float d = _centers[i].DistanceSquaredTo(b.pos);
+                float d = _centers[i].DistanceSquaredTo(b.Pos);
                 if (d < best)
                 {
                     best = d;
-                    b.target = i;
+                    b.Target = i;
                 }
             }
         }
-        if (b.target < 0) return;
-        double want = (_centers[b.target] - b.pos).Angle();
-        double turn = DegToRad(finale ? C("finale_turn_deg") : C("homing_turn_deg")) * Step;
-        double diff = AngleDifference(b.vel.Angle(), want);
-        b.vel = b.vel.Rotated((float)Math.Clamp(diff, -turn, turn));
+        if (b.Target < 0) return;
+        double want = (_centers[b.Target] - b.Pos).Angle();
+        double turn = DegToRad(Finale ? C("finale_turn_deg") : C("homing_turn_deg")) * Step;
+        double diff = AngleDifference(b.Vel.Angle(), want);
+        b.Vel = b.Vel.Rotated((float)Math.Clamp(diff, -turn, turn));
     }
 
     private static double AngleDifference(double from, double to)
@@ -627,46 +624,46 @@ public partial class Sim : RefCounted
     /// 덤으로 나온 공은 정해진 횟수만큼 튕기면 사라진다. 덤 공이 빠져도 둘이 나온다.
     private void Emerge(SimBall b)
     {
-        Vector2 away = b.lake >= 0 ? b.pos - _lakeCenters[b.lake] : Vector2.Zero;
+        Vector2 away = b.Lake >= 0 ? b.Pos - _lakeCenters[b.Lake] : Vector2.Zero;
         double baseAngle = away.Length() > 1.0f ? away.Angle() : _rng.Randf() * Math.Tau;
         double spread = 0.25 + _rng.Randf() * 0.6;
-        b.vel = Vector2.FromAngle((float)(baseAngle + spread)) * (float)ball_speed();
+        b.Vel = Vector2.FromAngle((float)(baseAngle + spread)) * (float)BallSpeed();
         KeepMinAngle(b);
-        b.state = Flying;
-        b.skipping = true;
-        b.grace = C("water_grace");
-        if (record_events) _events.Add(new GDict { { "type", "emerge" }, { "pos", b.pos } });
+        b.State = Flying;
+        b.Skipping = true;
+        b.Grace = C("water_grace");
+        if (RecordEvents) _events.Add(new GDict { { "type", "emerge" }, { "pos", b.Pos } });
         if (_balls.Count >= (int)C("max_balls")) return;
         var extra = new SimBall
         {
-            id = _nextId++,
-            state = Flying,
-            pos = b.pos,
-            vel = Vector2.FromAngle((float)(baseAngle - spread)) * (float)ball_speed(),
+            Id = _nextId++,
+            State = Flying,
+            Pos = b.Pos,
+            Vel = Vector2.FromAngle((float)(baseAngle - spread)) * (float)BallSpeed(),
         };
         KeepMinAngle(extra);
-        extra.skipping = true;
-        extra.grace = b.grace;
-        extra.temporary = true;
-        extra.bounces_left = (int)C("lake_extra_bounces");
+        extra.Skipping = true;
+        extra.Grace = b.Grace;
+        extra.Temporary = true;
+        extra.BouncesLeft = (int)C("lake_extra_bounces");
         _balls.Add(extra);
-        if (record_events) _events.Add(new GDict { { "type", "ball_split" }, { "ball", extra.id }, { "pos", b.pos } });
+        if (RecordEvents) _events.Add(new GDict { { "type", "ball_split" }, { "ball", extra.Id }, { "pos", b.Pos } });
     }
 
     /// 공이 무언가에 튕겼다. 덤 공은 튕길 때마다 수명이 준다.
     private static void Bounced(SimBall b)
     {
-        if (!b.temporary) return;
-        b.bounces_left--;
-        if (b.bounces_left <= 0) b.gone = true;
+        if (!b.Temporary) return;
+        b.BouncesLeft--;
+        if (b.BouncesLeft <= 0) b.Gone = true;
     }
 
     private Vector2 HoldPosition() =>
-        new((float)paddle_x, (float)(C("paddle_y") + C("paddle_thickness") / 2.0 + ball_radius + 2.0));
+        new((float)PaddleX, (float)(C("paddle_y") + C("paddle_thickness") / 2.0 + BallRadius + 2.0));
 
     private SimBall AddWaitingBall(double seconds)
     {
-        var b = new SimBall { id = _nextId++, state = Waiting, wait = seconds, pos = HoldPosition() };
+        var b = new SimBall { Id = _nextId++, State = Waiting, Wait = seconds, Pos = HoldPosition() };
         _balls.Add(b);
         return b;
     }
@@ -674,15 +671,15 @@ public partial class Sim : RefCounted
     /// 판 위의 공이 하나도 남지 않았다. 목숨 하나를 잃는다.
     private void LoseLife()
     {
-        lives--;
-        wide_left = 0.0;
-        fire_left = 0.0;
-        wreck_left = 0.0;
-        narrow_left = 0.0;
+        Lives--;
+        WideLeft = 0.0;
+        FireLeft = 0.0;
+        WreckLeft = 0.0;
+        NarrowLeft = 0.0;
         Emit("lost");
-        if (lives <= 0)
+        if (Lives <= 0)
         {
-            over = true;
+            Over = true;
             Emit("over");
             return;
         }
@@ -692,22 +689,22 @@ public partial class Sim : RefCounted
     private void CollideWalls(SimBall b)
     {
         bool hit = false;
-        if (b.pos.X < ball_radius)
+        if (b.Pos.X < BallRadius)
         {
-            b.pos.X = (float)ball_radius;
-            b.vel.X = Math.Abs(b.vel.X);
+            b.Pos.X = (float)BallRadius;
+            b.Vel.X = Math.Abs(b.Vel.X);
             hit = true;
         }
-        else if (b.pos.X > _width - ball_radius)
+        else if (b.Pos.X > _width - BallRadius)
         {
-            b.pos.X = (float)(_width - ball_radius);
-            b.vel.X = -Math.Abs(b.vel.X);
+            b.Pos.X = (float)(_width - BallRadius);
+            b.Vel.X = -Math.Abs(b.Vel.X);
             hit = true;
         }
-        if (b.pos.Y > _height - ball_radius)
+        if (b.Pos.Y > _height - BallRadius)
         {
-            b.pos.Y = (float)(_height - ball_radius);
-            b.vel.Y = -Math.Abs(b.vel.Y);
+            b.Pos.Y = (float)(_height - BallRadius);
+            b.Vel.Y = -Math.Abs(b.Vel.Y);
             hit = true;
         }
         if (!hit) return;
@@ -717,18 +714,18 @@ public partial class Sim : RefCounted
 
     private void CollidePaddle(SimBall b)
     {
-        if (b.vel.Y >= 0.0f) return;
-        double half = paddle_width() / 2.0;
+        if (b.Vel.Y >= 0.0f) return;
+        double half = PaddleWidth() / 2.0;
         double thick = C("paddle_thickness");
         double top = C("paddle_y") + thick / 2.0;
-        if (b.pos.Y - ball_radius > top || b.pos.Y < top - thick) return;
-        double off = b.pos.X - paddle_x;
-        if (Math.Abs(off) > half + ball_radius * 0.6) return;
+        if (b.Pos.Y - BallRadius > top || b.Pos.Y < top - thick) return;
+        double off = b.Pos.X - PaddleX;
+        if (Math.Abs(off) > half + BallRadius * 0.6) return;
         // 맞은 자리가 가운데에서 멀수록 옆으로 눕는다
         double a = Math.Clamp(off / half, -1.0, 1.0) * DegToRad(C("paddle_max_angle_deg"));
-        b.vel = new Vector2((float)Math.Sin(a), (float)Math.Cos(a)) * (float)ball_speed();
-        b.pos.Y = (float)(top + ball_radius);
-        b.combo = 0;
+        b.Vel = new Vector2((float)Math.Sin(a), (float)Math.Cos(a)) * (float)BallSpeed();
+        b.Pos.Y = (float)(top + BallRadius);
+        b.Combo = 0;
         Bounced(b);
         Emit("paddle");
     }
@@ -743,12 +740,12 @@ public partial class Sim : RefCounted
         if (Inside(p, pts))
         {
             n = (q - p) / (float)d;
-            return ball_radius + d;
+            return BallRadius + d;
         }
-        if (d < ball_radius)
+        if (d < BallRadius)
         {
             n = (p - q) / (float)d;
-            return ball_radius - d;
+            return BallRadius - d;
         }
         return 0.0;
     }
@@ -756,12 +753,12 @@ public partial class Sim : RefCounted
     /// 깨지지 않는 벽에 튕긴다. 벽은 깎이지 않는다.
     private void CollideBarriers(SimBall b)
     {
-        if (!_wallGrid.TryGetValue(Key(b.pos), out var bucket)) return;
+        if (!_wallGrid.TryGetValue(Key(b.Pos), out var bucket)) return;
         double bestDepth = 0.0;
         Vector2 bestN = Vector2.Zero;
         foreach (int idx in bucket)
         {
-            double depth = Penetration(_walls[idx], b.pos, out Vector2 n);
+            double depth = Penetration(_walls[idx], b.Pos, out Vector2 n);
             if (depth > bestDepth)
             {
                 bestDepth = depth;
@@ -769,14 +766,14 @@ public partial class Sim : RefCounted
             }
         }
         if (bestDepth <= 0.0) return;
-        b.pos += bestN * (float)bestDepth;
-        if (b.vel.Dot(bestN) < 0.0f)
+        b.Pos += bestN * (float)bestDepth;
+        if (b.Vel.Dot(bestN) < 0.0f)
         {
-            b.vel = b.vel.Bounce(bestN);
+            b.Vel = b.Vel.Bounce(bestN);
             KeepMinAngle(b);
             Bounced(b);
         }
-        if (record_events) _events.Add(new GDict { { "type", "wall" }, { "pos", b.pos } });
+        if (RecordEvents) _events.Add(new GDict { { "type", "wall" }, { "pos", b.Pos } });
     }
 
     /// 벽 하나를 세운다. around 가 가리키는 셀에서 작은 길로 이어진 셀들을 둘러싸고, gap_toward 쪽에 구멍을 낸다.
@@ -784,7 +781,7 @@ public partial class Sim : RefCounted
     private void BuildWall(GDict w)
     {
         var around = w["around"].AsGodotArray();
-        int start = cell_at(new Vector2((float)around[0].AsDouble(), (float)around[1].AsDouble()));
+        int start = CellAt(new Vector2((float)around[0].AsDouble(), (float)around[1].AsDouble()));
         if (start < 0) return;
         // radius 를 주면 그 거리 안의 셀까지만 두른다. 구획이 너무 넓을 때 쓴다.
         double reachLimit = w.ContainsKey("radius") ? w["radius"].AsDouble() : double.PositiveInfinity;
@@ -868,14 +865,14 @@ public partial class Sim : RefCounted
                 _walls.Add(new[] { p0, p1, p1 + outward * thick, p0 + outward * thick });
             }
         }
-        if (ends.Count >= 2) gates.Add(new GArray { ends[0], ends[1] });
+        if (ends.Count >= 2) Gates.Add(new GArray { ends[0], ends[1] });
         _wallGrid.Clear();
         for (int i = 0; i < _walls.Count; i++) AddToGrid(_wallGrid, _walls[i], i);
     }
 
     private void AddToGrid(Dictionary<int, List<int>> grid, Vector2[] pts, int index)
     {
-        Rect2 box = Bounds(pts).Grow((float)(ball_radius + 8.0));
+        Rect2 box = Bounds(pts).Grow((float)(BallRadius + 8.0));
         int x0 = Math.Max(0, (int)Math.Floor(box.Position.X / Grid));
         int x1 = (int)Math.Floor(box.End.X / Grid);
         int y0 = Math.Max(0, (int)Math.Floor(box.Position.Y / Grid));
@@ -897,15 +894,15 @@ public partial class Sim : RefCounted
 
     private void CollideCells(SimBall b)
     {
-        if (b.pos.Y < -ball_radius || b.pos.Y > _height + ball_radius) return;
-        if (!_grid.TryGetValue(Key(b.pos), out var bucket)) return;
+        if (b.Pos.Y < -BallRadius || b.Pos.Y > _height + BallRadius) return;
+        if (!_grid.TryGetValue(Key(b.Pos), out var bucket)) return;
         int best = -1;
         double bestDepth = 0.0;
         Vector2 bestN = Vector2.Zero;
         foreach (int idx in bucket)
         {
             if (_hp[idx] <= 0) continue;
-            double depth = Penetration(_cells[idx], b.pos, out Vector2 n);
+            double depth = Penetration(_cells[idx], b.Pos, out Vector2 n);
             if (depth > bestDepth)
             {
                 bestDepth = depth;
@@ -915,27 +912,27 @@ public partial class Sim : RefCounted
         }
         if (best < 0) return;
         // 불공은 보통 셀과 숲을 한 번에 부수고 그대로 지나간다. 랜드마크와 깨지지 않는 셀에서는 보통 공처럼 튕긴다.
-        if (fire_left > 0.0 && !_landmark[best] && _solid[best] == 0)
+        if (FireLeft > 0.0 && !_landmark[best] && _solid[best] == 0)
         {
             Damage(b, best, _hp[best]);
             return;
         }
-        b.pos += bestN * (float)bestDepth;
-        if (b.vel.Dot(bestN) < 0.0f)
+        b.Pos += bestN * (float)bestDepth;
+        if (b.Vel.Dot(bestN) < 0.0f)
         {
-            b.vel = b.vel.Bounce(bestN);
+            b.Vel = b.Vel.Bounce(bestN);
             KeepMinAngle(b);
             Bounced(b);
         }
-        Damage(b, best, hit_power(b, best));
+        Damage(b, best, HitPower(b, best));
     }
 
     /// 공이 셀을 한 번 때릴 때 깎는 양. 공과 벽돌의 관계는 docs/02_core_gameplay.md 의 표에 있다.
-    public int hit_power(SimBall b, int idx)
+    public int HitPower(SimBall b, int idx)
     {
         // 달아오른 공은 숲을 한 번에 태운다
-        if (is_fever(b) && _park[idx] && !_landmark[idx]) return _hp[idx];
-        return wreck_left > 0.0 ? 2 : 1;
+        if (IsFever(b) && _park[idx] && !_landmark[idx]) return _hp[idx];
+        return WreckLeft > 0.0 ? 2 : 1;
     }
 
     private void Damage(SimBall b, int idx, int amount)
@@ -943,10 +940,10 @@ public partial class Sim : RefCounted
         if (_solid[idx] == 1)
         {
             // 깨지지 않는 셀이다. 공이 튕겨 나올 뿐이다.
-            if (record_events) _events.Add(new GDict { { "type", "thud" }, { "cell", idx }, { "pos", b.pos } });
+            if (RecordEvents) _events.Add(new GDict { { "type", "thud" }, { "cell", idx }, { "pos", b.Pos } });
             return;
         }
-        b.idle = 0.0;
+        b.Idle = 0.0;
         // 달아오른 공이 부순 셀은 맞닿은 셀을 한 번씩 깎고, 그렇게 부서진 셀도 다시 이웃을 깎는다
         var queue = new Queue<int>();
         queue.Enqueue(idx);
@@ -956,13 +953,13 @@ public partial class Sim : RefCounted
         {
             int cell = queue.Dequeue();
             if (_hp[cell] <= 0) continue;
-            bool wasFever = is_fever(b);
+            bool wasFever = IsFever(b);
             bool broke = Strike(b, cell, amounts[cell], !first);
             first = false;
             if (!broke) continue;
-            if (cleared) return;
-            if (!wasFever && is_fever(b)) Emit("fever");
-            if (!is_fever(b)) continue;
+            if (Cleared) return;
+            if (!wasFever && IsFever(b)) Emit("fever");
+            if (!IsFever(b)) continue;
             foreach (int nb in _neighbors[cell])
             {
                 if (_hp[nb] > 0 && _solid[nb] == 0 && !amounts.ContainsKey(nb))
@@ -978,16 +975,16 @@ public partial class Sim : RefCounted
     private bool Strike(SimBall b, int idx, int amount, bool chained)
     {
         _hp[idx] = Math.Max(0, _hp[idx] - amount);
-        score += (int)C("score_hit");
-        if (record_events) _events.Add(new GDict { { "type", "hit" }, { "cell", idx }, { "hp", _hp[idx] }, { "max_hp", _maxHp[idx] } });
+        Score += (int)C("score_hit");
+        if (RecordEvents) _events.Add(new GDict { { "type", "hit" }, { "cell", idx }, { "hp", _hp[idx] }, { "max_hp", _maxHp[idx] } });
         if (_hp[idx] > 0) return false;
-        destroyed++;
-        int points = (int)Math.Round(C("score_destroy_per_hp") * _maxHp[idx] * Multiplier(b.combo), MidpointRounding.AwayFromZero);
-        score += points;
-        b.combo++;
-        best_combo = Math.Max(best_combo, b.combo);
+        Destroyed++;
+        int points = (int)Math.Round(C("score_destroy_per_hp") * _maxHp[idx] * Multiplier(b.Combo), MidpointRounding.AwayFromZero);
+        Score += points;
+        b.Combo++;
+        BestCombo = Math.Max(BestCombo, b.Combo);
         bool landmark = _landmark[idx];
-        if (record_events) _events.Add(new GDict { { "type", "destroyed" }, { "cell", idx }, { "landmark", landmark }, { "points", points }, { "chained", chained } });
+        if (RecordEvents) _events.Add(new GDict { { "type", "destroyed" }, { "cell", idx }, { "landmark", landmark }, { "points", points }, { "chained", chained } });
         if (_itemInCell.TryGetValue(idx, out string type))
         {
             _itemInCell.Remove(idx);
@@ -998,13 +995,13 @@ public partial class Sim : RefCounted
             _landmarksLeft--;
             if (_landmarksLeft <= 0)
             {
-                cleared = true;
+                Cleared = true;
                 Emit("cleared");
             }
         }
-        if (!finale && !cleared && _breakable - destroyed <= (int)C("finale_cells"))
+        if (!Finale && !Cleared && _breakable - Destroyed <= (int)C("finale_cells"))
         {
-            finale = true;
+            Finale = true;
             Emit("finale");
             DropBolt();
         }
@@ -1014,28 +1011,28 @@ public partial class Sim : RefCounted
     /// 아이템은 곧게 패들 쪽으로 내려온다. 패들로 받으면 발동하고, 놓치면 사라진다.
     private void StepItems()
     {
-        if (items.Count == 0) return;
-        double half = paddle_width() / 2.0;
+        if (Items.Count == 0) return;
+        double half = PaddleWidth() / 2.0;
         double top = C("paddle_y") + C("paddle_thickness") / 2.0;
-        var snapshot = new List<GDict>(items.Count);
-        foreach (Variant v in items) snapshot.Add(v.AsGodotDictionary());
+        var snapshot = new List<GDict>(Items.Count);
+        foreach (Variant v in Items) snapshot.Add(v.AsGodotDictionary());
         foreach (GDict it in snapshot)
         {
             Vector2 pos = it["pos"].AsVector2();
             pos.Y = (float)(pos.Y - C("item_speed") * Step);
             it["pos"] = pos;
             string type = it["type"].AsString();
-            if (pos.Y <= top + 20.0 && pos.Y >= top - C("paddle_thickness") - 20.0 && Math.Abs(pos.X - paddle_x) <= half + 24.0)
+            if (pos.Y <= top + 20.0 && pos.Y >= top - C("paddle_thickness") - 20.0 && Math.Abs(pos.X - PaddleX) <= half + 24.0)
             {
-                items.Remove(it);
-                if (type != ItemNarrow) score += (int)C("score_item");
-                if (record_events) _events.Add(new GDict { { "type", "item_caught" }, { "id", it["id"] }, { "type_of", type } });
-                _apply_item(type);
+                Items.Remove(it);
+                if (type != ItemNarrow) Score += (int)C("score_item");
+                if (RecordEvents) _events.Add(new GDict { { "type", "item_caught" }, { "id", it["id"] }, { "type_of", type } });
+                ApplyItem(type);
             }
             else if (pos.Y < C("paddle_y") - C("fall_margin"))
             {
-                items.Remove(it);
-                if (record_events) _events.Add(new GDict { { "type", "item_gone" }, { "id", it["id"] } });
+                Items.Remove(it);
+                if (RecordEvents) _events.Add(new GDict { { "type", "item_gone" }, { "id", it["id"] } });
                 if (type == ItemBolt) _boltRetry = C("bolt_retry"); // 놓친 번개는 잠시 뒤 다시 내려온다
             }
         }
@@ -1047,13 +1044,13 @@ public partial class Sim : RefCounted
         switch (gear)
         {
             case GearSpareBall:
-                lives++;
+                Lives++;
                 break;
             case GearShield:
-                shield = 1;
+                Shield = 1;
                 break;
             case GearWideStart:
-                wide_left = C("gear_wide_seconds");
+                WideLeft = C("gear_wide_seconds");
                 break;
             case GearMultiStart:
                 _multiStart = true;
@@ -1062,7 +1059,7 @@ public partial class Sim : RefCounted
     }
 
     /// 아이템의 효과를 낸다. 테스트가 직접 부르기도 해서 열어 두었다.
-    public void _apply_item(string type)
+    public void ApplyItem(string type)
     {
         switch (type)
         {
@@ -1071,17 +1068,17 @@ public partial class Sim : RefCounted
                 float spread = (float)DegToRad(C("multiball_spread_deg"));
                 foreach (var b in _balls.ToArray())
                 {
-                    if (b.state != Flying) continue;
+                    if (b.State != Flying) continue;
                     foreach (float sign in new[] { -1.0f, 1.0f })
                     {
                         if (_balls.Count >= (int)C("max_balls")) return;
                         var extra = new SimBall
                         {
-                            id = _nextId++,
-                            state = Flying,
-                            pos = b.pos,
-                            vel = b.vel.Rotated(spread * sign),
-                            skipping = b.skipping,
+                            Id = _nextId++,
+                            State = Flying,
+                            Pos = b.Pos,
+                            Vel = b.Vel.Rotated(spread * sign),
+                            Skipping = b.Skipping,
                         };
                         KeepMinAngle(extra);
                         _balls.Add(extra);
@@ -1089,24 +1086,24 @@ public partial class Sim : RefCounted
                 }
                 break;
             case ItemWide:
-                wide_left = C("wide_seconds");
-                narrow_left = 0.0;
+                WideLeft = C("wide_seconds");
+                NarrowLeft = 0.0;
                 break;
             case ItemNarrow:
-                narrow_left = C("narrow_seconds");
-                wide_left = 0.0;
+                NarrowLeft = C("narrow_seconds");
+                WideLeft = 0.0;
                 break;
             case ItemFire:
-                fire_left = C("fire_seconds");
+                FireLeft = C("fire_seconds");
                 break;
             case ItemLife:
-                lives++;
+                Lives++;
                 break;
             case ItemShield:
-                shield = Math.Min(shield + 1, (int)C("shield_max", 1.0));
+                Shield = Math.Min(Shield + 1, (int)C("shield_max", 1.0));
                 break;
             case ItemWreck:
-                wreck_left = C("wreck_seconds", 10.0);
+                WreckLeft = C("wreck_seconds", 10.0);
                 break;
             case ItemBolt:
                 // 남은 셀을 위에서부터 차례로 내리친다
@@ -1127,13 +1124,13 @@ public partial class Sim : RefCounted
     /// 공이 거의 옆으로만 가는 상태를 막는다.
     private void KeepMinAngle(SimBall b)
     {
-        double speed = b.vel.Length();
+        double speed = b.Vel.Length();
         if (speed <= 0.0) return;
         double minVy = speed * Math.Sin(DegToRad(C("min_angle_deg")));
-        if (Math.Abs(b.vel.Y) >= minVy) return;
-        double sy = b.vel.Y < 0.0f ? -1.0 : 1.0;
-        double sx = b.vel.X < 0.0f ? -1.0 : 1.0;
-        b.vel = new Vector2((float)(sx * Math.Sqrt(speed * speed - minVy * minVy)), (float)(sy * minVy));
+        if (Math.Abs(b.Vel.Y) >= minVy) return;
+        double sy = b.Vel.Y < 0.0f ? -1.0 : 1.0;
+        double sx = b.Vel.X < 0.0f ? -1.0 : 1.0;
+        b.Vel = new Vector2((float)(sx * Math.Sqrt(speed * speed - minVy * minVy)), (float)(sy * minVy));
     }
 
     /// 그 자리가 몇 번째 호수의 물 위인지. 물이 아니면 -1. 물 위를 지나는 통로(다리)는 물이 아니다.

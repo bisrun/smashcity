@@ -87,7 +87,7 @@ public partial class Main : Node3D
         _autoplay = Env("SMASHCITY_AUTOPLAY");
         _cfg = Balance.Load();
         _save = new SaveData();
-        _save.open(SaveData.DefaultPath);
+        _save.Open(SaveData.DefaultPath);
         PickStage();
         string dir = $"res://assets/stages/{_stageId}/";
         _stage = StageData.LoadFile(dir + "map.json");
@@ -101,7 +101,7 @@ public partial class Main : Node3D
         // 스테이지마다 난이도 값이 다르다
         _cfg = Balance.Merged(_cfg, design);
         _prog = new Progression();
-        _prog.open(Progression.DefaultPath);
+        _prog.Open(Progression.DefaultPath);
         // 출발 준비에서 고른 출발 아이템. 판정에는 시작 설정의 한 항목으로만 들어간다.
         if (Session.Gear != "")
         {
@@ -110,11 +110,11 @@ public partial class Main : Node3D
             Session.Gear = "";
         }
         _settings = new SettingsData();
-        _settings.open(SettingsData.DefaultPath);
+        _settings.Open(SettingsData.DefaultPath);
         ApplySettings();
         _river = Cfg("river_width");
         _sim = new Sim(_stage, _cfg, design);
-        _paddleTarget = _sim.paddle_x;
+        _paddleTarget = _sim.PaddleX;
         for (int i = 0; i < _stage.Cells.Length; i++)
             if (_stage.Cells[i].Landmark) _landmark = i;
         SetupLight();
@@ -127,8 +127,8 @@ public partial class Main : Node3D
         _board = new BoardView();
         if (Env("SMASHCITY_BADGE")) _board.BadgeStyle = OS.GetEnvironment("SMASHCITY_BADGE"); // 비교용: rim, plain, none
         AddChild(_board);
-        _board.Build(_stage, _river, Cfg("paddle_y") - Cfg("fall_margin"), design, _sim.cell_max_hp);
-        _board.AddWalls(_sim.walls, _sim.gates);
+        _board.Build(_stage, _river, Cfg("paddle_y") - Cfg("fall_margin"), design, _sim.CellMaxHp);
+        _board.AddWalls(_sim.Walls, _sim.Gates);
         SetupCamera();
         SetupPaddleAndBall();
         SetupUi();
@@ -160,7 +160,7 @@ public partial class Main : Node3D
                     GDict s = list[i].AsGodotDictionary();
                     if (!s["ready"].AsBool()) continue;
                     string id = s["id"].AsString();
-                    bool match = want != "" ? id == want : (pass == 1 || !_save.cleared.Contains(id));
+                    bool match = want != "" ? id == want : (pass == 1 || !_save.Cleared.Contains(id));
                     if (!match) continue;
                     _cityName = city["name"].AsString();
                     _stageList = list;
@@ -186,11 +186,11 @@ public partial class Main : Node3D
             {
                 _acc -= Sim.Step;
                 if (_autoplay) _paddleTarget = LowestBallX();
-                _sim.set_paddle(_paddleTarget);
-                _sim.step();
+                _sim.SetPaddle(_paddleTarget);
+                _sim.Tick();
             }
         }
-        foreach (Variant ev in _sim.take_events()) React(ev.AsGodotDictionary());
+        foreach (Variant ev in _sim.TakeEvents()) React(ev.AsGodotDictionary());
         _sincePop += delta;
         // 클리어 축하: 판 곳곳에서 불꽃이 터진다
         if (_fireworks > 0)
@@ -209,7 +209,7 @@ public partial class Main : Node3D
         }
         // 화면 흔들림
         _shake = Math.Max(0.0f, _shake - (float)delta * 60.0f);
-        float amount = _settings.values["shake"].AsBool() ? _shake : 0.0f;
+        float amount = _settings.Values["shake"].AsBool() ? _shake : 0.0f;
         _camera.Position = _cameraHome + new Vector3((float)GD.RandRange(-1.0, 1.0), (float)GD.RandRange(-1.0, 1.0), 0.0f) * amount;
         SyncPaddle();
         SyncBalls();
@@ -360,26 +360,26 @@ public partial class Main : Node3D
     {
         Godot.Collections.Dictionary now = Time.GetDatetimeDictFromSystem();
         string at = $"{now["month"].AsInt32():00}.{now["day"].AsInt32():00} {now["hour"].AsInt32():00}:{now["minute"].AsInt32():00}";
-        _lastResult = new GDict { { "cleared", cleared }, { "score", _sim.score }, { "rank", 0 }, { "stage", _stageId } };
+        _lastResult = new GDict { { "cleared", cleared }, { "score", _sim.Score }, { "rank", 0 }, { "stage", _stageId } };
         // 자동 플레이와 개발자 창에서 들어간 판은 기록에 남기지 않는다
         if (!_autoplay && !Session.Dev)
         {
-            bool first = cleared && !_save.cleared.Contains(_stageId);
-            int level = _prog.level_of(_save.profile["xp"].AsInt32());
-            int rank = _save.add_result(_stageId, _sim.score, cleared, (int)_sim.elapsed, at, _gearUsed);
-            GDict gain = _prog.reward(cleared, first, _sim.destroyed);
-            _save.add_progress(gain["xp"].AsInt32(), gain["coins"].AsInt32(), cleared, _sim.destroyed, _sim.best_combo, (int)_sim.elapsed);
+            bool first = cleared && !_save.Cleared.Contains(_stageId);
+            int level = _prog.LevelOf(_save.Profile["xp"].AsInt32());
+            int rank = _save.AddResult(_stageId, _sim.Score, cleared, (int)_sim.Elapsed, at, _gearUsed);
+            GDict gain = _prog.Reward(cleared, first, _sim.Destroyed);
+            _save.AddProgress(gain["xp"].AsInt32(), gain["coins"].AsInt32(), cleared, _sim.Destroyed, _sim.BestCombo, (int)_sim.Elapsed);
             _lastResult["rank"] = rank;
             _lastResult["xp"] = gain["xp"];
             _lastResult["coins"] = gain["coins"];
-            _lastResult["level_up"] = _prog.level_of(_save.profile["xp"].AsInt32()) > level;
+            _lastResult["level_up"] = _prog.LevelOf(_save.Profile["xp"].AsInt32()) > level;
         }
         _pauseButton.Visible = false;
         _ending = cleared ? ClearPause : OverPause;
         // 다시 불린 장면이 보여 줄 곳. 고른 스테이지는 한 판으로 끝나고, 다음부터는 진행에 따라 고른다.
         Session.Screen = Session.Dev ? "dev" : "map";
         if (!Session.Dev) Session.Stage = "";
-        _hud.Celebrate(cleared ? "CLEAR!" : "GAME OVER", $"{UiKit.Number(_sim.score)}점", cleared);
+        _hud.Celebrate(cleared ? "CLEAR!" : "GAME OVER", $"{UiKit.Number(_sim.Score)}점", cleared);
         _fireworks = cleared ? 6 : 0;
     }
 
@@ -424,7 +424,7 @@ public partial class Main : Node3D
             return;
         }
         _dragFrom = x;
-        _dragPaddle = _sim.paddle_x;
+        _dragPaddle = _sim.PaddleX;
     }
 
     private void Drag(float x)
@@ -432,13 +432,13 @@ public partial class Main : Node3D
         if (float.IsNaN(_dragFrom))
         {
             _dragFrom = x;
-            _dragPaddle = _sim.paddle_x;
+            _dragPaddle = _sim.PaddleX;
         }
         float viewW = GetViewport().GetVisibleRect().Size.X;
-        double perPixel = _camera.Size / viewW * _settings.values["drag_gain"].AsDouble();
+        double perPixel = _camera.Size / viewW * _settings.Values["drag_gain"].AsDouble();
         _paddleTarget = _dragPaddle + (x - _dragFrom) * perPixel;
         // 판 끝에 닿은 뒤 더 끌어도 반대로 돌아올 때 바로 반응하도록 기준을 다시 잡는다
-        double half = _sim.paddle_width() / 2.0;
+        double half = _sim.PaddleWidth() / 2.0;
         double clamped = Math.Clamp(_paddleTarget, half, _stage.Width - half);
         if (clamped == _paddleTarget) return;
         _paddleTarget = clamped;
@@ -449,13 +449,13 @@ public partial class Main : Node3D
     /// 자동 플레이용: 패들에 가장 먼저 닿을 공의 x.
     private double LowestBallX()
     {
-        double best = _sim.paddle_x;
+        double best = _sim.PaddleX;
         float bestY = float.PositiveInfinity;
         foreach (SimBall b in _sim.BallList)
         {
-            if (b.state != Sim.Flying || b.vel.Y >= 0.0f || b.pos.Y >= bestY) continue;
-            bestY = b.pos.Y;
-            best = b.pos.X;
+            if (b.State != Sim.Flying || b.Vel.Y >= 0.0f || b.Pos.Y >= bestY) continue;
+            bestY = b.Pos.Y;
+            best = b.Pos.X;
         }
         return best;
     }
@@ -464,26 +464,26 @@ public partial class Main : Node3D
     {
         var effects = new GArray();
         void Add(string name, double left, Color color) => effects.Add(new GArray { name, left, color });
-        if (_sim.fire_left > 0.0) Add("FIRE", _sim.fire_left, Fire);
-        if (_sim.wreck_left > 0.0) Add("WRECK", _sim.wreck_left, new Color("8A78D6"));
-        if (_sim.shield > 0) Add("SHIELD", 0.0, new Color("5AC8E0"));
-        if (_sim.wide_left > 0.0) Add("WIDE", _sim.wide_left, UiKit.Mint);
-        if (_sim.narrow_left > 0.0) Add("NARROW", _sim.narrow_left, new Color("6B5B95"));
-        if (_sim.rush) Add("RUSH", 0.0, Fire);
-        if (_sim.speed_tier > 0) Add($"SPEED x{_sim.speed_tier + 1}", 0.0, UiKit.Sky);
-        if (_sim.finale) Add("FINALE", 0.0, UiKit.Coral);
+        if (_sim.FireLeft > 0.0) Add("FIRE", _sim.FireLeft, Fire);
+        if (_sim.WreckLeft > 0.0) Add("WRECK", _sim.WreckLeft, new Color("8A78D6"));
+        if (_sim.Shield > 0) Add("SHIELD", 0.0, new Color("5AC8E0"));
+        if (_sim.WideLeft > 0.0) Add("WIDE", _sim.WideLeft, UiKit.Mint);
+        if (_sim.NarrowLeft > 0.0) Add("NARROW", _sim.NarrowLeft, new Color("6B5B95"));
+        if (_sim.Rush) Add("RUSH", 0.0, Fire);
+        if (_sim.SpeedTier > 0) Add($"SPEED x{_sim.SpeedTier + 1}", 0.0, UiKit.Sky);
+        if (_sim.Finale) Add("FINALE", 0.0, UiKit.Coral);
         double goal;
         string goalName = "LEFT";
         if (_landmark >= 0)
         {
-            goal = (double)_sim.cell_hp[_landmark] / _sim.cell_max_hp[_landmark];
+            goal = (double)_sim.CellHp[_landmark] / _sim.CellMaxHp[_landmark];
             goalName = "TOWER";
         }
         else
         {
-            goal = 1.0 - _sim.destroyed / Math.Max(1.0, _sim.breakable_count());
+            goal = 1.0 - _sim.Destroyed / Math.Max(1.0, _sim.BreakableCount());
         }
-        _hud.ShowState(_sim.score, _sim.lives, _sim.combo_multiplier(), _sim.any_fever(), goalName, goal, effects);
+        _hud.ShowState(_sim.Score, _sim.Lives, _sim.ComboMultiplier(), _sim.AnyFever(), goalName, goal, effects);
         _fpsTimer -= delta;
         if (_fpsTimer > 0.0) return;
         _fpsTimer = 0.3;
@@ -492,14 +492,14 @@ public partial class Main : Node3D
 
     private void ApplySettings()
     {
-        double volume = _settings.values["sound"].AsDouble();
+        double volume = _settings.Values["sound"].AsDouble();
         AudioServer.SetBusMute(0, volume <= 0.01);
         AudioServer.SetBusVolumeDb(0, (float)Mathf.LinearToDb(Math.Max(volume, 0.01)));
     }
 
     private void Buzz(int milliseconds)
     {
-        if (_settings.values["vibrate"].AsBool()) Input.VibrateHandheld(milliseconds);
+        if (_settings.Values["vibrate"].AsBool()) Input.VibrateHandheld(milliseconds);
     }
 
     /// 화면을 PNG로 저장하고 끝낸다. 환경 변수 SMASHCITY_SHOT 에 경로를 주면 실행된다.

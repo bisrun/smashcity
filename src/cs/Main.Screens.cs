@@ -89,7 +89,7 @@ public partial class Main
                 Pause();
                 return;
         }
-        var cleared = _save.cleared;
+        var cleared = _save.Cleared;
         switch (which)
         {
             case "login":
@@ -111,7 +111,7 @@ public partial class Main
                 var s = new MenuScreen();
                 Mount(s);
                 s.Setup($"{_cityName} {_stageIndex + 1}/{_stageList.Count} · {_stageName}",
-                    $"{_save.display_name()}  LV {_prog.level_of(_save.profile["xp"].AsInt32())}", _save.profile["coins"].AsInt32());
+                    $"{_save.DisplayName()}  LV {_prog.LevelOf(_save.Profile["xp"].AsInt32())}", _save.Profile["coins"].AsInt32());
                 break;
             }
             case "crew":
@@ -146,7 +146,7 @@ public partial class Main
             {
                 var s = new SettingsScreen();
                 Mount(s);
-                s.Setup(_settings, _save.account, ProjectSettings.GetSetting("application/config/version", "").AsString());
+                s.Setup(_settings, _save.Account, ProjectSettings.GetSetting("application/config/version", "").AsString());
                 s.Changed += ApplySettings;
                 break;
             }
@@ -178,14 +178,14 @@ public partial class Main
         {
             case "title_done":
                 // 처음 켠 사람에게만 로그인이 뜬다
-                Show(_save.account == "" ? "login" : "menu");
+                Show(_save.Account == "" ? "login" : "menu");
                 break;
             case "close":
                 CloseSheet();
                 break;
             case "start":
                 CloseSheet();
-                if (arg != "" && _save.use_gear(arg))
+                if (arg != "" && _save.UseGear(arg))
                 {
                     // 출발 아이템은 판정을 만들 때 들어가야 하므로 장면을 다시 부른다
                     Session.Gear = arg;
@@ -215,11 +215,11 @@ public partial class Main
                 GetTree().ReloadCurrentScene();
                 break;
             case "login_done":
-                _save.set_account(arg);
+                _save.SetAccount(arg);
                 Show("menu");
                 break;
             case "logout":
-                _save.set_account("");
+                _save.SetAccount("");
                 Show("login");
                 break;
             case "play_next":
@@ -261,16 +261,16 @@ public partial class Main
         OpenSheet(sheet);
         GDict design = Balance.Load($"res://assets/stages/{_stageId}/design.json");
         var owned = new GArray();
-        foreach (Variant gv in _prog.data["gear"].AsGodotArray())
+        foreach (Variant gv in _prog.Data["gear"].AsGodotArray())
         {
             GDict g = gv.AsGodotDictionary();
-            int count = _save.gear_count(g["id"].AsString());
+            int count = _save.GearCount(g["id"].AsString());
             if (count > 0) owned.Add(new GDict { { "id", g["id"] }, { "name", g["name"] }, { "about", g["about"] }, { "count", count } });
         }
         sheet.Setup(new GDict
         {
             { "title", StageTitle }, { "grade", design.ContainsKey("grade_target") ? design["grade_target"] : "?" },
-            { "best", _save.best(_stageId) }, { "ride", _base == "road" ? "BUS" : "SHIP" }, { "top", _save.top(_stageId, 3) }, { "gear", owned },
+            { "best", _save.Best(_stageId) }, { "ride", _base == "road" ? "BUS" : "SHIP" }, { "top", _save.Top(_stageId, 3) }, { "gear", owned },
         });
     }
 
@@ -348,14 +348,14 @@ public partial class Main
         _map = new StageMapScreen();
         _layer.AddChild(_map);
         GDict result = _lastResult;
-        Godot.Collections.Array<string> cleared = _save.cleared;
+        Godot.Collections.Array<string> cleared = _save.Cleared;
         string ranked = result.ContainsKey("stage") ? result["stage"].AsString() : _stageId;
-        GArray ranking = _save.top(ranked, 5);
+        GArray ranking = _save.Top(ranked, 5);
         var best = new GDict();
         foreach (Variant sv in _stageList)
         {
             string id = sv.AsGodotDictionary()["id"].AsString();
-            best[id] = _save.best(id);
+            best[id] = _save.Best(id);
         }
         if (Env("SMASHCITY_DEMO_RESULT"))
         {

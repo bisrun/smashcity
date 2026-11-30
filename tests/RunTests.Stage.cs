@@ -205,7 +205,7 @@ public partial class RunTests
         cfg["rush_after"] = 30.0;
         cfg["rush_drop_interval"] = 0.5;
         var sim = new Sim(StageOf(Square(100, 1800, 100, 4)), cfg);
-        double slow = sim.ball_speed();
+        double slow = sim.BallSpeed();
         bool spedUp = false;
         bool rushed = false;
         int dropsEarly = 0;
@@ -213,38 +213,38 @@ public partial class RunTests
         int steps = (int)(45.0 / Sim.Step);
         for (int i = 0; i < steps; i++)
         {
-            sim.set_paddle(sim.ball_pos.X);
-            sim.step();
-            foreach (Variant ev in sim.take_events())
+            sim.SetPaddle(sim.BallPos.X);
+            sim.Tick();
+            foreach (Variant ev in sim.TakeEvents())
             {
                 string type = ev.AsGodotDictionary()["type"].AsString();
                 if (type == "speed_up") spedUp = true;
                 if (type == "rush") rushed = true;
                 if (type != "item_spawn") continue;
-                if (sim.elapsed < 10.0) dropsEarly++;
-                else if (sim.elapsed >= 35.0) dropsLate++;
+                if (sim.Elapsed < 10.0) dropsEarly++;
+                else if (sim.Elapsed >= 35.0) dropsLate++;
             }
         }
-        Check(sim.speed_tier == 2 && sim.ball_speed() > slow, $"시간이 흐르면 공이 빨라지고, 정해진 단계에서 멈춘다 (단계 {sim.speed_tier})");
+        Check(sim.SpeedTier == 2 && sim.BallSpeed() > slow, $"시간이 흐르면 공이 빨라지고, 정해진 단계에서 멈춘다 (단계 {sim.SpeedTier})");
         Check(spedUp, "빨라질 때 사건이 생긴다");
         Check(dropsEarly >= 1, $"처음에도 하늘에서 아이템이 떨어진다 (처음 10초에 {dropsEarly}개)");
-        Check(sim.rush && rushed, "한참 지나면 몰아치는 단계에 들어간다");
+        Check(sim.Rush && rushed, "한참 지나면 몰아치는 단계에 들어간다");
         Check(dropsLate > dropsEarly * 3, $"몰아치는 단계에서는 아이템이 훨씬 자주 떨어진다 (처음 10초 {dropsEarly}개, 끝 10초 {dropsLate}개)");
     }
 
     private void NarrowItemHurts()
     {
         var sim = new Sim(Stage(), NoGravity());
-        double normal = sim.paddle_width();
-        int before = sim.score;
-        sim._apply_item("narrow");
-        Check(sim.paddle_width() < normal, "좁은 패들을 받으면 패들이 좁아진다");
-        sim._apply_item("wide");
-        Check(sim.paddle_width() > normal, "넓은 패들을 받으면 좁아진 것이 풀리고 넓어진다");
-        sim._apply_item("narrow");
+        double normal = sim.PaddleWidth();
+        int before = sim.Score;
+        sim.ApplyItem("narrow");
+        Check(sim.PaddleWidth() < normal, "좁은 패들을 받으면 패들이 좁아진다");
+        sim.ApplyItem("wide");
+        Check(sim.PaddleWidth() > normal, "넓은 패들을 받으면 좁아진 것이 풀리고 넓어진다");
+        sim.ApplyItem("narrow");
         Run(sim, Cfg(sim, "narrow_seconds") + 0.1);
-        Check(Mathf.IsEqualApprox(sim.paddle_width(), normal), "시간이 지나면 원래대로 돌아온다");
-        Check(sim.score == before, "나쁜 아이템은 점수를 주지 않는다");
+        Check(Mathf.IsEqualApprox(sim.PaddleWidth(), normal), "시간이 지나면 원래대로 돌아온다");
+        Check(sim.Score == before, "나쁜 아이템은 점수를 주지 않는다");
     }
 
     /// 공을 늘 받아 내는 패들로 잠실을 돌린다. 패들은 조금씩 흔들린다.
@@ -254,21 +254,21 @@ public partial class RunTests
         int steps = (int)(seconds / Sim.Step);
         for (int i = 0; i < steps; i++)
         {
-            double target = sim.paddle_x;
+            double target = sim.PaddleX;
             float lowest = float.PositiveInfinity;
             foreach (SimBall b in sim.BallList)
             {
-                if (b.state != Sim.Flying || b.vel.Y >= 0.0f || b.pos.Y >= lowest) continue;
-                lowest = b.pos.Y;
-                target = b.pos.X;
+                if (b.State != Sim.Flying || b.Vel.Y >= 0.0f || b.Pos.Y >= lowest) continue;
+                lowest = b.Pos.Y;
+                target = b.Pos.X;
             }
-            foreach (Variant v in sim.items)
+            foreach (Variant v in sim.Items)
             {
                 GDict it = v.AsGodotDictionary();
                 if (lowest > 400.0f && it["type"].AsString() != "narrow") target = it["pos"].AsVector2().X;
             }
-            sim.set_paddle(target + Math.Sin(i * 0.013) * 90.0);
-            sim.step();
+            sim.SetPaddle(target + Math.Sin(i * 0.013) * 90.0);
+            sim.Tick();
         }
         return sim;
     }
@@ -277,7 +277,7 @@ public partial class RunTests
     {
         Sim a = Play(20.0);
         Sim b = Play(20.0);
-        Check(a.ball_pos == b.ball_pos && a.score == b.score && a.destroyed == b.destroyed && a.BallList.Count == b.BallList.Count, "같은 입력이면 같은 결과가 나온다");
+        Check(a.BallPos == b.BallPos && a.Score == b.Score && a.Destroyed == b.Destroyed && a.BallList.Count == b.BallList.Count, "같은 입력이면 같은 결과가 나온다");
     }
 
     /// 공을 늘 받아 내는 패들로 잠실을 2분 돌려 본다. 판이 굴러가는지 보는 것이지 밸런스를 보는 것이 아니다.
@@ -287,11 +287,11 @@ public partial class RunTests
         bool sane = true;
         foreach (SimBall ball in sim.BallList)
         {
-            Vector2 p = ball.pos;
-            if (float.IsNaN(p.X) || float.IsNaN(p.Y) || p.X < 0.0f || p.X > sim.stage.Width || p.Y > sim.stage.Height) sane = false;
+            Vector2 p = ball.Pos;
+            if (float.IsNaN(p.X) || float.IsNaN(p.Y) || p.X < 0.0f || p.X > sim.Stage.Width || p.Y > sim.Stage.Height) sane = false;
         }
         Check(sane, "공이 판 밖으로 나가거나 위치가 깨지지 않는다");
-        Check(sim.destroyed >= 10, $"2분 동안 벽돌이 10개 이상 부서진다 (실제 {sim.destroyed})");
-        GD.Print($"  잠실 자동 플레이 {(int)sim.elapsed}초: 부순 벽돌 {sim.destroyed}/{sim.breakable_count()}, 호수에 빠짐 {sim.falls}회, 남은 목숨 {sim.lives}, {sim.score}점{(sim.cleared ? ", 클리어" : "")}{(sim.over ? ", 게임 오버" : "")}");
+        Check(sim.Destroyed >= 10, $"2분 동안 벽돌이 10개 이상 부서진다 (실제 {sim.Destroyed})");
+        GD.Print($"  잠실 자동 플레이 {(int)sim.Elapsed}초: 부순 벽돌 {sim.Destroyed}/{sim.BreakableCount()}, 호수에 빠짐 {sim.Falls}회, 남은 목숨 {sim.Lives}, {sim.Score}점{(sim.Cleared ? ", 클리어" : "")}{(sim.Over ? ", 게임 오버" : "")}");
     }
 }

@@ -60,25 +60,25 @@ public partial class CrewScreen : BaseScreen
 
     private void Head(string text) => _body.AddChild(UiKit.Label(text, 26, UiKit.Grey.Darkened(0.3f)));
 
-    private int Xp => _save.profile["xp"].AsInt32();
-    private int Coins => _save.profile["coins"].AsInt32();
-    private int Level => _prog.level_of(Xp);
+    private int Xp => _save.Profile["xp"].AsInt32();
+    private int Coins => _save.Profile["coins"].AsInt32();
+    private int Level => _prog.LevelOf(Xp);
 
     private void Captain()
     {
-        GArray faces = _prog.data["faces"].AsGodotArray();
-        int picked = _save.profile["face"].AsInt32();
+        GArray faces = _prog.Data["faces"].AsGodotArray();
+        int picked = _save.Profile["face"].AsInt32();
         var row = new HBoxContainer();
         row.AddThemeConstantOverride("separation", 18);
         PanelContainer face = UiKit.Panel(new Color(faces[picked % faces.Count].AsString()), 60, 0);
         face.CustomMinimumSize = new Vector2(120, 120);
-        Label initial = Centered(_save.display_name()[..1].ToUpperInvariant(), 64, Colors.White);
+        Label initial = Centered(_save.DisplayName()[..1].ToUpperInvariant(), 64, Colors.White);
         initial.VerticalAlignment = VerticalAlignment.Center;
         face.AddChild(initial);
         row.AddChild(face);
         var side = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        side.AddChild(UiKit.Label(_save.display_name(), 44));
-        side.AddChild(UiKit.Label($"LV {Level}    {_prog.into_level(Xp)} / {_prog.need(Level)} XP", 26, UiKit.Coral));
+        side.AddChild(UiKit.Label(_save.DisplayName(), 44));
+        side.AddChild(UiKit.Label($"LV {Level}    {_prog.IntoLevel(Xp)} / {_prog.Need(Level)} XP", 26, UiKit.Coral));
         side.AddChild(UiKit.Label($"COIN {UiKit.Number(Coins)}", 26, UiKit.Gold.Darkened(0.15f)));
         row.AddChild(side);
         _body.AddChild(row);
@@ -86,7 +86,7 @@ public partial class CrewScreen : BaseScreen
         Head("NAME  (10자까지)");
         var edit = new LineEdit
         {
-            Text = _save.profile["name"].AsString(),
+            Text = _save.Profile["name"].AsString(),
             PlaceholderText = "CAPTAIN",
             MaxLength = SaveData.NameMax,
             CustomMinimumSize = new Vector2(0, 76),
@@ -102,14 +102,14 @@ public partial class CrewScreen : BaseScreen
         edit.AddThemeStyleboxOverride("focus", field);
         edit.TextSubmitted += text =>
         {
-            _save.set_name(text);
+            _save.SetName(text);
             Open(0);
         };
         _body.AddChild(edit);
         Button ok = UiKit.Button("SAVE NAME", UiKit.Mint, 28);
         ok.Pressed += () =>
         {
-            _save.set_name(edit.Text);
+            _save.SetName(edit.Text);
             Open(0);
         };
         _body.AddChild(ok);
@@ -126,7 +126,7 @@ public partial class CrewScreen : BaseScreen
             int index = i;
             b.Pressed += () =>
             {
-                _save.pick("face", index);
+                _save.Pick("face", index);
                 Open(0);
             };
             grid.AddChild(b);
@@ -139,14 +139,14 @@ public partial class CrewScreen : BaseScreen
     /// 고르는 꾸밈 한 종류. 레벨이 모자라면 잠겨 있다.
     private void Choices(string kind)
     {
-        foreach (Variant cv in _prog.data[kind].AsGodotArray())
+        foreach (Variant cv in _prog.Data[kind].AsGodotArray())
         {
             GDict c = cv.AsGodotDictionary();
             string id = c["id"].AsString();
             string name = c["name"].AsString();
             int level = c["level"].AsInt32();
             bool open = Level >= level;
-            bool picked = _save.profile[kind].AsString() == id;
+            bool picked = _save.Profile[kind].AsString() == id;
             string hex = c["color"].AsString();
             Color color = hex != "" ? new Color(hex) : UiKit.Grey.Darkened(0.2f);
             string text = open ? $"{(picked ? "✔  " : "")}{name}" : $"{name}      LV {level}";
@@ -155,7 +155,7 @@ public partial class CrewScreen : BaseScreen
             b.Disabled = !open;
             b.Pressed += () =>
             {
-                _save.pick(kind, id);
+                _save.Pick(kind, id);
                 Open(1);
             };
             _body.AddChild(b);
@@ -179,7 +179,7 @@ public partial class CrewScreen : BaseScreen
         Label note = UiKit.Label("출발 준비에서 한 판에 하나를 골라 가져갑니다. 쓴 판의 기록에는 GEAR 표시가 남습니다.", 22, UiKit.Grey.Darkened(0.2f));
         note.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _body.AddChild(note);
-        foreach (Variant gv in _prog.data["gear"].AsGodotArray())
+        foreach (Variant gv in _prog.Data["gear"].AsGodotArray())
         {
             GDict g = gv.AsGodotDictionary();
             string id = g["id"].AsString();
@@ -187,7 +187,7 @@ public partial class CrewScreen : BaseScreen
             var row = new HBoxContainer();
             row.AddThemeConstantOverride("separation", 12);
             var words = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-            words.AddChild(UiKit.Label($"{g["name"].AsString()}  ×{_save.gear_count(id)}", 32));
+            words.AddChild(UiKit.Label($"{g["name"].AsString()}  ×{_save.GearCount(id)}", 32));
             words.AddChild(UiKit.Label(g["about"].AsString(), 22, UiKit.Grey.Darkened(0.3f)));
             row.AddChild(words);
             bool can = Coins >= price;
@@ -195,7 +195,7 @@ public partial class CrewScreen : BaseScreen
             buy.Disabled = !can;
             buy.Pressed += () =>
             {
-                _save.buy_gear(id, price);
+                _save.BuyGear(id, price);
                 Open(2);
             };
             row.AddChild(buy);
@@ -207,7 +207,7 @@ public partial class CrewScreen : BaseScreen
 
     private void Records()
     {
-        GDict s = _save.profile["stats"].AsGodotDictionary();
+        GDict s = _save.Profile["stats"].AsGodotDictionary();
         int seconds = Stat(s, "seconds");
         foreach (var (name, value) in new[]
                  {
@@ -229,7 +229,7 @@ public partial class CrewScreen : BaseScreen
             GArray stages = city["stages"].AsGodotArray();
             int done = 0;
             foreach (Variant st in stages)
-                if (_save.cleared.Contains(st.AsGodotDictionary()["id"].AsString())) done++;
+                if (_save.Cleared.Contains(st.AsGodotDictionary()["id"].AsString())) done++;
             var row = new HBoxContainer();
             row.AddThemeConstantOverride("separation", 14);
             Label name = UiKit.Label(city["name"].AsString(), 28);

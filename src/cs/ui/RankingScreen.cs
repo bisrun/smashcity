@@ -52,13 +52,13 @@ public partial class RankingScreen : BaseScreen
         {
             GDict s = stages[i].AsGodotDictionary();
             string id = s["id"].AsString();
-            sum += _save.best(id);
+            sum += _save.Best(id);
             PanelContainer card = UiKit.Panel(Colors.White, 24, 16);
             var rows = new VBoxContainer();
             rows.AddThemeConstantOverride("separation", 6);
             card.AddChild(rows);
             rows.AddChild(UiKit.Label($"{i + 1}  {s["name"].AsString()}", 30));
-            rows.AddChild(UiKit.Ranking(_save.top(id, 3), 0));
+            rows.AddChild(UiKit.Ranking(_save.Top(id, 3), 0));
             _list.AddChild(card);
         }
         _title.Text = $"{Region + 1}. {city["name"].AsString()}   {UiKit.Number(sum)}";

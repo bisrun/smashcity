@@ -50,7 +50,7 @@ public partial class Measure : SceneTree
             StageData stage = StageData.LoadFile(dir + "map.json");
             if (stage == null) continue;
             GDict design = FileAccess.FileExists(dir + "design.json") ? Balance.Load(dir + "design.json") : new GDict();
-            // 찍는 차례는 GDScript 판과 같게 이름순이다
+            // 항목은 이름순으로 찍는다
             var line = new StringBuilder("{");
             line.Append(Row("average", stage, baseCfg, design, Bots[1], runs)).Append(',');
             line.Append(Row("expert", stage, baseCfg, design, Bots[2], runs)).Append(',');
@@ -80,14 +80,14 @@ public partial class Measure : SceneTree
         {
             GDict cfg = Balance.Merged(baseCfg, design);
             cfg["seed"] = 1000 + r * 7919;
-            var sim = new Sim(stage, cfg, design) { record_events = false };
-            int startLives = sim.lives;
+            var sim = new Sim(stage, cfg, design) { RecordEvents = false };
+            int startLives = sim.Lives;
             var rng = new RandomNumberGenerator { Seed = (ulong)(77 + r * 104729) };
             double paddleY = cfg["paddle_y"].AsDouble();
-            double target = sim.paddle_x;
+            double target = sim.PaddleX;
             double seenIn = 0.0;
-            double x = sim.paddle_x;
-            while (!sim.cleared && !sim.over && sim.elapsed < TimeLimit)
+            double x = sim.PaddleX;
+            while (!sim.Cleared && !sim.Over && sim.Elapsed < TimeLimit)
             {
                 seenIn -= Sim.Step;
                 if (seenIn <= 0.0)
@@ -96,16 +96,16 @@ public partial class Measure : SceneTree
                     target = AimAt(sim, paddleY) + rng.Randfn(0.0f, (float)bot.Aim);
                 }
                 x = MoveToward(x, target, bot.Speed * Sim.Step);
-                sim.set_paddle(x);
-                sim.step();
+                sim.SetPaddle(x);
+                sim.Tick();
             }
-            if (sim.cleared)
+            if (sim.Cleared)
             {
                 clears++;
-                timeSum += sim.elapsed;
+                timeSum += sim.Elapsed;
             }
-            lostSum += Math.Max(0, startLives - sim.lives);
-            brokenSum += sim.destroyed / Math.Max(1.0, sim.breakable_count());
+            lostSum += Math.Max(0, startLives - sim.Lives);
+            brokenSum += sim.Destroyed / Math.Max(1.0, sim.BreakableCount());
         }
         return (Snap((double)clears / runs, 0.01), Snap(timeSum / Math.Max(1.0, clears), 1.0), Snap((double)lostSum / runs, 0.01), Snap(brokenSum / runs, 0.01));
     }
@@ -114,19 +114,19 @@ public partial class Measure : SceneTree
     private static double AimAt(Sim sim, double paddleY)
     {
         double bestT = double.PositiveInfinity;
-        double bestX = sim.paddle_x;
+        double bestX = sim.PaddleX;
         foreach (SimBall b in sim.BallList)
         {
-            if (b.state != Sim.Flying) continue;
-            if (b.vel.Y >= 0.0f)
+            if (b.State != Sim.Flying) continue;
+            if (b.Vel.Y >= 0.0f)
             {
-                if (double.IsPositiveInfinity(bestT)) bestX = b.pos.X;
+                if (double.IsPositiveInfinity(bestT)) bestX = b.Pos.X;
                 continue;
             }
-            double t = (b.pos.Y - paddleY) / -b.vel.Y;
+            double t = (b.Pos.Y - paddleY) / -b.Vel.Y;
             if (t >= bestT) continue;
             bestT = t;
-            double land = b.pos.X + b.vel.X * t;
+            double land = b.Pos.X + b.Vel.X * t;
             // 옆 벽에 튕기는 것은 내다본다
             double w = sim.Width;
             land = Mathf.PosMod(land, w * 2.0);
@@ -135,7 +135,7 @@ public partial class Measure : SceneTree
         // 공이 멀리 있으면 좋은 아이템을 받으러 간다
         if (bestT > 1.2)
         {
-            foreach (Variant v in sim.items)
+            foreach (Variant v in sim.Items)
             {
                 GDict it = v.AsGodotDictionary();
                 Vector2 pos = it["pos"].AsVector2();

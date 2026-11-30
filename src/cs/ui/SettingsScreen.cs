@@ -54,7 +54,7 @@ public partial class SettingsScreen : BaseScreen
             MinValue = low,
             MaxValue = high,
             Step = step,
-            Value = _settings.values[key].AsDouble(),
+            Value = _settings.Values[key].AsDouble(),
             CustomMinimumSize = new Vector2(0, 64),
             FocusMode = FocusModeEnum.None,
         };
@@ -69,7 +69,7 @@ public partial class SettingsScreen : BaseScreen
         s.AddThemeStyleboxOverride("grabber_area_highlight", filled);
         s.ValueChanged += value =>
         {
-            _settings.put(key, value);
+            _settings.Put(key, value);
             EmitSignal(SignalName.Changed);
         };
         return s;
@@ -81,13 +81,13 @@ public partial class SettingsScreen : BaseScreen
         b.Alignment = HorizontalAlignment.Left;
         void Show()
         {
-            bool on = _settings.values[key].AsBool();
+            bool on = _settings.Values[key].AsBool();
             b.Text = $"{text}      {(on ? "ON" : "OFF")}";
             b.Modulate = on ? Colors.White : new Color(0.72f, 0.74f, 0.78f);
         }
         b.Pressed += () =>
         {
-            _settings.put(key, !_settings.values[key].AsBool());
+            _settings.Put(key, !_settings.Values[key].AsBool());
             Show();
             EmitSignal(SignalName.Changed);
         };

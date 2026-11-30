@@ -13,14 +13,14 @@ public partial class RunTests
     private static SaveData OpenSave(string path)
     {
         var save = new SaveData();
-        save.open(path);
+        save.Open(path);
         return save;
     }
 
     private static SettingsData OpenSettings(string path)
     {
         var settings = new SettingsData();
-        settings.open(path);
+        settings.Open(path);
         return settings;
     }
 
@@ -28,7 +28,7 @@ public partial class RunTests
     {
         var list = new GArray();
         var scratch = new SaveData();
-        int Insert(int score) => scratch.insert(list, new GDict { { "score", score } }, 3);
+        int Insert(int score) => scratch.Insert(list, new GDict { { "score", score } }, 3);
         Check(Insert(500) == 1, "첫 기록은 1위다");
         Check(Insert(900) == 1, "더 높은 점수는 위로 간다");
         Check(Insert(700) == 2, "가운데 점수는 가운데로 들어간다");
@@ -39,13 +39,13 @@ public partial class RunTests
         const string path = "user://test_save.json";
         Remove(path);
         SaveData save = OpenSave(path);
-        Check(save.best("seoul/jamsil") == 0 && save.cleared.Count == 0, "처음에는 기록이 없다");
-        Check(save.add_result("seoul/jamsil", 1200, false, 80, "11.24 10:00") == 1, "기록을 남기면 순위를 돌려준다");
-        Check(save.add_result("seoul/jamsil", 3400, true, 150, "11.24 10:05") == 1, "더 높은 기록이 1위가 된다");
+        Check(save.Best("seoul/jamsil") == 0 && save.Cleared.Count == 0, "처음에는 기록이 없다");
+        Check(save.AddResult("seoul/jamsil", 1200, false, 80, "11.24 10:00") == 1, "기록을 남기면 순위를 돌려준다");
+        Check(save.AddResult("seoul/jamsil", 3400, true, 150, "11.24 10:05") == 1, "더 높은 기록이 1위가 된다");
         SaveData again = OpenSave(path);
-        Check(again.best("seoul/jamsil") == 3400 && again.top("seoul/jamsil", 5).Count == 2, "기록은 파일에 남아 다시 읽힌다");
-        Check(again.cleared.Contains("seoul/jamsil"), "클리어한 스테이지가 남는다");
-        Check(again.top("seoul/hongdae", 5).Count == 0, "기록이 없는 스테이지의 순위는 비어 있다");
+        Check(again.Best("seoul/jamsil") == 3400 && again.Top("seoul/jamsil", 5).Count == 2, "기록은 파일에 남아 다시 읽힌다");
+        Check(again.Cleared.Contains("seoul/jamsil"), "클리어한 스테이지가 남는다");
+        Check(again.Top("seoul/hongdae", 5).Count == 0, "기록이 없는 스테이지의 순위는 비어 있다");
         Remove(path);
     }
 
@@ -98,16 +98,16 @@ public partial class RunTests
         const string path = "user://test_settings.json";
         Remove(path);
         SettingsData s = OpenSettings(path);
-        Check(Mathf.IsEqualApprox(s.values["drag_gain"].AsDouble(), 1.25) && s.values["shake"].AsBool(), "처음에는 기본값이다");
-        s.put("shake", false);
-        s.put("drag_gain", 1.6);
+        Check(Mathf.IsEqualApprox(s.Values["drag_gain"].AsDouble(), 1.25) && s.Values["shake"].AsBool(), "처음에는 기본값이다");
+        s.Put("shake", false);
+        s.Put("drag_gain", 1.6);
         SettingsData again = OpenSettings(path);
-        Check(!again.values["shake"].AsBool() && Mathf.IsEqualApprox(again.values["drag_gain"].AsDouble(), 1.6), "바꾼 설정은 파일에 남는다");
+        Check(!again.Values["shake"].AsBool() && Mathf.IsEqualApprox(again.Values["drag_gain"].AsDouble(), 1.6), "바꾼 설정은 파일에 남는다");
         using (FileAccess f = FileAccess.Open(path, FileAccess.ModeFlags.Write))
             f.StoreString("{\"drag_gain\": 99, \"sound\": \"크게\", \"모르는것\": 1}");
         SettingsData odd = OpenSettings(path);
-        Check(Mathf.IsEqualApprox(odd.values["drag_gain"].AsDouble(), SettingsData.DragGainMax), "범위를 벗어난 값은 범위 안으로 당긴다");
-        Check(Mathf.IsEqualApprox(odd.values["sound"].AsDouble(), 0.8) && !odd.values.ContainsKey("모르는것"), "형이 다른 값과 모르는 항목은 버린다");
+        Check(Mathf.IsEqualApprox(odd.Values["drag_gain"].AsDouble(), SettingsData.DragGainMax), "범위를 벗어난 값은 범위 안으로 당긴다");
+        Check(Mathf.IsEqualApprox(odd.Values["sound"].AsDouble(), 0.8) && !odd.Values.ContainsKey("모르는것"), "형이 다른 값과 모르는 항목은 버린다");
         Remove(path);
     }
 
@@ -116,11 +116,11 @@ public partial class RunTests
         const string path = "user://test_account.json";
         Remove(path);
         SaveData save = OpenSave(path);
-        Check(save.account == "", "처음에는 로그인 화면을 지나지 않은 상태다");
-        save.set_account("guest");
-        save.add_result("seoul/jamsil", 100, false, 10, "11.25 10:00");
+        Check(save.Account == "", "처음에는 로그인 화면을 지나지 않은 상태다");
+        save.SetAccount("guest");
+        save.AddResult("seoul/jamsil", 100, false, 10, "11.25 10:00");
         SaveData again = OpenSave(path);
-        Check(again.account == "guest" && again.best("seoul/jamsil") == 100, "게스트로 시작한 것과 기록이 함께 남는다");
+        Check(again.Account == "guest" && again.Best("seoul/jamsil") == 100, "게스트로 시작한 것과 기록이 함께 남는다");
         Remove(path);
     }
 
@@ -202,10 +202,10 @@ public partial class RunTests
         SettingsData settings = OpenSettings(path);
         var options = new SettingsScreen();
         options.Setup(settings, "guest", "0.0.0");
-        bool before = settings.values["vibrate"].AsBool();
+        bool before = settings.Values["vibrate"].AsBool();
         foreach (Button b in Buttons(options))
             if (b.Text.StartsWith("VIBRATION")) Tap(b);
-        Check(settings.values["vibrate"].AsBool() != before, "설정 화면의 단추가 설정을 바꾼다");
+        Check(settings.Values["vibrate"].AsBool() != before, "설정 화면의 단추가 설정을 바꾼다");
         options.Free();
         Remove(path);
 
@@ -243,32 +243,32 @@ public partial class RunTests
             return new Sim(Two(), cfg);
         }
         var plain = new Sim(Two(), NoGravity());
-        Check(With("spare_ball").lives == plain.lives + 1, "예비 공은 공 하나를 더 가지고 시작한다");
-        Check(With("shield").shield == 1 && plain.shield == 0, "방패는 방어막이 켜진 채로 시작한다");
+        Check(With("spare_ball").Lives == plain.Lives + 1, "예비 공은 공 하나를 더 가지고 시작한다");
+        Check(With("shield").Shield == 1 && plain.Shield == 0, "방패는 방어막이 켜진 채로 시작한다");
         Sim wide = With("wide_start");
-        Check(wide.paddle_width() > plain.paddle_width() && Mathf.IsEqualApprox(wide.wide_left, Cfg(wide, "gear_wide_seconds")), "넓은 출발은 넓은 패들로 시작한다");
+        Check(wide.PaddleWidth() > plain.PaddleWidth() && Mathf.IsEqualApprox(wide.WideLeft, Cfg(wide, "gear_wide_seconds")), "넓은 출발은 넓은 패들로 시작한다");
         Sim multi = With("multi_start");
         Run(multi, Cfg(multi, "launch_delay") + 0.1);
         Run(plain, Cfg(plain, "launch_delay") + 0.1);
         Check(multi.BallList.Count == 3 && plain.BallList.Count == 1, $"멀티 출발은 첫 발사가 세 갈래로 나간다 (공 {multi.BallList.Count}개)");
         Sim odd = With("모르는것");
-        Check(odd.lives == (int)Cfg(odd, "lives") && odd.shield == 0, "모르는 출발 아이템은 아무 일도 하지 않는다");
+        Check(odd.Lives == (int)Cfg(odd, "lives") && odd.Shield == 0, "모르는 출발 아이템은 아무 일도 하지 않는다");
     }
 
     private void ProgressionAndProfile()
     {
         var prog = new Progression();
-        prog.open(Progression.DefaultPath);
-        Check(prog.data.Count > 0, "성장 파일을 읽는다");
-        int step = prog.data["level_step"].AsInt32();
-        Check(prog.level_of(0) == 1 && prog.level_of(step - 1) == 1 && prog.level_of(step) == 2, "경험치가 차면 레벨이 오른다");
-        Check(prog.level_of(step + step * 2) == 3 && prog.into_level(step + 10) == 10, "레벨이 오를수록 다음 레벨이 멀어진다");
-        GDict lost = prog.reward(false, false, 10);
-        GDict won = prog.reward(true, true, 10);
+        prog.Open(Progression.DefaultPath);
+        Check(prog.Data.Count > 0, "성장 파일을 읽는다");
+        int step = prog.Data["level_step"].AsInt32();
+        Check(prog.LevelOf(0) == 1 && prog.LevelOf(step - 1) == 1 && prog.LevelOf(step) == 2, "경험치가 차면 레벨이 오른다");
+        Check(prog.LevelOf(step + step * 2) == 3 && prog.IntoLevel(step + 10) == 10, "레벨이 오를수록 다음 레벨이 멀어진다");
+        GDict lost = prog.Reward(false, false, 10);
+        GDict won = prog.Reward(true, true, 10);
         Check(won["xp"].AsInt32() > lost["xp"].AsInt32() && won["coins"].AsInt32() > lost["coins"].AsInt32(), "깨면 더 많이 얻는다");
-        Check(prog.cosmetic("bus", "없는것")["id"].AsString() == prog.data["bus"].AsGodotArray()[0].AsGodotDictionary()["id"].AsString(), "모르는 꾸밈은 기본으로 돌아간다");
+        Check(prog.Cosmetic("bus", "없는것")["id"].AsString() == prog.Data["bus"].AsGodotArray()[0].AsGodotDictionary()["id"].AsString(), "모르는 꾸밈은 기본으로 돌아간다");
         string[] known = { Sim.GearSpareBall, Sim.GearShield, Sim.GearWideStart, Sim.GearMultiStart };
-        foreach (Variant g in prog.data["gear"].AsGodotArray())
+        foreach (Variant g in prog.Data["gear"].AsGodotArray())
         {
             string id = g.AsGodotDictionary()["id"].AsString();
             Check(Array.IndexOf(known, id) >= 0, $"출발 아이템은 판정이 아는 것이다 ({id})");
@@ -277,20 +277,20 @@ public partial class RunTests
         const string path = "user://test_profile.json";
         Remove(path);
         SaveData save = OpenSave(path);
-        Check(save.display_name() == "CAPTAIN" && save.profile["coins"].AsInt32() == 0, "처음에는 이름이 없고 코인이 없다");
-        Check(!save.buy_gear("shield", 120), "코인이 모자라면 살 수 없다");
-        save.add_progress(300, 200, true, 40, 7, 90);
-        save.add_progress(100, 0, false, 10, 3, 30);
-        Check(save.buy_gear("shield", 120) && save.profile["coins"].AsInt32() == 80 && save.gear_count("shield") == 1, "코인으로 출발 아이템을 산다");
-        save.set_name("  아주아주아주긴이름입니다정말로  ");
+        Check(save.DisplayName() == "CAPTAIN" && save.Profile["coins"].AsInt32() == 0, "처음에는 이름이 없고 코인이 없다");
+        Check(!save.BuyGear("shield", 120), "코인이 모자라면 살 수 없다");
+        save.AddProgress(300, 200, true, 40, 7, 90);
+        save.AddProgress(100, 0, false, 10, 3, 30);
+        Check(save.BuyGear("shield", 120) && save.Profile["coins"].AsInt32() == 80 && save.GearCount("shield") == 1, "코인으로 출발 아이템을 산다");
+        save.SetName("  아주아주아주긴이름입니다정말로  ");
         SaveData again = OpenSave(path);
-        Check(again.profile["name"].AsString().Length == SaveData.NameMax, "이름은 정해진 길이로 자른다");
-        Check(again.profile["xp"].AsInt32() == 400 && again.profile["coins"].AsInt32() == 80 && again.gear_count("shield") == 1, "경험치와 코인과 소지품이 파일에 남는다");
-        GDict stats = again.profile["stats"].AsGodotDictionary();
+        Check(again.Profile["name"].AsString().Length == SaveData.NameMax, "이름은 정해진 길이로 자른다");
+        Check(again.Profile["xp"].AsInt32() == 400 && again.Profile["coins"].AsInt32() == 80 && again.GearCount("shield") == 1, "경험치와 코인과 소지품이 파일에 남는다");
+        GDict stats = again.Profile["stats"].AsGodotDictionary();
         Check(stats["games"].AsInt32() == 2 && stats["clears"].AsInt32() == 1 && stats["cells"].AsInt32() == 50 && stats["best_combo"].AsInt32() == 7, "누적 기록이 쌓인다");
-        Check(again.use_gear("shield") && !again.use_gear("shield"), "출발 아이템은 쓰면 줄고, 없으면 쓸 수 없다");
-        again.add_result("seoul/jamsil", 500, true, 60, "11.25 12:00", "shield");
-        GDict top = again.top("seoul/jamsil", 1)[0].AsGodotDictionary();
+        Check(again.UseGear("shield") && !again.UseGear("shield"), "출발 아이템은 쓰면 줄고, 없으면 쓸 수 없다");
+        again.AddResult("seoul/jamsil", 500, true, 60, "11.25 12:00", "shield");
+        GDict top = again.Top("seoul/jamsil", 1)[0].AsGodotDictionary();
         Check(top.ContainsKey("gear") && top["gear"].AsString() == "shield", "출발 아이템을 쓴 판의 기록에는 표시가 남는다");
         Remove(path);
     }
@@ -302,8 +302,8 @@ public partial class RunTests
         Remove(path);
         SaveData save = OpenSave(path);
         var prog = new Progression();
-        prog.open(Progression.DefaultPath);
-        save.add_progress(0, 500, true, 10, 2, 30);
+        prog.Open(Progression.DefaultPath);
+        save.AddProgress(0, 500, true, 10, 2, 30);
         var went = new List<string>();
         void Note(string to, string arg) => went.Add(to + ":" + arg);
 
@@ -338,10 +338,10 @@ public partial class RunTests
             break;
         }
         int owned = 0;
-        foreach (Variant g in prog.data["gear"].AsGodotArray()) owned += save.gear_count(g.AsGodotDictionary()["id"].AsString());
-        Check(owned == 1 && save.profile["coins"].AsInt32() < 500, "CREW 의 GEAR 에서 코인으로 출발 아이템을 산다");
+        foreach (Variant g in prog.Data["gear"].AsGodotArray()) owned += save.GearCount(g.AsGodotDictionary()["id"].AsString());
+        Check(owned == 1 && save.Profile["coins"].AsInt32() < 500, "CREW 의 GEAR 에서 코인으로 출발 아이템을 산다");
         crew.Open(1);
-        int choices = prog.data["bus"].AsGodotArray().Count + prog.data["trail"].AsGodotArray().Count;
+        int choices = prog.Data["bus"].AsGodotArray().Count + prog.Data["trail"].AsGodotArray().Count;
         Check(Buttons(crew).Count < 4 + choices + 1, "레벨이 모자란 꾸밈은 잠겨 있다");
         crew.Free();
 

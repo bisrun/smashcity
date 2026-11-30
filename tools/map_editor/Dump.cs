@@ -35,7 +35,7 @@ public partial class Dump : SceneTree
         var sim = new Sim(stage, cfg, design);
 
         var walls = new GArray();
-        foreach (Variant w in sim.walls)
+        foreach (Variant w in sim.Walls)
         {
             var flat = new GArray();
             foreach (Vector2 p in w.AsVector2Array())
@@ -46,7 +46,7 @@ public partial class Dump : SceneTree
             walls.Add(flat);
         }
         var gates = new GArray();
-        foreach (Variant g in sim.gates)
+        foreach (Variant g in sim.Gates)
         {
             GArray ends = g.AsGodotArray();
             Vector2 a = ends[0].AsVector2();
@@ -56,20 +56,20 @@ public partial class Dump : SceneTree
         var items = new GDict();
         for (int i = 0; i < stage.Cells.Length; i++)
         {
-            string type = sim.item_in_cell(i);
+            string type = sim.ItemInCell(i);
             if (type != "") items[i.ToString()] = type;
         }
         var hp = new GArray();
-        foreach (int v in sim.cell_max_hp) hp.Add(v);
+        foreach (int v in sim.CellMaxHp) hp.Add(v);
         var solid = new GArray();
-        foreach (byte v in sim.cell_solid) solid.Add((int)v);
+        foreach (byte v in sim.CellSolid) solid.Add((int)v);
         double paddleY = cfg["paddle_y"].AsDouble();
         GD.Print("DUMP " + Json.Stringify(new GDict
         {
-            { "walls", walls }, { "gates", gates }, { "hp", hp }, { "solid", solid }, { "breakable", sim.breakable_count() }, { "items", items },
-            { "paddle_y", paddleY }, { "paddle_width", sim.paddle_width() }, { "paddle_thickness", cfg["paddle_thickness"].AsDouble() },
+            { "walls", walls }, { "gates", gates }, { "hp", hp }, { "solid", solid }, { "breakable", sim.BreakableCount() }, { "items", items },
+            { "paddle_y", paddleY }, { "paddle_width", sim.PaddleWidth() }, { "paddle_thickness", cfg["paddle_thickness"].AsDouble() },
             { "fall_y", paddleY - cfg["fall_margin"].AsDouble() }, { "river_width", cfg["river_width"].AsDouble() },
-            { "ball_radius", sim.ball_radius }, { "ball_speed", cfg["ball_speed"].AsDouble() }, { "lives", sim.lives },
+            { "ball_radius", sim.BallRadius }, { "ball_speed", cfg["ball_speed"].AsDouble() }, { "lives", sim.Lives },
         }));
     }
 
