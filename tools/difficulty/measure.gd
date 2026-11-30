@@ -7,7 +7,6 @@ extends SceneTree
 ## 봇은 사람처럼 모자라게 만든 세 가지다(docs/07_stage_leveling.md). 공이 떨어질 자리를 내다보고 패들을 옮기지만,
 ## 보고 나서 움직이기까지 시간이 걸리고(react), 겨냥이 빗나가고(aim), 패들을 옮기는 빠르기에 한계가 있다(speed).
 
-const SimScript := preload("res://src/sim/sim.gd")
 const StageDataScript := preload("res://src/data/stage_data.gd")
 const BalanceScript := preload("res://src/data/balance.gd")
 
@@ -57,13 +56,13 @@ func _measure(stage: StageData, base: Dictionary, design: Dictionary, bot: Dicti
 	for r in runs:
 		var cfg: Dictionary = BalanceScript.merged(base, design)
 		cfg["seed"] = 1000 + r * 7919
-		var sim: Sim = SimScript.new(stage, cfg, design)
-		var start_lives := sim.lives
+		var sim = Sim.create(stage, cfg, design)
+		var start_lives = sim.lives
 		var rng := RandomNumberGenerator.new()
 		rng.seed = 77 + r * 104729
-		var target := sim.paddle_x
+		var target = sim.paddle_x
 		var seen_in := 0.0
-		var x := sim.paddle_x
+		var x = sim.paddle_x
 		while not sim.cleared and not sim.over and sim.elapsed < TIME_LIMIT:
 			seen_in -= Sim.STEP
 			if seen_in <= 0.0:
@@ -87,10 +86,10 @@ func _measure(stage: StageData, base: Dictionary, design: Dictionary, bot: Dicti
 
 
 ## 봇이 가려는 자리. 내려오는 공 가운데 패들에 가장 먼저 닿을 공이 떨어질 곳이다. 도중에 건물에 튕기는 것은 내다보지 못한다.
-func _aim(sim: Sim, cfg: Dictionary) -> float:
+func _aim(sim, cfg: Dictionary) -> float:
 	var paddle_y := float(cfg["paddle_y"])
 	var best_t := INF
-	var best_x := sim.paddle_x
+	var best_x = sim.paddle_x
 	for b in sim.balls:
 		if b.state != Sim.BallState.FLYING:
 			continue
@@ -98,12 +97,12 @@ func _aim(sim: Sim, cfg: Dictionary) -> float:
 			if best_t == INF:
 				best_x = b.pos.x
 			continue
-		var t := (b.pos.y - paddle_y) / -b.vel.y
+		var t = (b.pos.y - paddle_y) / -b.vel.y
 		if t < best_t:
 			best_t = t
-			var land := b.pos.x + b.vel.x * t
+			var land = b.pos.x + b.vel.x * t
 			# 옆 벽에 튕기는 것은 내다본다
-			var w := sim.stage.width
+			var w = sim.stage.width
 			land = fposmod(land, w * 2.0)
 			best_x = land if land <= w else w * 2.0 - land
 	# 공이 멀리 있으면 좋은 아이템을 받으러 간다

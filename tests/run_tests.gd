@@ -7,7 +7,6 @@ extends SceneTree
 
 const StageDataScript := preload("res://src/data/stage_data.gd")
 const BalanceScript := preload("res://src/data/balance.gd")
-const SimScript := preload("res://src/sim/sim.gd")
 const BoardViewScript := preload("res://src/render/board_view.gd")
 
 const JAMSIL := "res://assets/stages/seoul/jamsil/map.json"
@@ -52,13 +51,13 @@ func _square(x: float, y: float, size: float, hp: int, landmark: int = 0) -> Dic
 	return {"p": [x, y, x + size, y, x + size, y + size, x, y + size], "hp": hp, "lm": landmark}
 
 
-func _run(sim: Sim, seconds: float) -> void:
+func _run(sim, seconds: float) -> void:
 	for i in int(seconds / Sim.STEP):
 		sim.step()
 
 
 ## 발사를 기다린 뒤 공을 원하는 자리와 방향에 놓는다.
-func _place(sim: Sim, pos: Vector2, dir: Vector2) -> void:
+func _place(sim, pos: Vector2, dir: Vector2) -> void:
 	_run(sim, float(sim.cfg["launch_delay"]) + 0.05)
 	sim.take_events()
 	sim.ball_pos = pos
@@ -145,7 +144,7 @@ func _test_board_view_builds() -> void:
 
 
 func _test_ball_launches_and_bounces_off_walls() -> void:
-	var sim: Sim = SimScript.new(_stage(), _no_gravity())
+	var sim = Sim.create(_stage(), _no_gravity())
 	_check(sim.ball_state == Sim.BallState.WAITING, "처음에는 공이 패들 위에서 기다린다")
 	_run(sim, float(sim.cfg["launch_delay"]) + 0.05)
 	_check(sim.ball_state == Sim.BallState.FLYING and sim.ball_vel.y > 0.0, "잠시 뒤 위로 발사된다")
@@ -159,12 +158,12 @@ func _test_ball_launches_and_bounces_off_walls() -> void:
 
 
 func _test_ball_breaks_a_cell() -> void:
-	var sim: Sim = SimScript.new(_stage({"cells": [_square(400, 1000, 200, 2)]}), _no_gravity())
+	var sim = Sim.create(_stage({"cells": [_square(400, 1000, 200, 2)]}), _no_gravity())
 	_place(sim, Vector2(500, 900), Vector2(0, 1))
 	_run(sim, 0.3)
 	_check(sim.cell_hp[0] == 1, "맞으면 HP가 1 준다 (실제 %d)" % sim.cell_hp[0])
 	_check(sim.ball_vel.y < 0.0, "맞은 뒤 되튄다")
-	var kinds := sim.take_events().map(func(e: Dictionary) -> String: return e["type"])
+	var kinds = sim.take_events().map(func(e: Dictionary) -> String: return e["type"])
 	_check(kinds.has("hit") and not kinds.has("destroyed"), "맞았다는 사건만 생긴다")
 	_place(sim, Vector2(500, 900), Vector2(0, 1))
 	_run(sim, 0.3)
@@ -179,7 +178,7 @@ func _test_ball_breaks_a_cell() -> void:
 func _test_forest_lasts_several_hits() -> void:
 	var forest := _square(400, 1000, 200, 1)
 	forest["e"] = 1
-	var sim: Sim = SimScript.new(_stage({"cells": [forest, _square(100, 1700, 100, 2)]}), _no_gravity())
+	var sim = Sim.create(_stage({"cells": [forest, _square(100, 1700, 100, 2)]}), _no_gravity())
 	var tough := int(sim.cfg["forest_hp"])
 	_check(tough == 3 and sim.cell_hp[0] == tough, "건물이 없던 낮은 구획은 숲이고, 세 번 맞아야 부서진다")
 	_check(sim.breakable_count() == 2, "숲도 부술 셀로 센다")
@@ -195,19 +194,19 @@ func _test_forest_lasts_several_hits() -> void:
 	small["e"] = 1
 	var mid := _square(700, 1000, 90, 1)
 	mid["e"] = 1
-	var mixed: Sim = SimScript.new(_stage({"cells": [small, mid, forest, _square(100, 1700, 100, 2)]}), _no_gravity())
+	var mixed = Sim.create(_stage({"cells": [small, mid, forest, _square(100, 1700, 100, 2)]}), _no_gravity())
 	_check(mixed.cell_hp[0] == 1 and mixed.cell_hp[1] == 2 and mixed.cell_hp[2] == 3, "숲은 넓을수록 오래 버틴다: 작은 쉼터 1, 보통 숲 2, 큰 숲 3")
-	var fire: Sim = SimScript.new(_stage({"cells": [forest, _square(100, 1700, 100, 2)]}), _no_gravity())
+	var fire = Sim.create(_stage({"cells": [forest, _square(100, 1700, 100, 2)]}), _no_gravity())
 	fire.fire_left = 5.0
 	_place(fire, Vector2(500, 900), Vector2(0, 1))
 	_run(fire, 0.3)
 	_check(fire.cell_hp[0] == 0 and fire.ball_vel.y > 0.0, "불공은 숲을 한 번에 태우고 지나간다")
-	var hot: Sim = SimScript.new(_stage({"cells": [forest, _square(100, 1700, 100, 2)]}), _no_gravity())
+	var hot = Sim.create(_stage({"cells": [forest, _square(100, 1700, 100, 2)]}), _no_gravity())
 	_place(hot, Vector2(500, 900), Vector2(0, 1))
 	hot.balls[0].combo = int(hot.cfg["fever_combo"])
 	_run(hot, 0.3)
 	_check(hot.cell_hp[0] == 0 and hot.ball_vel.y < 0.0, "달아오른 공은 숲을 한 번에 태우고 튕겨 나온다")
-	var heavy: Sim = SimScript.new(_stage({"cells": [forest, _square(100, 1700, 100, 2)]}), _no_gravity())
+	var heavy = Sim.create(_stage({"cells": [forest, _square(100, 1700, 100, 2)]}), _no_gravity())
 	heavy.wreck_left = 5.0
 	_place(heavy, Vector2(500, 900), Vector2(0, 1))
 	_run(heavy, 0.3)
@@ -217,7 +216,7 @@ func _test_forest_lasts_several_hits() -> void:
 func _test_protected_facility_never_breaks() -> void:
 	var shrine := _square(400, 1000, 200, 2)
 	shrine["s"] = 1
-	var sim: Sim = SimScript.new(_stage({"cells": [shrine, _square(100, 1700, 100, 2)]}), _no_gravity())
+	var sim = Sim.create(_stage({"cells": [shrine, _square(100, 1700, 100, 2)]}), _no_gravity())
 	_check(sim.cell_solid[0] == 1 and sim.breakable_count() == 1, "부수지 않는 시설은 부술 셀로 세지 않는다")
 	for i in 4:
 		_place(sim, Vector2(500, 900), Vector2(0, 1))
@@ -235,17 +234,17 @@ func _test_stage_balance_overrides_defaults() -> void:
 	var cfg: Dictionary = BalanceScript.merged(base, {"balance": {"ball_speed": 1300, "cell_hp_bonus": 1, "landmark_hp": 20}})
 	_check(int(cfg["ball_speed"]) == 1300 and int(base["ball_speed"]) != 1300, "스테이지 값이 기본 값을 덮어쓰고, 기본 값은 그대로다")
 	_check(BalanceScript.merged(base, {})["ball_speed"] == base["ball_speed"], "스테이지 값이 없으면 기본 값 그대로다")
-	var sim: Sim = SimScript.new(_stage({"cells": [_square(400, 1000, 200, 2), _square(100, 1700, 100, 1, 1)]}), cfg)
+	var sim = Sim.create(_stage({"cells": [_square(400, 1000, 200, 2), _square(100, 1700, 100, 1, 1)]}), cfg)
 	_check(sim.cell_hp[0] == 3, "건물 HP에 스테이지의 덧값이 붙는다")
 	_check(sim.cell_hp[1] == 20, "목표 건물의 HP는 스테이지 값을 따른다")
 
 
 func _test_shield_saves_one_ball() -> void:
-	var sim: Sim = SimScript.new(_stage({"cells": [_square(100, 1700, 100, 2)]}), _no_gravity())
+	var sim = Sim.create(_stage({"cells": [_square(100, 1700, 100, 2)]}), _no_gravity())
 	sim._apply_item("shield")
 	sim._apply_item("shield")
 	_check(sim.shield == 1, "방어막은 한 번에 하나만 가진다")
-	var lives := sim.lives
+	var lives = sim.lives
 	sim.set_paddle(100.0)
 	_place(sim, Vector2(800, float(sim.cfg["paddle_y"]) + 200.0), Vector2(0, -1))
 	_run(sim, 0.6)
@@ -257,7 +256,7 @@ func _test_shield_saves_one_ball() -> void:
 
 
 func _test_wrecking_ball_hits_twice_as_hard() -> void:
-	var sim: Sim = SimScript.new(_stage({"cells": [_square(400, 1000, 200, 4), _square(100, 1700, 100, 2)]}), _no_gravity())
+	var sim = Sim.create(_stage({"cells": [_square(400, 1000, 200, 4), _square(100, 1700, 100, 2)]}), _no_gravity())
 	sim._apply_item("wreck")
 	_place(sim, Vector2(500, 900), Vector2(0, 1))
 	_run(sim, 0.3)
@@ -267,7 +266,7 @@ func _test_wrecking_ball_hits_twice_as_hard() -> void:
 
 
 func _test_paddle_sends_ball_up() -> void:
-	var sim: Sim = SimScript.new(_stage(), _no_gravity())
+	var sim = Sim.create(_stage(), _no_gravity())
 	sim.set_paddle(500)
 	_place(sim, Vector2(500, -400), Vector2(0, -1))
 	sim.combo = 3
@@ -280,8 +279,8 @@ func _test_paddle_sends_ball_up() -> void:
 
 
 func _test_missed_ball_costs_a_life() -> void:
-	var sim: Sim = SimScript.new(_stage(), _no_gravity())
-	var start := sim.lives
+	var sim = Sim.create(_stage(), _no_gravity())
+	var start = sim.lives
 	_check(start == int(sim.cfg["lives"]) and start >= 1, "밸런스 값만큼의 공으로 시작한다")
 	sim.set_paddle(200)
 	_place(sim, Vector2(800, -400), Vector2(0, -1))
@@ -297,7 +296,7 @@ func _test_missed_ball_costs_a_life() -> void:
 		_run(sim, float(sim.cfg["respawn_delay"]) + 0.05)
 	_check(sim.lives == 0 and sim.over, "공을 다 잃으면 판이 끝난다")
 	_check(sim.take_events().any(func(e: Dictionary) -> bool: return e["type"] == "over"), "끝났다는 사건이 생긴다")
-	var before := sim.elapsed
+	var before = sim.elapsed
 	_run(sim, 0.5)
 	_check(sim.elapsed == before, "끝난 뒤에는 판정이 멈춘다")
 
@@ -310,7 +309,7 @@ func _lake_stage() -> Dictionary:
 
 
 ## 공을 호수에 빠뜨리고 튀어 오를 때까지 돌린다.
-func _sink_and_emerge(sim: Sim, at: Vector2) -> void:
+func _sink_and_emerge(sim, at: Vector2) -> void:
 	sim.balls[0].grace = 0.0
 	sim.balls[0].skipping = false
 	sim.balls[0].pos = at
@@ -323,15 +322,15 @@ func _sink_and_emerge(sim: Sim, at: Vector2) -> void:
 
 
 func _test_water_splits_ball_in_two() -> void:
-	var sim: Sim = SimScript.new(_stage(_lake_stage()), _no_gravity())
-	var start := sim.lives
+	var sim = Sim.create(_stage(_lake_stage()), _no_gravity())
+	var start = sim.lives
 	_place(sim, Vector2(300, 700), Vector2(0, 1))
 	sim.combo = 4
 	_run(sim, 0.2)
 	_check(sim.ball_state == Sim.BallState.SUNK and sim.falls == 1, "호수에 들어가면 가라앉는다")
 	_check(sim.lives == start and sim.combo == 0, "공은 잃지 않지만 콤보는 끊긴다")
-	var sunk_at := sim.ball_pos
-	var seen := sim.take_events()
+	var sunk_at = sim.ball_pos
+	var seen = sim.take_events()
 	var waited := 0
 	while sim.ball_state == Sim.BallState.SUNK and waited < 1000:
 		sim.step()
@@ -355,10 +354,10 @@ func _test_water_splits_ball_in_two() -> void:
 
 func _test_extra_ball_fades_after_bounces() -> void:
 	var cfg := _no_gravity()
-	var sim: Sim = SimScript.new(_stage(_lake_stage()), cfg)
+	var sim = Sim.create(_stage(_lake_stage()), cfg)
 	_place(sim, Vector2(500, 400), Vector2(0, 1))
 	_sink_and_emerge(sim, Vector2(300, 900))
-	var extra: Sim.Ball = sim.balls[1]
+	var extra = sim.balls[1]
 	var limit := int(cfg["lake_extra_bounces"])
 	# 덤 공을 좌우 벽 사이에서 튕긴다
 	extra.pos = Vector2(500, 300)
@@ -383,11 +382,11 @@ func _test_extra_ball_fades_after_bounces() -> void:
 
 
 func _test_extra_ball_splits_too() -> void:
-	var sim: Sim = SimScript.new(_stage(_lake_stage()), _no_gravity())
+	var sim = Sim.create(_stage(_lake_stage()), _no_gravity())
 	_place(sim, Vector2(500, 400), Vector2(0, 1))
 	_sink_and_emerge(sim, Vector2(300, 900))
 	_check(sim.balls.size() == 2, "한 번 빠져 공이 둘이 됐다")
-	var extra: Sim.Ball = sim.balls[1]
+	var extra = sim.balls[1]
 	sim.balls[0].state = Sim.BallState.WAITING
 	sim.balls[0].wait = 99.0
 	extra.grace = 0.0
@@ -402,7 +401,7 @@ func _test_extra_ball_splits_too() -> void:
 	_check(sim.balls.size() == 3, "덤 공이 빠져도 둘이 되어 나온다 (실제 %d)" % sim.balls.size())
 	_check(sim.balls[2].temporary, "거기서 나온 공도 덤 공이다")
 
-	var bridge: Sim = SimScript.new(_stage(_lake_stage()), _no_gravity())
+	var bridge = Sim.create(_stage(_lake_stage()), _no_gravity())
 	_place(bridge, Vector2(500, 700), Vector2(0, 1))
 	_run(bridge, 0.7)
 	_check(bridge.falls == 0 and bridge.ball_pos.y > 1200.0, "호수 위를 지나는 통로로는 건넌다")
@@ -423,26 +422,26 @@ func _test_sounds_are_built() -> void:
 func _test_landmark_clears_stage() -> void:
 	var cfg := _no_gravity()
 	cfg["landmark_hp"] = 1
-	var sim: Sim = SimScript.new(_stage({"cells": [_square(400, 1000, 200, 4, 1), _square(100, 1500, 100, 1)]}), cfg)
+	var sim = Sim.create(_stage({"cells": [_square(400, 1000, 200, 4, 1), _square(100, 1500, 100, 1)]}), cfg)
 	_place(sim, Vector2(500, 900), Vector2(0, 1))
 	_run(sim, 0.3)
 	_check(sim.cleared, "랜드마크가 부서지면 클리어다")
 	_check(sim.take_events().any(func(e: Dictionary) -> bool: return e["type"] == "cleared"), "클리어 사건이 생긴다")
-	var before := sim.elapsed
+	var before = sim.elapsed
 	_run(sim, 0.5)
 	_check(sim.elapsed == before, "클리어 뒤에는 판정이 멈춘다")
 
 
 ## 아이템 하나가 든 셀 하나짜리 판.
-func _item_stage(type: String) -> Sim:
+func _item_stage(type: String) -> RefCounted:
 	var cfg := _no_gravity()
 	cfg["finale_cells"] = -1  # 마무리 단계의 번개가 끼어들지 않게 한다
-	var sim: Sim = SimScript.new(_stage({"cells": [_square(400, 1000, 200, 1)]}), cfg, {"items": [{"at": [500, 1100], "type": type}]})
+	var sim = Sim.create(_stage({"cells": [_square(400, 1000, 200, 1)]}), cfg, {"items": [{"at": [500, 1100], "type": type}]})
 	return sim
 
 
 ## 셀을 부숴 아이템을 떨어뜨리고, 패들을 그 아래에 두어 받는다.
-func _catch_item(sim: Sim) -> void:
+func _catch_item(sim) -> void:
 	_place(sim, Vector2(500, 900), Vector2(0, 1))
 	_run(sim, 0.2)
 	sim.set_paddle(500)
@@ -463,7 +462,7 @@ func _test_item_drops_and_is_caught() -> void:
 	var y0: float = sim.items[0]["pos"].y
 	_run(sim, 0.5)
 	_check(sim.items[0]["pos"].y < y0, "아이템은 패들 쪽으로 내려온다")
-	var before := sim.score
+	var before = sim.score
 	_catch_item(sim)
 	_check(sim.items.is_empty() and sim.wide_left > 0.0, "패들로 받으면 발동한다")
 	_check(sim.score >= before + int(sim.cfg["score_item"]), "받으면 점수를 얻는다")
@@ -480,7 +479,7 @@ func _test_item_drops_and_is_caught() -> void:
 
 
 func _test_multiball() -> void:
-	var sim: Sim = SimScript.new(_stage(), _no_gravity())
+	var sim = Sim.create(_stage(), _no_gravity())
 	_place(sim, Vector2(500, 600), Vector2(0, 1))
 	sim._apply_item("multi")
 	_check(sim.balls.size() == 3, "멀티볼을 받으면 공이 셋이 된다 (실제 %d)" % sim.balls.size())
@@ -496,26 +495,26 @@ func _test_multiball() -> void:
 
 func _test_wide_fire_life() -> void:
 	var wide := _item_stage("wide")
-	var normal := wide.paddle_width()
+	var normal = wide.paddle_width()
 	_catch_item(wide)
 	_check(wide.paddle_width() > normal, "넓은 패들을 받으면 패들이 넓어진다")
 	_run(wide, float(wide.cfg["wide_seconds"]) + 0.1)
 	_check(is_equal_approx(wide.paddle_width(), normal), "시간이 지나면 원래대로 돌아온다")
 
 	var life := _item_stage("life")
-	var start := life.lives
+	var start = life.lives
 	_catch_item(life)
 	_check(life.lives == start + 1, "공 +1을 받으면 남은 공이 하나 는다")
 
 	var cfg := _no_gravity()
-	var fire: Sim = SimScript.new(_stage({"cells": [_square(400, 1000, 200, 3), _square(400, 1300, 200, 4)]}), cfg)
+	var fire = Sim.create(_stage({"cells": [_square(400, 1000, 200, 3), _square(400, 1300, 200, 4)]}), cfg)
 	fire.fire_left = 5.0
 	_place(fire, Vector2(500, 900), Vector2(0, 1))
 	_run(fire, 0.7)
 	_check(fire.destroyed == 2, "불공은 HP와 상관없이 셀을 부수며 지나간다 (부순 수 %d)" % fire.destroyed)
 	_check(fire.ball_vel.y > 0.0 or fire.ball_pos.y > 1500.0, "불공은 셀에 튕기지 않는다")
 	var boss_cfg := _no_gravity()
-	var boss: Sim = SimScript.new(_stage({"cells": [_square(400, 1000, 200, 4, 1)]}), boss_cfg)
+	var boss = Sim.create(_stage({"cells": [_square(400, 1000, 200, 4, 1)]}), boss_cfg)
 	boss.fire_left = 5.0
 	_place(boss, Vector2(500, 900), Vector2(0, 1))
 	_run(boss, 0.3)
@@ -523,10 +522,10 @@ func _test_wide_fire_life() -> void:
 
 
 func _test_extra_balls_do_not_cost_a_life() -> void:
-	var sim: Sim = SimScript.new(_stage(), _no_gravity())
+	var sim = Sim.create(_stage(), _no_gravity())
 	_place(sim, Vector2(500, 600), Vector2(0, 1))
 	sim._apply_item("multi")
-	var start := sim.lives
+	var start = sim.lives
 	sim.set_paddle(150)
 	sim.balls[0].pos = Vector2(800, -500)
 	sim.balls[0].vel = Vector2(0, -1) * sim.ball_speed()
@@ -535,8 +534,8 @@ func _test_extra_balls_do_not_cost_a_life() -> void:
 
 
 func _test_speed_grows_with_progress() -> void:
-	var sim: Sim = SimScript.new(_stage({"cells": [_square(400, 1000, 200, 1), _square(100, 1700, 100, 1)]}), _no_gravity())
-	var slow := sim.ball_speed()
+	var sim = Sim.create(_stage({"cells": [_square(400, 1000, 200, 1), _square(100, 1700, 100, 1)]}), _no_gravity())
+	var slow = sim.ball_speed()
 	_place(sim, Vector2(500, 900), Vector2(0, 1))
 	_run(sim, 0.2)
 	_check(sim.destroyed == 1 and sim.ball_speed() > slow, "셀을 부술수록 공이 빨라진다")
@@ -546,14 +545,14 @@ func _test_speed_grows_with_progress() -> void:
 func _test_idle_ball_is_pulled_to_a_cell() -> void:
 	var cfg := _no_gravity()
 	cfg["finale_cells"] = 0
-	var sim: Sim = SimScript.new(_stage({"cells": [_square(100, 1500, 100, 1)]}), cfg)
+	var sim = Sim.create(_stage({"cells": [_square(100, 1500, 100, 1)]}), cfg)
 	_place(sim, Vector2(800, 300), Vector2(0, 1))
 	_run(sim, 0.5)
 	_check(absf(sim.ball_vel.x) < 1.0, "방금 발사된 공은 곧게 간다")
 	sim.balls[0].idle = float(cfg["homing_after"]) + 0.1
 	_run(sim, 0.5)
 	_check(sim.ball_vel.x < -50.0, "오래 아무것도 못 맞힌 공은 남은 셀 쪽으로 꺾인다")
-	var down: Sim = SimScript.new(_stage({"cells": [_square(100, 1500, 100, 1)]}), cfg)
+	var down = Sim.create(_stage({"cells": [_square(100, 1500, 100, 1)]}), cfg)
 	_place(down, Vector2(800, 1900), Vector2(0, -1))
 	down.balls[0].idle = 99.0
 	_run(down, 0.5)
@@ -562,11 +561,11 @@ func _test_idle_ball_is_pulled_to_a_cell() -> void:
 
 func _test_fever_chains_to_neighbors() -> void:
 	var cells := [_square(400, 1000, 200, 1), _square(610, 1000, 200, 2), _square(820, 1000, 100, 1), _square(100, 1700, 100, 1)]
-	var cool: Sim = SimScript.new(_stage({"cells": cells}), _no_gravity())
+	var cool = Sim.create(_stage({"cells": cells}), _no_gravity())
 	_place(cool, Vector2(500, 900), Vector2(0, 1))
 	_run(cool, 0.2)
 	_check(cool.destroyed == 1 and cool.cell_hp[1] == 2, "보통 때는 맞은 셀만 깎인다")
-	var hot: Sim = SimScript.new(_stage({"cells": cells}), _no_gravity())
+	var hot = Sim.create(_stage({"cells": cells}), _no_gravity())
 	_place(hot, Vector2(500, 900), Vector2(0, 1))
 	hot.combo = int(hot.cfg["fever_combo"])
 	_run(hot, 0.2)
@@ -577,12 +576,17 @@ func _test_fever_chains_to_neighbors() -> void:
 
 func _test_wall_blocks_but_gap_lets_through() -> void:
 	var design := {"walls": [{"around": [500, 1100], "gap_toward": [0, -1], "gap_width": 120, "offset": 20, "thickness": 12}]}
-	var sim: Sim = SimScript.new(_stage({"cells": [_square(300, 1000, 400, 3)]}), _no_gravity(), design)
+	var sim = Sim.create(_stage({"cells": [_square(300, 1000, 400, 3)]}), _no_gravity(), design)
+	# 판정이 만든 벽을 화면이 그대로 받아 그릴 수 있어야 한다
+	var wall_view: BoardView = BoardViewScript.new()
+	wall_view.add_walls(sim.walls, sim.gates)
+	_check(wall_view.get_child_count() > 0, "판정의 벽을 화면이 받아 그린다")
+	wall_view.free()
 	_check(sim.walls.size() >= 4 and sim.gates.size() == 1, "셀이 선 구획을 벽이 두르고 구멍이 하나 난다 (벽 조각 %d)" % sim.walls.size())
 	_place(sim, Vector2(350, 800), Vector2(0, 1))
 	_run(sim, 0.4)
 	_check(sim.cell_hp[0] == 3 and sim.ball_vel.y < 0.0, "벽에 맞은 공은 튕겨 나오고 안쪽 셀은 멀쩡하다")
-	var through: Sim = SimScript.new(_stage({"cells": [_square(300, 1000, 400, 3)]}), _no_gravity(), design)
+	var through = Sim.create(_stage({"cells": [_square(300, 1000, 400, 3)]}), _no_gravity(), design)
 	_place(through, Vector2(500, 800), Vector2(0, 1))
 	_run(through, 0.4)
 	_check(through.cell_hp[0] == 2, "구멍으로 들어간 공은 안쪽 셀을 맞힌다")
@@ -594,7 +598,7 @@ func _test_bolt_finishes_the_last_cells() -> void:
 	cfg["homing_after"] = 999.0
 	cfg["finale_turn_deg"] = 0.0
 	var cells := [_square(400, 1000, 200, 1), _square(100, 1700, 100, 3), _square(800, 1700, 100, 2), _square(450, 1500, 100, 4, 1)]
-	var sim: Sim = SimScript.new(_stage({"cells": cells}), cfg)
+	var sim = Sim.create(_stage({"cells": cells}), cfg)
 	_check(not sim.finale and sim.items.is_empty(), "처음에는 번개가 없다")
 	_place(sim, Vector2(500, 900), Vector2(0, 1))
 	_run(sim, 0.2)
@@ -612,7 +616,7 @@ func _test_bolt_finishes_the_last_cells() -> void:
 			break
 		sim.set_paddle(sim.items[0]["pos"].x)
 		sim.step()
-	var seen := sim.take_events()
+	var seen = sim.take_events()
 	_check(seen.any(func(e: Dictionary) -> bool: return e["type"] == "item_caught"), "번개를 받는다")
 	_run(sim, 1.0)
 	seen.append_array(sim.take_events())
@@ -842,28 +846,28 @@ func _test_screens_build() -> void:
 
 func _test_start_gear() -> void:
 	var cells := {"cells": [_square(400, 1000, 200, 3), _square(100, 1700, 100, 2)]}
-	var plain: Sim = SimScript.new(_stage(cells), _no_gravity())
+	var plain = Sim.create(_stage(cells), _no_gravity())
 	var cfg := _no_gravity()
 	cfg["loadout"] = "spare_ball"
-	var spare: Sim = SimScript.new(_stage(cells), cfg)
+	var spare = Sim.create(_stage(cells), cfg)
 	_check(spare.lives == plain.lives + 1, "예비 공은 공 하나를 더 가지고 시작한다")
 	cfg = _no_gravity()
 	cfg["loadout"] = "shield"
-	var guarded: Sim = SimScript.new(_stage(cells), cfg)
+	var guarded = Sim.create(_stage(cells), cfg)
 	_check(guarded.shield == 1 and plain.shield == 0, "방패는 방어막이 켜진 채로 시작한다")
 	cfg = _no_gravity()
 	cfg["loadout"] = "wide_start"
-	var wide: Sim = SimScript.new(_stage(cells), cfg)
+	var wide = Sim.create(_stage(cells), cfg)
 	_check(wide.paddle_width() > plain.paddle_width() and is_equal_approx(wide.wide_left, float(cfg["gear_wide_seconds"])), "넓은 출발은 넓은 패들로 시작한다")
 	cfg = _no_gravity()
 	cfg["loadout"] = "multi_start"
-	var multi: Sim = SimScript.new(_stage(cells), cfg)
+	var multi = Sim.create(_stage(cells), cfg)
 	_run(multi, float(cfg["launch_delay"]) + 0.1)
 	_run(plain, float(cfg["launch_delay"]) + 0.1)
 	_check(multi.balls.size() == 3 and plain.balls.size() == 1, "멀티 출발은 첫 발사가 세 갈래로 나간다 (공 %d개)" % multi.balls.size())
 	cfg = _no_gravity()
 	cfg["loadout"] = "모르는것"
-	var odd: Sim = SimScript.new(_stage(cells), cfg)
+	var odd = Sim.create(_stage(cells), cfg)
 	_check(odd.lives == plain.lives and odd.shield == 0, "모르는 출발 아이템은 아무 일도 하지 않는다")
 
 
@@ -1066,8 +1070,8 @@ func _test_pressure_builds_over_time() -> void:
 	cfg["drop_ramp_seconds"] = 20.0
 	cfg["rush_after"] = 30.0
 	cfg["rush_drop_interval"] = 0.5
-	var sim: Sim = SimScript.new(_stage({"cells": [_square(100, 1800, 100, 4)]}), cfg)
-	var slow := sim.ball_speed()
+	var sim = Sim.create(_stage({"cells": [_square(100, 1800, 100, 4)]}), cfg)
+	var slow = sim.ball_speed()
 	var kinds := {}
 	var drops_early := 0
 	var drops_late := 0
@@ -1089,9 +1093,9 @@ func _test_pressure_builds_over_time() -> void:
 
 
 func _test_narrow_item_hurts() -> void:
-	var sim: Sim = SimScript.new(_stage(), _no_gravity())
-	var normal := sim.paddle_width()
-	var before := sim.score
+	var sim = Sim.create(_stage(), _no_gravity())
+	var normal = sim.paddle_width()
+	var before = sim.score
 	sim._apply_item("narrow")
 	_check(sim.paddle_width() < normal, "좁은 패들을 받으면 패들이 좁아진다")
 	sim._apply_item("wide")
@@ -1102,11 +1106,11 @@ func _test_narrow_item_hurts() -> void:
 	_check(sim.score == before, "나쁜 아이템은 점수를 주지 않는다")
 
 
-func _play(seconds: float) -> Sim:
+func _play(seconds: float) -> RefCounted:
 	var dir := JAMSIL.get_base_dir()
-	var sim: Sim = SimScript.new(StageDataScript.load_file(JAMSIL), BalanceScript.load_file(), BalanceScript.load_file(dir + "/design.json"))
+	var sim = Sim.create(StageDataScript.load_file(JAMSIL), BalanceScript.load_file(), BalanceScript.load_file(dir + "/design.json"))
 	for i in int(seconds / Sim.STEP):
-		var target := sim.paddle_x
+		var target = sim.paddle_x
 		var lowest := INF
 		for b in sim.balls:
 			if b.state == Sim.BallState.FLYING and b.vel.y < 0.0 and b.pos.y < lowest:
@@ -1131,7 +1135,7 @@ func _test_jamsil_plays() -> void:
 	var sim := _play(120.0)
 	var sane := true
 	for ball in sim.balls:
-		var p := ball.pos
+		var p = ball.pos
 		if is_nan(p.x) or is_nan(p.y) or p.x < 0.0 or p.x > sim.stage.width or p.y > sim.stage.height:
 			sane = false
 	_check(sane, "공이 판 밖으로 나가거나 위치가 깨지지 않는다")

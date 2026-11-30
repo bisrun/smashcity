@@ -11,7 +11,6 @@ extends Node3D
 ## 강가 나무가 서는 높이
 const SLAB_HEIGHT := 1.0
 const ModelLibraryScript := preload("res://src/render/model_library.gd")
-const SimScript := preload("res://src/sim/sim.gd")
 const FLOOR_HEIGHT := 3.2
 const LANDMARK_HEIGHT := 555.0
 ## 명소 모형의 기준 높이. 모양마다 이 값의 몇 할로 선다.
@@ -436,7 +435,7 @@ func _badge_font() -> Font:
 
 
 ## 깨지지 않는 벽과 그 구멍의 문기둥을 세운다.
-func add_walls(walls: Array[PackedVector2Array], gates: Array[Array]) -> void:
+func add_walls(walls: Array, gates: Array) -> void:
 	if walls.is_empty():
 		return
 	var st := _begin()
@@ -787,7 +786,7 @@ static func _classify(cell: Dictionary, real: Array, area: float) -> String:
 		return KIND_HERITAGE
 	var hp: int = cell["hp"]
 	# 판정이 부서지지 않는 숲으로 치는 셀과 같은 기준이어야 한다
-	if SimScript.is_park(cell):
+	if Sim.is_park(cell):
 		return KIND_PARK
 	if hp >= 3:
 		return KIND_FLAT

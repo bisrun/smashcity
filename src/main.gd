@@ -8,7 +8,6 @@ extends Node3D
 const ModelLibraryScript := preload("res://src/render/model_library.gd")
 const StageDataScript := preload("res://src/data/stage_data.gd")
 const BalanceScript := preload("res://src/data/balance.gd")
-const SimScript := preload("res://src/sim/sim.gd")
 const BoardViewScript := preload("res://src/render/board_view.gd")
 const SaveDataScript := preload("res://src/meta/save_data.gd")
 const HudScript := preload("res://src/ui/hud.gd")
@@ -65,7 +64,7 @@ static var last_result := {}
 
 var _stage: StageData
 var _cfg: Dictionary
-var _sim: Sim
+var _sim
 var _board: BoardView
 var _save: SaveData
 var _camera: Camera3D
@@ -139,7 +138,7 @@ func _ready() -> void:
 	_settings = SettingsScript.new()
 	_apply_settings()
 	_river = float(_cfg["river_width"])
-	_sim = SimScript.new(_stage, _cfg, design)
+	_sim = Sim.create(_stage, _cfg, design)
 	_paddle_target = _sim.paddle_x
 	for i in _stage.cells.size():
 		if _stage.cells[i]["landmark"]:
@@ -377,7 +376,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_drag_paddle = _sim.paddle_x
 		_paddle_target = _drag_paddle + (event.position.x - _drag_from) * per_pixel
 		# 판 끝에 닿은 뒤 더 끌어도 반대로 돌아올 때 바로 반응하도록 기준을 다시 잡는다
-		var half := _sim.paddle_width() / 2.0
+		var half = _sim.paddle_width() / 2.0
 		var clamped := clampf(_paddle_target, half, _stage.width - half)
 		if clamped != _paddle_target:
 			_paddle_target = clamped
@@ -387,7 +386,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## 자동 플레이용: 패들에 가장 먼저 닿을 공의 x.
 func _lowest_ball_x() -> float:
-	var best := _sim.paddle_x
+	var best = _sim.paddle_x
 	var best_y := INF
 	for b in _sim.balls:
 		if b.state == Sim.BallState.FLYING and b.vel.y < 0.0 and b.pos.y < best_y:
@@ -863,7 +862,7 @@ func _setup_paddle_and_ball() -> void:
 		var ship := _ship(width, thick)
 		_paddle.add_child(ship if ship != null else _boat(width, thick))
 
-	var r := _sim.ball_radius
+	var r = _sim.ball_radius
 	_outline_mesh = SphereMesh.new()
 	_outline_mesh.radius = r + 5.0
 	_outline_mesh.height = (r + 5.0) * 2.0
