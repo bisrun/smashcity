@@ -245,7 +245,7 @@ public partial class BoardView
         bool road = _base == "road";
         var mat = new StandardMaterial3D
         {
-            AlbedoColor = road ? new Color(1.0f, 0.98f, 0.92f, 0.7f) : new Color(1, 1, 1, 0.75f),
+            AlbedoColor = road ? new Color(0.36f, 0.34f, 0.42f, 0.5f) : new Color(1, 1, 1, 0.85f),
             ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
             Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
         };
