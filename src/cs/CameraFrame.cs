@@ -12,6 +12,17 @@ public static class CameraFrame
     /// size: 화면 가로에 담기는 폭 (m), targetZ: 화면 가운데가 보는 바닥의 z.
     public readonly record struct Result(float Size, float TargetZ);
 
+    /// 판이 화면 가로를 꽉 채우도록 내려다보는 각도를 고른다(라디안).
+    ///
+    /// 조작 띠를 두면 판을 세로로 담을 자리가 줄어든다. 그만큼 멀리서 보면 판의 좌우가 비므로,
+    /// 멀어지는 대신 더 눕혀서 본다. 판이 세로로 조금 눌려 보일 뿐 가로는 벽돌로 꽉 찬다.
+    /// 너무 눕히면 앞 건물이 뒤 건물을 가리므로 min 아래로는 내리지 않고, max 보다 세우지도 않는다.
+    public static float FitElevation(float width, float height, float river, float aspect, float hudShare, float thumbShare, float min, float max)
+    {
+        float sin = (width + 24.0f) * aspect * (1.0f - hudShare - thumbShare) / (height + river);
+        return MathF.Asin(Math.Clamp(sin, MathF.Sin(min), MathF.Sin(max)));
+    }
+
     /// width, height: 판의 크기, river: 판 아래 강의 폭, aspect: 화면의 세로/가로 비,
     /// hudShare, thumbShare: 화면 높이에서 HUD 와 조작 띠가 차지하는 몫, elevation: 내려다보는 각도(라디안).
     public static Result Compute(float width, float height, float river, float aspect, float hudShare, float thumbShare, float elevation)

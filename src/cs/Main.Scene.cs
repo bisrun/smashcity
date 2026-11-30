@@ -11,6 +11,8 @@ public partial class Main
 {
     /// 카메라가 내려다보는 각도
     private const float ElevationDeg = 58.0f;
+    /// 조작 띠 때문에 판을 눕혀 볼 때의 한도
+    private const float ElevationMinDeg = 45.0f;
     private const float CameraDistance = 4200.0f;
     /// 화면 위쪽에서 HUD가 쓰는 비율
     private const float HudShare = 0.13f;
@@ -194,8 +196,8 @@ public partial class Main
         if (_camera == null) return;
         Vector2 view = GetViewport().GetVisibleRect().Size;
         if (view.X <= 0.0f || view.Y <= 0.0f) return;
-        float e = Mathf.DegToRad(ElevationDeg);
         float thumb = (float)_settings.Values["thumb_zone"].AsDouble();
+        float e = CameraFrame.FitElevation((float)_stage.Width, (float)_stage.Height, _river, view.Y / view.X, HudShare, thumb, Mathf.DegToRad(ElevationMinDeg), Mathf.DegToRad(ElevationDeg));
         CameraFrame.Result frame = CameraFrame.Compute((float)_stage.Width, (float)_stage.Height, _river, view.Y / view.X, HudShare, thumb, e);
         _camera.Size = frame.Size;
         var target = new Vector3(0.0f, 0.0f, frame.TargetZ);

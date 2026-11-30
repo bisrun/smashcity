@@ -444,7 +444,16 @@ public partial class RunTests
         }
         float plain = CameraFrame.Compute(width, height, river, aspect, hud, 0.0f, e).Size;
         float lifted = CameraFrame.Compute(width, height, river, aspect, hud, 0.12f, e).Size;
-        Check(lifted > plain, "조작 띠를 두면 그만큼 판이 작게 보인다");
+        Check(lifted > plain, "각도를 그대로 두면 조작 띠만큼 판이 작게 보인다");
+        // 각도를 맞추면 조작 띠가 있어도 판이 화면 가로를 꽉 채운다
+        float lo = Mathf.DegToRad(45.0f);
+        foreach (float thumb in new[] { 0.0f, 0.06f, 0.09f, 0.13f })
+        {
+            float fit = CameraFrame.FitElevation(width, height, river, aspect, hud, thumb, lo, e);
+            CameraFrame.Result f = CameraFrame.Compute(width, height, river, aspect, hud, thumb, fit);
+            Check(fit >= lo - 0.0001f && fit <= e + 0.0001f, $"각도는 한도 안이다 (띠 {thumb}, {Mathf.RadToDeg(fit):0.0}도)");
+            Check(f.Size <= width + 24.5f, $"판이 화면 가로를 꽉 채운다 (띠 {thumb}, 보이는 폭 {f.Size:0})");
+        }
 
         const string path = "user://test_thumb.json";
         Remove(path);
