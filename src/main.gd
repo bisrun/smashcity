@@ -10,8 +10,14 @@ const StageDataScript := preload("res://src/data/stage_data.gd")
 const BalanceScript := preload("res://src/data/balance.gd")
 const BoardViewScript := preload("res://src/render/board_view.gd")
 const SaveDataScript := preload("res://src/meta/save_data.gd")
-const HudScript := preload("res://src/ui/hud.gd")
-const StageMapScript := preload("res://src/ui/stage_map.gd")
+const HudScript := preload("res://src/cs/ui/Hud.cs")
+const StageMapScript := preload("res://src/cs/ui/StageMapScreen.cs")
+const UiKitScript := preload("res://src/cs/ui/UiKit.cs")
+## 화면 부품과 같은 색. C# 의 색 상수는 GDScript 에서 읽지 못해 여기에 한 번 더 적었다. 본체를 옮기면 없앤다.
+const CORAL := Color("F0645A")
+const GOLD := Color("F5A623")
+const MINT := Color("3DBE8B")
+const SKY_BLUE := Color("6FB8FF")
 const SfxScript := preload("res://src/audio/sfx.gd")
 const SessionScript := preload("res://src/ui/session.gd")
 const SettingsScript := preload("res://src/meta/settings_data.gd")
@@ -69,8 +75,8 @@ var _board: BoardView
 var _save
 var _camera: Camera3D
 var _paddle: Node3D
-var _hud: Hud
-var _map: StageMapScreen
+var _hud
+var _map
 ## 스테이지 지도가 아닌 공간의 화면 (로그인, 메인 메뉴, 설정 등)
 var _screen: Control
 var _layer: CanvasLayer
@@ -235,7 +241,7 @@ func _process(delta: float) -> void:
 				_since_pop = 0.0
 				_sfx.play("pop", _pop_step)
 			"shield_used":
-				_hud.say("SAVED!")
+				_hud.Say("SAVED!")
 				_sfx.play("emerge")
 				_board.show_shockwave(e["pos"], 160.0, Color("5AC8E0"))
 			"thud":
@@ -256,37 +262,37 @@ func _process(delta: float) -> void:
 			"ball_faded":
 				_sfx.play("fade")
 			"item_caught":
-				_hud.say(ITEM_NAMES.get(e["type_of"], ""))
+				_hud.Say(ITEM_NAMES.get(e["type_of"], ""))
 				_sfx.play("bad" if e["type_of"] == "narrow" else "item")
 				_buzz(30)
 				if e["type_of"] == "bolt":
 					# 번개: 화면 전체가 번쩍이고 어두워진 하늘 아래 건물이 차례로 무너진다
-					_hud.flash(Color("FFF7B0"), 0.6)
-					_hud.darken(float(_cfg["bolt_interval"]) * 14.0)
+					_hud.Flash(Color("FFF7B0"), 0.6)
+					_hud.Darken(float(_cfg["bolt_interval"]) * 14.0)
 					_shake = maxf(_shake, 30.0)
 					_buzz(200)
 			"speed_up":
-				_hud.say("SPEED UP!")
+				_hud.Say("SPEED UP!")
 				_sfx.play("speed")
 			"rush":
-				_hud.say("RUSH!")
+				_hud.Say("RUSH!")
 				_sfx.play("fever")
 				_shake = maxf(_shake, 18.0)
 			"fever":
-				_hud.say("FEVER!")
+				_hud.Say("FEVER!")
 				_sfx.play("fever")
 			"finale":
-				_hud.say("FINALE!")
+				_hud.Say("FINALE!")
 				_sfx.play("fever")
 			"bolt":
 				_board.show_bolt(e["pos"])
 				_board.show_shockwave(e["pos"], 150.0, Color("FFF7B0"))
 				_board.show_debris(e["pos"], Color("FFE27A"), true, 30)
-				_hud.flash(Color("FFFBE0"), 0.12)
+				_hud.Flash(Color("FFFBE0"), 0.12)
 				_sfx.play("bolt")
 				_shake = maxf(_shake, 22.0)
 			"lost":
-				_hud.say("MISS!")
+				_hud.Say("MISS!")
 				_sfx.play("miss")
 				_shake = maxf(_shake, 26.0)
 				_buzz(120)
@@ -304,7 +310,7 @@ func _process(delta: float) -> void:
 			_firework_in = 0.45
 			_fireworks -= 1
 			var spot := Vector2(randf_range(0.15, 0.85) * _stage.width, randf_range(0.2, 0.8) * _stage.height)
-			_board.show_debris(spot, [UiKit.CORAL, UiKit.GOLD, UiKit.MINT, UiKit.SKY][_fireworks % 4], true, 40)
+			_board.show_debris(spot, [CORAL, GOLD, MINT, SKY_BLUE][_fireworks % 4], true, 40)
 			_board.show_shockwave(spot, 200.0, Color.WHITE)
 			_sfx.play("pop", 4 + _fireworks % 5)
 	# 화면 흔들림
@@ -343,7 +349,7 @@ func _finish(cleared: bool) -> void:
 	Session.screen = "dev" if Session.dev else "map"
 	if not Session.dev:
 		Session.stage = ""
-	_hud.celebrate("CLEAR!" if cleared else "GAME OVER", "%s점" % UiKit.number(_sim.score), cleared)
+	_hud.Celebrate("CLEAR!" if cleared else "GAME OVER", "%s점" % UiKitScript.Number(_sim.score), cleared)
 	_fireworks = 6 if cleared else 0
 
 
@@ -493,15 +499,15 @@ func _sync_hud(delta: float) -> void:
 	if _sim.shield > 0:
 		effects.append(["SHIELD", 0.0, Color("5AC8E0")])
 	if _sim.wide_left > 0.0:
-		effects.append(["WIDE", _sim.wide_left, UiKit.MINT])
+		effects.append(["WIDE", _sim.wide_left, MINT])
 	if _sim.narrow_left > 0.0:
 		effects.append(["NARROW", _sim.narrow_left, Color("6B5B95")])
 	if _sim.rush:
 		effects.append(["RUSH", 0.0, FIRE])
 	if _sim.speed_tier > 0:
-		effects.append(["SPEED x%d" % (_sim.speed_tier + 1), 0.0, UiKit.SKY])
+		effects.append(["SPEED x%d" % (_sim.speed_tier + 1), 0.0, SKY_BLUE])
 	if _sim.finale:
-		effects.append(["FINALE", 0.0, UiKit.CORAL])
+		effects.append(["FINALE", 0.0, CORAL])
 	var goal := 0.0
 	var goal_name := "LEFT"
 	if _landmark >= 0:
@@ -509,11 +515,11 @@ func _sync_hud(delta: float) -> void:
 		goal_name = "TOWER"
 	else:
 		goal = 1.0 - float(_sim.destroyed) / maxf(1.0, _sim.breakable_count())
-	_hud.show_state(_sim.score, _sim.lives, _sim.combo_multiplier(), _sim.any_fever(), goal_name, goal, effects)
+	_hud.ShowState(_sim.score, _sim.lives, _sim.combo_multiplier(), _sim.any_fever(), goal_name, goal, effects)
 	_fps_timer -= delta
 	if _fps_timer <= 0.0:
 		_fps_timer = 0.3
-		_hud.set_fps(int(Engine.get_frames_per_second()))
+		_hud.SetFps(int(Engine.get_frames_per_second()))
 
 
 func _setup_ui() -> void:
@@ -521,10 +527,10 @@ func _setup_ui() -> void:
 	add_child(layer)
 	_hud = HudScript.new()
 	layer.add_child(_hud)
-	_hud.set_stage(_city_name, _stage_index + 1, _stage_list.size(), _stage_name)
+	_hud.SetStage(_city_name, _stage_index + 1, _stage_list.size(), _stage_name)
 	_layer = layer
 	# 멈춤 단추. 위쪽 표시 바로 아래 오른쪽 구석에 둔다. 패들을 끄는 엄지가 닿지 않는 자리다.
-	_pause_button = UiKit.button("II", Color(0.08, 0.13, 0.24, 0.55), 30)
+	_pause_button = UiKitScript.MakeButton("II", Color(0.08, 0.13, 0.24, 0.55), 30)
 	_pause_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	_pause_button.offset_left = -96
 	_pause_button.offset_right = -16
@@ -781,11 +787,11 @@ func _show_map() -> void:
 		best[String(st["id"])] = _save.best(String(st["id"]))
 	if OS.has_environment("SMASHCITY_DEMO_RESULT"):
 		best[_stage_id] = 61350
-	_map.setup(_city_name, _stage_list, cleared, _stage_index, best, ranking, result)
-	_map.started.connect(_show_ready)
+	_map.Setup(_city_name, _stage_list, cleared, _stage_index, best, ranking, result)
+	_map.Started.connect(_show_ready)
 	# 깬 스테이지의 단추를 누르면 그 스테이지를 다시 할 수 있다
-	_map.picked.connect(func(i: int) -> void: _enter(String(_stage_list[i]["id"]), "map", false))
-	var home := UiKit.button("HOME", UiKit.INK, 24)
+	_map.Picked.connect(func(i: int) -> void: _enter(String(_stage_list[i]["id"]), "map", false))
+	var home = UiKitScript.MakeButton("HOME", INK, 24)
 	# 위쪽은 지역 이름표가, 아래 가운데는 PLAY 가 차지하므로 왼쪽 아래 구석에 둔다
 	home.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	home.offset_left = 16

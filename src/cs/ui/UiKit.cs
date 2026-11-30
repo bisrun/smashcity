@@ -78,6 +78,9 @@ public partial class UiKit : RefCounted
 
     public static Button Button(string text, Color color, int size) => Button(text, color, size, Colors.White);
 
+    /// GDScript 에서 부르는 단추. GDScript 는 같은 이름의 정적 메서드가 여럿이면 찾지 못한다. 본체를 옮기면 없앤다.
+    public static Button MakeButton(string text, Color color, int size) => Button(text, color, size, Colors.White);
+
     /// 도톰한 단추.
     public static Button Button(string text, Color color, int size, Color fg)
     {
