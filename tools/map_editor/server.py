@@ -96,7 +96,7 @@ def save(stage_id, design):
 
 
 def measure(stage_id, runs):
-    for line in godot("tools/difficulty/measure.gd", [str(runs), stage_id]).splitlines():
+    for line in godot("tools/difficulty/Measure.cs", [str(runs), stage_id]).splitlines():
         if line.startswith("{"):
             row = json.loads(line)
             index, grade = grade_of(row)

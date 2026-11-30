@@ -5,15 +5,15 @@ extends "res://src/ui/screens/base_screen.gd"
 
 const TABS := ["CAPTAIN", "RIDES", "GEAR", "RECORDS"]
 
-var _save: SaveData
-var _prog: Progression
+var _save
+var _prog
 var _cities: Array = []
 var _tab := 0
 var _tab_buttons: Array[Button] = []
 var _body: VBoxContainer
 
 
-func setup(save: SaveData, prog: Progression, cities: Array) -> void:
+func setup(save, prog, cities: Array) -> void:
 	_save = save
 	_prog = prog
 	_cities = cities

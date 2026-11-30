@@ -78,6 +78,12 @@ public partial class Sim : RefCounted
 
     public GodotObject stage;
     public GDict cfg;
+    /// 일어난 일을 적어 둘지. 화면 없이 봇만 돌릴 때는 꺼서 쓸데없는 일을 줄인다. 판정 결과는 달라지지 않는다.
+    public bool record_events = true;
+
+    /// C# 쪽에서 공과 판의 크기를 변환 없이 읽는 길
+    public IReadOnlyList<SimBall> BallList => _balls;
+    public double Width => _width;
 
     private int[] _hp = Array.Empty<int>();
     private int[] _maxHp = Array.Empty<int>();
@@ -331,7 +337,10 @@ public partial class Sim : RefCounted
         return o;
     }
 
-    private void Emit(string type) => _events.Add(new GDict { { "type", type } });
+    private void Emit(string type)
+    {
+        if (record_events) _events.Add(new GDict { { "type", type } });
+    }
 
     /// 화면에 보여 줄 콤보 배율. 공이 여럿이면 가장 높은 것.
     public double combo_multiplier()
@@ -440,7 +449,7 @@ public partial class Sim : RefCounted
                 _strikes.RemoveAt(0);
                 if (_hp[cell] > 0)
                 {
-                    _events.Add(new GDict { { "type", "bolt" }, { "cell", cell }, { "pos", _centers[cell] } });
+                    if (record_events) _events.Add(new GDict { { "type", "bolt" }, { "cell", cell }, { "pos", _centers[cell] } });
                     Strike(_sky, cell, _hp[cell], true);
                     _strikeWait += C("bolt_interval");
                 }
@@ -458,7 +467,7 @@ public partial class Sim : RefCounted
         if (tier > speed_tier)
         {
             speed_tier = tier;
-            _events.Add(new GDict { { "type", "speed_up" }, { "tier", tier } });
+            if (record_events) _events.Add(new GDict { { "type", "speed_up" }, { "tier", tier } });
         }
         if (!rush && elapsed >= C("rush_after"))
         {
@@ -493,7 +502,7 @@ public partial class Sim : RefCounted
     {
         int id = _nextId++;
         items.Add(new GDict { { "id", id }, { "type", type }, { "pos", pos } });
-        _events.Add(new GDict { { "type", "item_spawn" }, { "id", id }, { "type_of", type }, { "pos", pos } });
+        if (record_events) _events.Add(new GDict { { "type", "item_spawn" }, { "id", id }, { "type_of", type }, { "pos", pos } });
     }
 
     private static double Lerp(double a, double b, double t) => a + (b - a) * t;
@@ -549,7 +558,7 @@ public partial class Sim : RefCounted
         {
             // 덤 공이 정해진 횟수만큼 튕겼다
             _balls.Remove(b);
-            _events.Add(new GDict { { "type", "ball_faded" }, { "ball", b.id }, { "pos", b.pos } });
+            if (record_events) _events.Add(new GDict { { "type", "ball_faded" }, { "ball", b.id }, { "pos", b.pos } });
             return;
         }
         double floor = paddleY - C("fall_margin");
@@ -560,14 +569,14 @@ public partial class Sim : RefCounted
             b.pos.Y = (float)(floor + 1.0);
             b.vel.Y = Math.Abs(b.vel.Y);
             KeepMinAngle(b);
-            _events.Add(new GDict { { "type", "shield_used" }, { "pos", b.pos } });
+            if (record_events) _events.Add(new GDict { { "type", "shield_used" }, { "pos", b.pos } });
             return;
         }
         if (b.pos.Y < floor)
         {
             // 패들을 지나쳐 뒤로 넘어갔다
             _balls.Remove(b);
-            _events.Add(new GDict { { "type", "ball_lost" }, { "ball", b.id } });
+            if (record_events) _events.Add(new GDict { { "type", "ball_lost" }, { "ball", b.id } });
             return;
         }
         int lake = LakeAt(b.pos);
@@ -584,7 +593,7 @@ public partial class Sim : RefCounted
             b.state = Sunk;
             b.vel = Vector2.Zero;
             b.wait = C("splash_delay");
-            _events.Add(new GDict { { "type", "splash" }, { "pos", b.pos } });
+            if (record_events) _events.Add(new GDict { { "type", "splash" }, { "pos", b.pos } });
         }
     }
 
@@ -641,7 +650,7 @@ public partial class Sim : RefCounted
         b.state = Flying;
         b.skipping = true;
         b.grace = C("water_grace");
-        _events.Add(new GDict { { "type", "emerge" }, { "pos", b.pos } });
+        if (record_events) _events.Add(new GDict { { "type", "emerge" }, { "pos", b.pos } });
         if (_balls.Count >= (int)C("max_balls")) return;
         var extra = new SimBall
         {
@@ -656,7 +665,7 @@ public partial class Sim : RefCounted
         extra.temporary = true;
         extra.bounces_left = (int)C("lake_extra_bounces");
         _balls.Add(extra);
-        _events.Add(new GDict { { "type", "ball_split" }, { "ball", extra.id }, { "pos", b.pos } });
+        if (record_events) _events.Add(new GDict { { "type", "ball_split" }, { "ball", extra.id }, { "pos", b.pos } });
     }
 
     /// 공이 무언가에 튕겼다. 덤 공은 튕길 때마다 수명이 준다.
@@ -782,7 +791,7 @@ public partial class Sim : RefCounted
             KeepMinAngle(b);
             Bounced(b);
         }
-        _events.Add(new GDict { { "type", "wall" }, { "pos", b.pos } });
+        if (record_events) _events.Add(new GDict { { "type", "wall" }, { "pos", b.pos } });
     }
 
     /// 벽 하나를 세운다. around 가 가리키는 셀에서 작은 길로 이어진 셀들을 둘러싸고, gap_toward 쪽에 구멍을 낸다.
@@ -949,7 +958,7 @@ public partial class Sim : RefCounted
         if (_solid[idx] == 1)
         {
             // 깨지지 않는 셀이다. 공이 튕겨 나올 뿐이다.
-            _events.Add(new GDict { { "type", "thud" }, { "cell", idx }, { "pos", b.pos } });
+            if (record_events) _events.Add(new GDict { { "type", "thud" }, { "cell", idx }, { "pos", b.pos } });
             return;
         }
         b.idle = 0.0;
@@ -985,7 +994,7 @@ public partial class Sim : RefCounted
     {
         _hp[idx] = Math.Max(0, _hp[idx] - amount);
         score += (int)C("score_hit");
-        _events.Add(new GDict { { "type", "hit" }, { "cell", idx }, { "hp", _hp[idx] }, { "max_hp", _maxHp[idx] } });
+        if (record_events) _events.Add(new GDict { { "type", "hit" }, { "cell", idx }, { "hp", _hp[idx] }, { "max_hp", _maxHp[idx] } });
         if (_hp[idx] > 0) return false;
         destroyed++;
         int points = (int)Math.Round(C("score_destroy_per_hp") * _maxHp[idx] * Multiplier(b.combo), MidpointRounding.AwayFromZero);
@@ -993,7 +1002,7 @@ public partial class Sim : RefCounted
         b.combo++;
         best_combo = Math.Max(best_combo, b.combo);
         bool landmark = _landmark[idx];
-        _events.Add(new GDict { { "type", "destroyed" }, { "cell", idx }, { "landmark", landmark }, { "points", points }, { "chained", chained } });
+        if (record_events) _events.Add(new GDict { { "type", "destroyed" }, { "cell", idx }, { "landmark", landmark }, { "points", points }, { "chained", chained } });
         if (_itemInCell.TryGetValue(idx, out string type))
         {
             _itemInCell.Remove(idx);
@@ -1035,13 +1044,13 @@ public partial class Sim : RefCounted
             {
                 items.Remove(it);
                 if (type != ItemNarrow) score += (int)C("score_item");
-                _events.Add(new GDict { { "type", "item_caught" }, { "id", it["id"] }, { "type_of", type } });
+                if (record_events) _events.Add(new GDict { { "type", "item_caught" }, { "id", it["id"] }, { "type_of", type } });
                 _apply_item(type);
             }
             else if (pos.Y < C("paddle_y") - C("fall_margin"))
             {
                 items.Remove(it);
-                _events.Add(new GDict { { "type", "item_gone" }, { "id", it["id"] } });
+                if (record_events) _events.Add(new GDict { { "type", "item_gone" }, { "id", it["id"] } });
                 if (type == ItemBolt) _boltRetry = C("bolt_retry"); // 놓친 번개는 잠시 뒤 다시 내려온다
             }
         }

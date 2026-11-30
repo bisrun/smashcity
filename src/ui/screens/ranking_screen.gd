@@ -2,13 +2,13 @@ extends "res://src/ui/screens/base_screen.gd"
 ## RANKING. 스테이지별 점수 순위를 지역을 넘겨 가며 본다. 이 기기 안의 순위다.
 
 var _cities: Array = []
-var _save: SaveData
+var _save
 var _region := 0
 var _title: Label
 var _list: VBoxContainer
 
 
-func setup(cities: Array, save: SaveData, region: int) -> void:
+func setup(cities: Array, save, region: int) -> void:
 	_cities = cities
 	_save = save
 	_fill(Color(0.96, 0.97, 0.99, 0.98))

@@ -42,7 +42,7 @@ def measure(ids, runs):
     def work(chunk):
         if not chunk:
             return []
-        out = subprocess.run(["godot", "--headless", "--path", str(ROOT), "-s", "tools/difficulty/measure.gd", "--", str(runs)] + chunk,
+        out = subprocess.run(["godot", "--headless", "--path", str(ROOT), "-s", "tools/difficulty/Measure.cs", "--", str(runs)] + chunk,
                              capture_output=True, text=True).stdout
         return [json.loads(l) for l in out.splitlines() if l.startswith("{")]
     rows = {}

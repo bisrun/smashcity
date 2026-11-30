@@ -66,7 +66,7 @@ var _stage: StageData
 var _cfg: Dictionary
 var _sim
 var _board: BoardView
-var _save: SaveData
+var _save
 var _camera: Camera3D
 var _paddle: Node3D
 var _hud: Hud
@@ -74,12 +74,12 @@ var _map: StageMapScreen
 ## 스테이지 지도가 아닌 공간의 화면 (로그인, 메인 메뉴, 설정 등)
 var _screen: Control
 var _layer: CanvasLayer
-var _settings: SettingsData
+var _settings
 var _cities: Array = []
 ## 출발 준비나 일시정지처럼 얹힌 판
 var _sheet: Control
 var _pause_button: Button
-var _prog: Progression
+var _prog
 ## 이 판에 가져온 출발 아이템
 var _gear_used := ""
 var _sfx: Sfx
@@ -128,14 +128,14 @@ func _ready() -> void:
 	_base = String(design.get("base", "river"))
 	# 스테이지마다 난이도 값이 다르다
 	_cfg = BalanceScript.merged(_cfg, design)
-	_prog = ProgressionScript.new()
+	_prog = ProgressionScript.open()
 	# 출발 준비에서 고른 출발 아이템. 판정에는 시작 설정의 한 항목으로만 들어간다.
 	if Session.gear != "":
 		_gear_used = Session.gear
 		_cfg["loadout"] = Session.gear
 		Session.gear = ""
-	_save = SaveDataScript.new()
-	_settings = SettingsScript.new()
+	_save = SaveDataScript.open()
+	_settings = SettingsScript.open()
 	_apply_settings()
 	_river = float(_cfg["river_width"])
 	_sim = Sim.create(_stage, _cfg, design)
@@ -171,7 +171,7 @@ func _ready() -> void:
 ## 이번에 할 스테이지를 고른다. 만들어진 스테이지 가운데 아직 못 깬 첫 번째이고, 다 깼으면 첫 번째다.
 func _pick_stage() -> void:
 	var data: Dictionary = BalanceScript.load_file(STAGES_PATH)
-	var done := SaveDataScript.new().cleared
+	var done = SaveDataScript.open().cleared
 	_cities = data["cities"]
 	# 고른 스테이지가 있으면 그것을 띄운다. 환경 변수는 화면 확인용이다.
 	var want := Session.stage if Session.stage != "" else OS.get_environment("SMASHCITY_STAGE")
@@ -328,10 +328,10 @@ func _finish(cleared: bool) -> void:
 	# 개발자 창에서 들어간 판은 기록에 남기지 않는다
 	last_result = {"cleared": cleared, "score": _sim.score, "rank": 0, "stage": _stage_id}
 	if not OS.has_environment("SMASHCITY_AUTOPLAY") and not Session.dev:
-		var first := cleared and not _save.cleared.has(_stage_id)
-		var level := _prog.level_of(int(_save.profile["xp"]))
+		var first = cleared and not _save.cleared.has(_stage_id)
+		var level = _prog.level_of(int(_save.profile["xp"]))
 		rank = _save.add_result(_stage_id, _sim.score, cleared, int(_sim.elapsed), at, _gear_used)
-		var gain := _prog.reward(cleared, first, _sim.destroyed)
+		var gain = _prog.reward(cleared, first, _sim.destroyed)
 		_save.add_progress(int(gain["xp"]), int(gain["coins"]), cleared, _sim.destroyed, _sim.best_combo, int(_sim.elapsed))
 		last_result["rank"] = rank
 		last_result["xp"] = gain["xp"]
@@ -685,7 +685,7 @@ func _show_ready() -> void:
 	var design: Dictionary = BalanceScript.load_file("res://assets/stages/%s/design.json" % _stage_id)
 	var owned: Array = []
 	for g: Dictionary in _prog.data["gear"]:
-		var count := _save.gear_count(String(g["id"]))
+		var count = _save.gear_count(String(g["id"]))
 		if count > 0:
 			owned.append({"id": g["id"], "name": g["name"], "about": g["about"], "count": count})
 	_sheet.setup({"title": "%s %d · %s" % [_city_name, _stage_index + 1, _stage_name], "grade": design.get("grade_target", "?"),
@@ -767,9 +767,9 @@ func _show_map() -> void:
 	_layer.add_child(_map)
 	# 방금 끝난 판의 결과와 그 스테이지의 순위를 함께 보여 준다
 	var result := last_result
-	var cleared := _save.cleared
+	var cleared = _save.cleared
 	var ranked := String(result.get("stage", _stage_id))
-	var ranking := _save.top(ranked, 5)
+	var ranking = _save.top(ranked, 5)
 	if OS.has_environment("SMASHCITY_DEMO_RESULT"):
 		# 화면 확인용 가짜 결과. 기록에는 남기지 않는다.
 		result = {"cleared": true, "score": 48200, "rank": 2, "stage": _stage_id}

@@ -16,52 +16,52 @@
   "novice": {
    "broken": 0.13,
    "clear": 0.13,
-   "lost": 2.69,
-   "time": 68.0
+   "lost": 2.75,
+   "time": 75.0
   },
   "runs": 16
  },
  "amsterdam/centraal": {
   "average": {
-   "broken": 0.57,
-   "clear": 0.5,
-   "lost": 1.63,
-   "time": 115.0
+   "broken": 0.7,
+   "clear": 0.75,
+   "lost": 1.19,
+   "time": 84.0
   },
   "expert": {
-   "broken": 1.0,
+   "broken": 0.73,
    "clear": 1.0,
-   "lost": 0.25,
-   "time": 97.0
+   "lost": 0.31,
+   "time": 80.0
   },
   "id": "amsterdam/centraal",
   "novice": {
-   "broken": 0.32,
-   "clear": 0.25,
-   "lost": 2.31,
-   "time": 57.0
+   "broken": 0.29,
+   "clear": 0.31,
+   "lost": 2.38,
+   "time": 64.0
   },
   "runs": 16
  },
  "amsterdam/dam": {
   "average": {
-   "broken": 0.91,
-   "clear": 1.0,
-   "lost": 0.44,
-   "time": 126.0
+   "broken": 0.8,
+   "clear": 0.81,
+   "lost": 1.0,
+   "time": 148.0
   },
   "expert": {
-   "broken": 0.82,
+   "broken": 0.97,
    "clear": 1.0,
    "lost": 0.06,
-   "time": 105.0
+   "time": 127.0
   },
   "id": "amsterdam/dam",
   "novice": {
-   "broken": 0.29,
-   "clear": 0.25,
-   "lost": 2.63,
-   "time": 93.0
+   "broken": 0.16,
+   "clear": 0.13,
+   "lost": 2.81,
+   "time": 84.0
   },
   "runs": 16
  },
@@ -76,7 +76,7 @@
    "broken": 0.97,
    "clear": 0.94,
    "lost": 0.5,
-   "time": 162.0
+   "time": 154.0
   },
   "id": "amsterdam/de_pijp",
   "novice": {
@@ -91,14 +91,14 @@
   "average": {
    "broken": 0.78,
    "clear": 0.69,
-   "lost": 1.19,
-   "time": 160.0
+   "lost": 1.13,
+   "time": 156.0
   },
   "expert": {
    "broken": 0.99,
    "clear": 1.0,
-   "lost": 0.13,
-   "time": 155.0
+   "lost": 0.19,
+   "time": 153.0
   },
   "id": "amsterdam/grachten",
   "novice": {
@@ -111,16 +111,16 @@
  },
  "amsterdam/ij": {
   "average": {
-   "broken": 0.6,
+   "broken": 0.59,
    "clear": 0.44,
-   "lost": 2.19,
+   "lost": 2.13,
    "time": 147.0
   },
   "expert": {
    "broken": 0.83,
    "clear": 0.81,
-   "lost": 1.0,
-   "time": 170.0
+   "lost": 1.06,
+   "time": 172.0
   },
   "id": "amsterdam/ij",
   "novice": {
@@ -136,42 +136,42 @@
    "broken": 0.89,
    "clear": 0.88,
    "lost": 0.81,
-   "time": 145.0
+   "time": 147.0
   },
   "expert": {
    "broken": 0.99,
    "clear": 1.0,
    "lost": 0.13,
-   "time": 121.0
+   "time": 122.0
   },
   "id": "amsterdam/jordaan",
   "novice": {
    "broken": 0.4,
    "clear": 0.38,
    "lost": 2.0,
-   "time": 111.0
+   "time": 109.0
   },
   "runs": 16
  },
  "amsterdam/leidseplein": {
   "average": {
-   "broken": 0.68,
-   "clear": 0.44,
-   "lost": 1.75,
-   "time": 157.0
+   "broken": 0.9,
+   "clear": 0.81,
+   "lost": 1.13,
+   "time": 125.0
   },
   "expert": {
-   "broken": 0.96,
+   "broken": 0.98,
    "clear": 0.94,
-   "lost": 0.56,
-   "time": 186.0
+   "lost": 0.63,
+   "time": 157.0
   },
   "id": "amsterdam/leidseplein",
   "novice": {
-   "broken": 0.17,
+   "broken": 0.32,
    "clear": 0.13,
-   "lost": 2.63,
-   "time": 70.0
+   "lost": 2.75,
+   "time": 80.0
   },
   "runs": 16
  },
@@ -183,10 +183,10 @@
    "time": 78.0
   },
   "expert": {
-   "broken": 0.84,
+   "broken": 0.82,
    "clear": 0.88,
-   "lost": 0.81,
-   "time": 121.0
+   "lost": 0.88,
+   "time": 122.0
   },
   "id": "amsterdam/museumplein",
   "novice": {
@@ -199,23 +199,23 @@
  },
  "amsterdam/vondelpark": {
   "average": {
-   "broken": 0.79,
-   "clear": 0.69,
-   "lost": 1.13,
-   "time": 137.0
+   "broken": 0.64,
+   "clear": 0.56,
+   "lost": 1.56,
+   "time": 150.0
   },
   "expert": {
-   "broken": 0.9,
-   "clear": 0.88,
-   "lost": 0.88,
-   "time": 198.0
+   "broken": 0.98,
+   "clear": 1.0,
+   "lost": 0.0,
+   "time": 186.0
   },
   "id": "amsterdam/vondelpark",
   "novice": {
-   "broken": 0.08,
-   "clear": 0.0,
-   "lost": 3.0,
-   "time": 0.0
+   "broken": 0.21,
+   "clear": 0.13,
+   "lost": 2.81,
+   "time": 90.0
   },
   "runs": 16
  },
@@ -223,14 +223,14 @@
   "average": {
    "broken": 0.78,
    "clear": 0.69,
-   "lost": 1.13,
-   "time": 99.0
+   "lost": 1.19,
+   "time": 98.0
   },
   "expert": {
-   "broken": 0.9,
+   "broken": 0.93,
    "clear": 1.0,
    "lost": 0.06,
-   "time": 94.0
+   "time": 96.0
   },
   "id": "barcelona/barceloneta",
   "novice": {
@@ -243,42 +243,42 @@
  },
  "barcelona/born": {
   "average": {
-   "broken": 0.82,
-   "clear": 0.75,
-   "lost": 1.13,
-   "time": 86.0
+   "broken": 0.5,
+   "clear": 0.38,
+   "lost": 2.5,
+   "time": 115.0
   },
   "expert": {
-   "broken": 0.83,
-   "clear": 0.88,
-   "lost": 0.5,
-   "time": 73.0
+   "broken": 0.94,
+   "clear": 0.81,
+   "lost": 1.19,
+   "time": 138.0
   },
   "id": "barcelona/born",
   "novice": {
-   "broken": 0.32,
-   "clear": 0.19,
-   "lost": 2.63,
-   "time": 123.0
+   "broken": 0.08,
+   "clear": 0.06,
+   "lost": 2.81,
+   "time": 120.0
   },
   "runs": 16
  },
  "barcelona/camp_nou": {
   "average": {
-   "broken": 0.38,
-   "clear": 0.0,
-   "lost": 3.0,
-   "time": 0.0
+   "broken": 0.54,
+   "clear": 0.38,
+   "lost": 2.0,
+   "time": 128.0
   },
   "expert": {
-   "broken": 0.92,
-   "clear": 0.94,
-   "lost": 0.44,
-   "time": 209.0
+   "broken": 0.98,
+   "clear": 1.0,
+   "lost": 0.0,
+   "time": 183.0
   },
   "id": "barcelona/camp_nou",
   "novice": {
-   "broken": 0.0,
+   "broken": 0.01,
    "clear": 0.0,
    "lost": 3.0,
    "time": 0.0
@@ -309,23 +309,23 @@
  },
  "barcelona/gotic": {
   "average": {
-   "broken": 0.81,
-   "clear": 0.81,
-   "lost": 1.19,
-   "time": 101.0
+   "broken": 0.52,
+   "clear": 0.19,
+   "lost": 2.5,
+   "time": 115.0
   },
   "expert": {
-   "broken": 0.87,
-   "clear": 1.0,
-   "lost": 0.19,
-   "time": 82.0
+   "broken": 0.88,
+   "clear": 0.88,
+   "lost": 0.63,
+   "time": 123.0
   },
   "id": "barcelona/gotic",
   "novice": {
-   "broken": 0.57,
-   "clear": 0.38,
-   "lost": 2.13,
-   "time": 82.0
+   "broken": 0.37,
+   "clear": 0.25,
+   "lost": 2.44,
+   "time": 126.0
   },
   "runs": 16
  },
@@ -353,16 +353,16 @@
  },
  "barcelona/montjuic": {
   "average": {
-   "broken": 0.66,
-   "clear": 0.63,
-   "lost": 1.69,
-   "time": 198.0
+   "broken": 0.28,
+   "clear": 0.13,
+   "lost": 2.75,
+   "time": 170.0
   },
   "expert": {
    "broken": 0.99,
    "clear": 1.0,
-   "lost": 0.0,
-   "time": 203.0
+   "lost": 0.06,
+   "time": 221.0
   },
   "id": "barcelona/montjuic",
   "novice": {
@@ -384,7 +384,7 @@
    "broken": 0.96,
    "clear": 0.94,
    "lost": 0.13,
-   "time": 219.0
+   "time": 218.0
   },
   "id": "barcelona/park_guell",
   "novice": {
@@ -397,38 +397,38 @@
  },
  "barcelona/rambla": {
   "average": {
-   "broken": 0.67,
-   "clear": 0.69,
-   "lost": 1.31,
-   "time": 92.0
+   "broken": 0.42,
+   "clear": 0.31,
+   "lost": 2.31,
+   "time": 125.0
   },
   "expert": {
-   "broken": 0.82,
-   "clear": 0.94,
-   "lost": 0.44,
-   "time": 101.0
+   "broken": 0.92,
+   "clear": 0.88,
+   "lost": 0.88,
+   "time": 147.0
   },
   "id": "barcelona/rambla",
   "novice": {
-   "broken": 0.39,
-   "clear": 0.31,
-   "lost": 2.25,
-   "time": 59.0
+   "broken": 0.1,
+   "clear": 0.06,
+   "lost": 2.88,
+   "time": 87.0
   },
   "runs": 16
  },
  "barcelona/sagrada": {
   "average": {
-   "broken": 0.61,
-   "clear": 0.38,
-   "lost": 1.88,
-   "time": 200.0
+   "broken": 0.24,
+   "clear": 0.13,
+   "lost": 2.69,
+   "time": 163.0
   },
   "expert": {
-   "broken": 0.92,
-   "clear": 0.75,
-   "lost": 0.06,
-   "time": 242.0
+   "broken": 0.94,
+   "clear": 0.63,
+   "lost": 0.0,
+   "time": 268.0
   },
   "id": "barcelona/sagrada",
   "novice": {
@@ -463,10 +463,10 @@
  },
  "beijing/beihai": {
   "average": {
-   "broken": 0.59,
+   "broken": 0.6,
    "clear": 0.63,
-   "lost": 1.75,
-   "time": 120.0
+   "lost": 1.69,
+   "time": 118.0
   },
   "expert": {
    "broken": 0.97,
@@ -488,13 +488,13 @@
    "broken": 0.89,
    "clear": 0.81,
    "lost": 1.25,
-   "time": 140.0
+   "time": 146.0
   },
   "expert": {
    "broken": 0.98,
    "clear": 1.0,
-   "lost": 0.31,
-   "time": 143.0
+   "lost": 0.25,
+   "time": 137.0
   },
   "id": "beijing/cbd",
   "novice": {
@@ -507,45 +507,45 @@
  },
  "beijing/forbidden_city": {
   "average": {
-   "broken": 0.85,
-   "clear": 0.81,
-   "lost": 1.25,
-   "time": 185.0
+   "broken": 0.73,
+   "clear": 0.56,
+   "lost": 1.75,
+   "time": 141.0
   },
   "expert": {
-   "broken": 0.89,
-   "clear": 0.88,
-   "lost": 0.5,
-   "time": 199.0
+   "broken": 0.98,
+   "clear": 1.0,
+   "lost": 0.25,
+   "time": 161.0
   },
   "id": "beijing/forbidden_city",
   "novice": {
-   "broken": 0.15,
+   "broken": 0.08,
    "clear": 0.06,
    "lost": 2.88,
-   "time": 191.0
+   "time": 88.0
   },
   "runs": 16
  },
  "beijing/olympic_green": {
   "average": {
-   "broken": 0.99,
-   "clear": 1.0,
-   "lost": 0.06,
-   "time": 92.0
-  },
-  "expert": {
-   "broken": 0.96,
+   "broken": 0.95,
    "clear": 0.94,
    "lost": 0.25,
-   "time": 63.0
+   "time": 90.0
+  },
+  "expert": {
+   "broken": 0.95,
+   "clear": 0.94,
+   "lost": 0.25,
+   "time": 85.0
   },
   "id": "beijing/olympic_green",
   "novice": {
-   "broken": 0.76,
+   "broken": 0.75,
    "clear": 0.63,
-   "lost": 1.63,
-   "time": 79.0
+   "lost": 1.38,
+   "time": 68.0
   },
   "runs": 16
  },
@@ -553,21 +553,21 @@
   "average": {
    "broken": 0.99,
    "clear": 1.0,
-   "lost": 0.31,
-   "time": 88.0
+   "lost": 0.38,
+   "time": 128.0
   },
   "expert": {
-   "broken": 0.96,
+   "broken": 0.99,
    "clear": 1.0,
    "lost": 0.0,
-   "time": 88.0
+   "time": 116.0
   },
   "id": "beijing/qianmen",
   "novice": {
-   "broken": 0.67,
-   "clear": 0.63,
-   "lost": 1.75,
-   "time": 75.0
+   "broken": 0.5,
+   "clear": 0.38,
+   "lost": 2.19,
+   "time": 68.0
   },
   "runs": 16
  },
@@ -604,7 +604,7 @@
    "broken": 0.96,
    "clear": 1.0,
    "lost": 0.25,
-   "time": 96.0
+   "time": 95.0
   },
   "id": "beijing/shichahai",
   "novice": {
@@ -617,45 +617,45 @@
  },
  "beijing/tiantan": {
   "average": {
-   "broken": 0.82,
-   "clear": 0.81,
-   "lost": 1.38,
-   "time": 156.0
+   "broken": 0.65,
+   "clear": 0.63,
+   "lost": 1.63,
+   "time": 123.0
   },
   "expert": {
-   "broken": 0.98,
+   "broken": 0.97,
    "clear": 1.0,
-   "lost": 0.13,
-   "time": 120.0
+   "lost": 0.56,
+   "time": 136.0
   },
   "id": "beijing/tiantan",
   "novice": {
-   "broken": 0.28,
+   "broken": 0.19,
    "clear": 0.19,
-   "lost": 2.69,
-   "time": 86.0
+   "lost": 2.5,
+   "time": 77.0
   },
   "runs": 16
  },
  "beijing/wangfujing": {
   "average": {
-   "broken": 0.97,
+   "broken": 0.95,
    "clear": 1.0,
-   "lost": 0.0,
-   "time": 79.0
+   "lost": 0.06,
+   "time": 133.0
   },
   "expert": {
-   "broken": 0.97,
+   "broken": 0.95,
    "clear": 1.0,
    "lost": 0.0,
-   "time": 71.0
+   "time": 133.0
   },
   "id": "beijing/wangfujing",
   "novice": {
-   "broken": 0.68,
-   "clear": 0.69,
-   "lost": 0.94,
-   "time": 73.0
+   "broken": 0.25,
+   "clear": 0.25,
+   "lost": 2.25,
+   "time": 70.0
   },
   "runs": 16
  },
@@ -728,14 +728,14 @@
  "dubai/deira": {
   "average": {
    "broken": 0.66,
-   "clear": 0.56,
-   "lost": 1.44,
-   "time": 183.0
+   "clear": 0.5,
+   "lost": 1.5,
+   "time": 180.0
   },
   "expert": {
    "broken": 0.99,
    "clear": 0.94,
-   "lost": 0.31,
+   "lost": 0.25,
    "time": 197.0
   },
   "id": "dubai/deira",
@@ -750,9 +750,9 @@
  "dubai/difc": {
   "average": {
    "broken": 0.65,
-   "clear": 0.25,
+   "clear": 0.31,
    "lost": 1.81,
-   "time": 194.0
+   "time": 210.0
   },
   "expert": {
    "broken": 0.94,
@@ -780,7 +780,7 @@
    "broken": 0.99,
    "clear": 1.0,
    "lost": 0.06,
-   "time": 183.0
+   "time": 184.0
   },
   "id": "dubai/fahidi",
   "novice": {
@@ -793,7 +793,7 @@
  },
  "dubai/frame": {
   "average": {
-   "broken": 0.79,
+   "broken": 0.77,
    "clear": 0.56,
    "lost": 1.56,
    "time": 90.0
@@ -846,7 +846,7 @@
    "broken": 0.85,
    "clear": 0.81,
    "lost": 0.69,
-   "time": 142.0
+   "time": 137.0
   },
   "id": "dubai/marina",
   "novice": {
@@ -865,10 +865,10 @@
    "time": 87.0
   },
   "expert": {
-   "broken": 0.7,
-   "clear": 0.63,
-   "lost": 1.94,
-   "time": 126.0
+   "broken": 0.65,
+   "clear": 0.5,
+   "lost": 2.06,
+   "time": 123.0
   },
   "id": "dubai/palm",
   "novice": {
@@ -881,38 +881,38 @@
  },
  "italy/colosseo": {
   "average": {
-   "broken": 1.0,
-   "clear": 1.0,
-   "lost": 0.56,
-   "time": 137.0
+   "broken": 0.86,
+   "clear": 0.75,
+   "lost": 0.81,
+   "time": 166.0
   },
   "expert": {
    "broken": 1.0,
    "clear": 1.0,
    "lost": 0.0,
-   "time": 134.0
+   "time": 193.0
   },
   "id": "italy/colosseo",
   "novice": {
-   "broken": 0.23,
-   "clear": 0.06,
-   "lost": 2.81,
-   "time": 167.0
+   "broken": 0.06,
+   "clear": 0.0,
+   "lost": 3.0,
+   "time": 0.0
   },
   "runs": 16
  },
  "italy/firenze": {
   "average": {
-   "broken": 0.83,
-   "clear": 0.75,
-   "lost": 1.25,
-   "time": 237.0
+   "broken": 0.66,
+   "clear": 0.5,
+   "lost": 1.63,
+   "time": 227.0
   },
   "expert": {
    "broken": 0.99,
    "clear": 1.0,
-   "lost": 0.06,
-   "time": 217.0
+   "lost": 0.19,
+   "time": 231.0
   },
   "id": "italy/firenze",
   "novice": {
@@ -947,23 +947,23 @@
  },
  "italy/navona": {
   "average": {
-   "broken": 0.92,
-   "clear": 0.88,
-   "lost": 0.94,
-   "time": 104.0
+   "broken": 0.84,
+   "clear": 0.5,
+   "lost": 1.13,
+   "time": 166.0
   },
   "expert": {
-   "broken": 0.97,
-   "clear": 1.0,
-   "lost": 0.06,
-   "time": 108.0
+   "broken": 0.96,
+   "clear": 0.94,
+   "lost": 0.69,
+   "time": 233.0
   },
   "id": "italy/navona",
   "novice": {
-   "broken": 0.45,
-   "clear": 0.13,
-   "lost": 2.63,
-   "time": 71.0
+   "broken": 0.33,
+   "clear": 0.06,
+   "lost": 2.81,
+   "time": 29.0
   },
   "runs": 16
  },
@@ -978,7 +978,7 @@
    "broken": 0.99,
    "clear": 1.0,
    "lost": 0.75,
-   "time": 218.0
+   "time": 220.0
   },
   "id": "italy/pisa",
   "novice": {
@@ -991,23 +991,23 @@
  },
  "italy/spagna": {
   "average": {
-   "broken": 0.91,
-   "clear": 0.94,
-   "lost": 0.38,
-   "time": 163.0
+   "broken": 0.9,
+   "clear": 0.88,
+   "lost": 0.75,
+   "time": 158.0
   },
   "expert": {
    "broken": 1.0,
    "clear": 1.0,
    "lost": 0.0,
-   "time": 139.0
+   "time": 160.0
   },
   "id": "italy/spagna",
   "novice": {
-   "broken": 0.19,
-   "clear": 0.13,
-   "lost": 2.75,
-   "time": 76.0
+   "broken": 0.04,
+   "clear": 0.0,
+   "lost": 3.0,
+   "time": 0.0
   },
   "runs": 16
  },
@@ -1015,8 +1015,8 @@
   "average": {
    "broken": 0.95,
    "clear": 0.88,
-   "lost": 0.94,
-   "time": 95.0
+   "lost": 1.0,
+   "time": 97.0
   },
   "expert": {
    "broken": 0.97,
@@ -1044,14 +1044,14 @@
    "broken": 0.96,
    "clear": 1.0,
    "lost": 0.06,
-   "time": 120.0
+   "time": 121.0
   },
   "id": "italy/trevi",
   "novice": {
    "broken": 0.55,
    "clear": 0.25,
-   "lost": 2.63,
-   "time": 52.0
+   "lost": 2.5,
+   "time": 69.0
   },
   "runs": 16
  },
@@ -1063,10 +1063,10 @@
    "time": 133.0
   },
   "expert": {
-   "broken": 0.83,
-   "clear": 0.75,
-   "lost": 0.88,
-   "time": 148.0
+   "broken": 0.8,
+   "clear": 0.69,
+   "lost": 0.94,
+   "time": 140.0
   },
   "id": "italy/vaticano",
   "novice": {
@@ -1079,20 +1079,20 @@
  },
  "italy/venezia": {
   "average": {
-   "broken": 0.35,
+   "broken": 0.34,
    "clear": 0.25,
    "lost": 2.5,
    "time": 135.0
   },
   "expert": {
-   "broken": 0.69,
+   "broken": 0.72,
    "clear": 0.75,
    "lost": 1.06,
-   "time": 136.0
+   "time": 134.0
   },
   "id": "italy/venezia",
   "novice": {
-   "broken": 0.06,
+   "broken": 0.05,
    "clear": 0.0,
    "lost": 3.0,
    "time": 0.0
@@ -1101,45 +1101,45 @@
  },
  "london/buckingham": {
   "average": {
-   "broken": 0.84,
-   "clear": 0.75,
-   "lost": 1.25,
-   "time": 136.0
+   "broken": 0.69,
+   "clear": 0.38,
+   "lost": 2.13,
+   "time": 127.0
   },
   "expert": {
    "broken": 0.97,
    "clear": 1.0,
-   "lost": 0.44,
-   "time": 168.0
+   "lost": 0.19,
+   "time": 152.0
   },
   "id": "london/buckingham",
   "novice": {
-   "broken": 0.07,
-   "clear": 0.0,
-   "lost": 3.0,
-   "time": 0.0
+   "broken": 0.06,
+   "clear": 0.06,
+   "lost": 2.94,
+   "time": 160.0
   },
   "runs": 16
  },
  "london/camden": {
   "average": {
-   "broken": 0.91,
+   "broken": 0.98,
    "clear": 0.94,
    "lost": 0.38,
-   "time": 113.0
+   "time": 107.0
   },
   "expert": {
-   "broken": 0.96,
+   "broken": 0.99,
    "clear": 1.0,
    "lost": 0.0,
-   "time": 66.0
+   "time": 95.0
   },
   "id": "london/camden",
   "novice": {
-   "broken": 0.88,
-   "clear": 0.75,
-   "lost": 1.25,
-   "time": 124.0
+   "broken": 0.56,
+   "clear": 0.44,
+   "lost": 2.06,
+   "time": 112.0
   },
   "runs": 16
  },
@@ -1154,7 +1154,7 @@
    "broken": 0.9,
    "clear": 0.88,
    "lost": 0.88,
-   "time": 155.0
+   "time": 150.0
   },
   "id": "london/canary_wharf",
   "novice": {
@@ -1202,19 +1202,19 @@
   },
   "id": "london/covent_garden",
   "novice": {
-   "broken": 0.39,
-   "clear": 0.25,
-   "lost": 2.63,
-   "time": 87.0
+   "broken": 0.4,
+   "clear": 0.31,
+   "lost": 2.56,
+   "time": 94.0
   },
   "runs": 16
  },
  "london/kings_cross": {
   "average": {
-   "broken": 0.98,
+   "broken": 0.97,
    "clear": 0.94,
-   "lost": 0.69,
-   "time": 147.0
+   "lost": 0.56,
+   "time": 141.0
   },
   "expert": {
    "broken": 0.99,
@@ -1264,7 +1264,7 @@
    "broken": 0.96,
    "clear": 0.88,
    "lost": 0.5,
-   "time": 104.0
+   "time": 103.0
   },
   "id": "london/soho",
   "novice": {
@@ -1286,7 +1286,7 @@
    "broken": 0.94,
    "clear": 0.94,
    "lost": 0.25,
-   "time": 134.0
+   "time": 131.0
   },
   "id": "london/tower_bridge",
   "novice": {
@@ -1299,45 +1299,45 @@
  },
  "london/westminster": {
   "average": {
-   "broken": 0.74,
-   "clear": 0.75,
-   "lost": 1.31,
-   "time": 116.0
+   "broken": 0.6,
+   "clear": 0.38,
+   "lost": 2.25,
+   "time": 122.0
   },
   "expert": {
    "broken": 0.96,
    "clear": 1.0,
-   "lost": 0.69,
-   "time": 127.0
+   "lost": 0.44,
+   "time": 123.0
   },
   "id": "london/westminster",
   "novice": {
-   "broken": 0.39,
-   "clear": 0.31,
-   "lost": 2.31,
-   "time": 107.0
+   "broken": 0.18,
+   "clear": 0.06,
+   "lost": 2.88,
+   "time": 161.0
   },
   "runs": 16
  },
  "newyork/central_park": {
   "average": {
-   "broken": 0.65,
-   "clear": 0.5,
-   "lost": 1.88,
-   "time": 143.0
+   "broken": 0.46,
+   "clear": 0.25,
+   "lost": 2.63,
+   "time": 156.0
   },
   "expert": {
-   "broken": 0.97,
-   "clear": 1.0,
-   "lost": 0.38,
-   "time": 173.0
+   "broken": 0.94,
+   "clear": 0.94,
+   "lost": 0.56,
+   "time": 182.0
   },
   "id": "newyork/central_park",
   "novice": {
-   "broken": 0.14,
-   "clear": 0.13,
-   "lost": 2.69,
-   "time": 92.0
+   "broken": 0.05,
+   "clear": 0.0,
+   "lost": 3.0,
+   "time": 0.0
   },
   "runs": 16
  },
@@ -1352,7 +1352,7 @@
    "broken": 0.86,
    "clear": 0.88,
    "lost": 0.69,
-   "time": 110.0
+   "time": 109.0
   },
   "id": "newyork/chelsea",
   "novice": {
@@ -1374,14 +1374,14 @@
    "broken": 0.98,
    "clear": 1.0,
    "lost": 0.13,
-   "time": 157.0
+   "time": 156.0
   },
   "id": "newyork/dumbo",
   "novice": {
-   "broken": 0.18,
+   "broken": 0.19,
    "clear": 0.06,
-   "lost": 2.94,
-   "time": 83.0
+   "lost": 2.88,
+   "time": 98.0
   },
   "runs": 16
  },
@@ -1444,7 +1444,7 @@
   },
   "id": "newyork/grand_central",
   "novice": {
-   "broken": 0.14,
+   "broken": 0.16,
    "clear": 0.0,
    "lost": 3.0,
    "time": 0.0
@@ -1453,20 +1453,20 @@
  },
  "newyork/greenwich": {
   "average": {
-   "broken": 0.73,
-   "clear": 0.31,
-   "lost": 2.0,
-   "time": 199.0
+   "broken": 0.58,
+   "clear": 0.25,
+   "lost": 2.5,
+   "time": 230.0
   },
   "expert": {
-   "broken": 0.96,
-   "clear": 0.75,
+   "broken": 0.99,
+   "clear": 1.0,
    "lost": 0.0,
-   "time": 238.0
+   "time": 270.0
   },
   "id": "newyork/greenwich",
   "novice": {
-   "broken": 0.06,
+   "broken": 0.01,
    "clear": 0.0,
    "lost": 3.0,
    "time": 0.0
@@ -1484,7 +1484,7 @@
    "broken": 0.78,
    "clear": 0.63,
    "lost": 1.56,
-   "time": 127.0
+   "time": 126.0
   },
   "id": "newyork/hudson_yards",
   "novice": {
@@ -1506,7 +1506,7 @@
    "broken": 0.98,
    "clear": 0.94,
    "lost": 0.5,
-   "time": 198.0
+   "time": 187.0
   },
   "id": "newyork/soho",
   "novice": {
@@ -1528,7 +1528,7 @@
    "broken": 1.0,
    "clear": 1.0,
    "lost": 0.13,
-   "time": 232.0
+   "time": 231.0
   },
   "id": "newyork/times_square",
   "novice": {
@@ -1541,16 +1541,16 @@
  },
  "paris/champs_elysees": {
   "average": {
-   "broken": 0.88,
-   "clear": 0.69,
-   "lost": 1.25,
-   "time": 121.0
+   "broken": 0.89,
+   "clear": 0.75,
+   "lost": 1.06,
+   "time": 122.0
   },
   "expert": {
    "broken": 0.85,
    "clear": 0.94,
-   "lost": 0.44,
-   "time": 128.0
+   "lost": 0.38,
+   "time": 127.0
   },
   "id": "paris/champs_elysees",
   "novice": {
@@ -1565,14 +1565,14 @@
   "average": {
    "broken": 0.88,
    "clear": 0.75,
-   "lost": 1.0,
-   "time": 113.0
+   "lost": 1.06,
+   "time": 118.0
   },
   "expert": {
    "broken": 0.97,
    "clear": 0.94,
-   "lost": 0.38,
-   "time": 114.0
+   "lost": 0.5,
+   "time": 113.0
   },
   "id": "paris/cite",
   "novice": {
@@ -1588,7 +1588,7 @@
    "broken": 0.8,
    "clear": 0.56,
    "lost": 1.38,
-   "time": 146.0
+   "time": 147.0
   },
   "expert": {
    "broken": 0.96,
@@ -1651,23 +1651,23 @@
  },
  "paris/louvre": {
   "average": {
-   "broken": 1.0,
-   "clear": 1.0,
-   "lost": 0.0,
-   "time": 127.0
+   "broken": 0.84,
+   "clear": 0.75,
+   "lost": 0.81,
+   "time": 140.0
   },
   "expert": {
-   "broken": 0.98,
+   "broken": 0.99,
    "clear": 1.0,
-   "lost": 0.13,
-   "time": 118.0
+   "lost": 0.06,
+   "time": 144.0
   },
   "id": "paris/louvre",
   "novice": {
-   "broken": 0.71,
-   "clear": 0.69,
-   "lost": 1.38,
-   "time": 100.0
+   "broken": 0.23,
+   "clear": 0.13,
+   "lost": 2.63,
+   "time": 82.0
   },
   "runs": 16
  },
@@ -1682,7 +1682,7 @@
    "broken": 0.97,
    "clear": 1.0,
    "lost": 0.0,
-   "time": 94.0
+   "time": 91.0
   },
   "id": "paris/marais",
   "novice": {
@@ -1717,21 +1717,21 @@
  },
  "paris/opera": {
   "average": {
-   "broken": 0.86,
-   "clear": 0.88,
-   "lost": 1.06,
-   "time": 92.0
+   "broken": 0.71,
+   "clear": 0.5,
+   "lost": 2.0,
+   "time": 101.0
   },
   "expert": {
-   "broken": 0.94,
-   "clear": 1.0,
-   "lost": 0.13,
-   "time": 74.0
+   "broken": 0.87,
+   "clear": 0.88,
+   "lost": 0.69,
+   "time": 85.0
   },
   "id": "paris/opera",
   "novice": {
-   "broken": 0.49,
-   "clear": 0.44,
+   "broken": 0.44,
+   "clear": 0.38,
    "lost": 2.0,
    "time": 55.0
   },
@@ -1745,7 +1745,7 @@
    "time": 113.0
   },
   "expert": {
-   "broken": 0.99,
+   "broken": 0.97,
    "clear": 1.0,
    "lost": 0.06,
    "time": 123.0
@@ -1762,22 +1762,22 @@
  "seoul/bukchon": {
   "average": {
    "broken": 1.0,
-   "clear": 1.0,
-   "lost": 0.13,
-   "time": 216.0
+   "clear": 0.88,
+   "lost": 0.38,
+   "time": 194.0
   },
   "expert": {
    "broken": 1.0,
    "clear": 1.0,
-   "lost": 0.0,
-   "time": 231.0
+   "lost": 0.06,
+   "time": 201.0
   },
   "id": "seoul/bukchon",
   "novice": {
-   "broken": 0.26,
-   "clear": 0.06,
-   "lost": 2.81,
-   "time": 146.0
+   "broken": 0.13,
+   "clear": 0.0,
+   "lost": 3.0,
+   "time": 0.0
   },
   "runs": 16
  },
@@ -1799,7 +1799,7 @@
    "broken": 0.47,
    "clear": 0.44,
    "lost": 2.31,
-   "time": 75.0
+   "time": 74.0
   },
   "runs": 16
  },
@@ -1858,7 +1858,7 @@
    "broken": 0.98,
    "clear": 1.0,
    "lost": 0.06,
-   "time": 139.0
+   "time": 141.0
   },
   "id": "seoul/gyeongbokgung",
   "novice": {
@@ -1915,23 +1915,23 @@
  },
  "seoul/myeongdong": {
   "average": {
-   "broken": 0.85,
+   "broken": 0.94,
    "clear": 1.0,
-   "lost": 0.0,
-   "time": 54.0
+   "lost": 0.19,
+   "time": 78.0
   },
   "expert": {
-   "broken": 0.86,
+   "broken": 0.91,
    "clear": 1.0,
    "lost": 0.0,
-   "time": 56.0
+   "time": 72.0
   },
   "id": "seoul/myeongdong",
   "novice": {
-   "broken": 0.79,
-   "clear": 0.75,
-   "lost": 0.88,
-   "time": 48.0
+   "broken": 0.32,
+   "clear": 0.31,
+   "lost": 2.38,
+   "time": 57.0
   },
   "runs": 16
  },
@@ -1953,7 +1953,7 @@
    "broken": 0.71,
    "clear": 0.75,
    "lost": 0.94,
-   "time": 50.0
+   "time": 49.0
   },
   "runs": 16
  },
@@ -2016,7 +2016,7 @@
   },
   "id": "tokyo/asakusa",
   "novice": {
-   "broken": 0.81,
+   "broken": 0.79,
    "clear": 0.88,
    "lost": 0.63,
    "time": 48.0
@@ -2071,14 +2071,14 @@
   "average": {
    "broken": 0.97,
    "clear": 1.0,
-   "lost": 0.31,
+   "lost": 0.25,
    "time": 127.0
   },
   "expert": {
    "broken": 0.93,
    "clear": 1.0,
    "lost": 0.06,
-   "time": 102.0
+   "time": 101.0
   },
   "id": "tokyo/marunouchi",
   "novice": {
@@ -2135,45 +2135,45 @@
  },
  "tokyo/shinjuku": {
   "average": {
-   "broken": 0.96,
-   "clear": 0.94,
-   "lost": 0.44,
-   "time": 104.0
+   "broken": 0.98,
+   "clear": 0.63,
+   "lost": 1.38,
+   "time": 228.0
   },
   "expert": {
-   "broken": 0.99,
-   "clear": 1.0,
-   "lost": 0.38,
-   "time": 117.0
+   "broken": 0.94,
+   "clear": 0.88,
+   "lost": 0.5,
+   "time": 226.0
   },
   "id": "tokyo/shinjuku",
   "novice": {
-   "broken": 0.57,
-   "clear": 0.31,
-   "lost": 2.31,
-   "time": 117.0
+   "broken": 0.39,
+   "clear": 0.0,
+   "lost": 3.0,
+   "time": 0.0
   },
   "runs": 16
  },
  "tokyo/tokyo_tower": {
   "average": {
-   "broken": 0.99,
+   "broken": 0.98,
    "clear": 1.0,
-   "lost": 0.31,
-   "time": 142.0
+   "lost": 0.38,
+   "time": 160.0
   },
   "expert": {
    "broken": 0.99,
    "clear": 1.0,
    "lost": 0.0,
-   "time": 113.0
+   "time": 128.0
   },
   "id": "tokyo/tokyo_tower",
   "novice": {
-   "broken": 0.62,
-   "clear": 0.44,
-   "lost": 2.0,
-   "time": 106.0
+   "broken": 0.37,
+   "clear": 0.25,
+   "lost": 2.38,
+   "time": 131.0
   },
   "runs": 16
  },

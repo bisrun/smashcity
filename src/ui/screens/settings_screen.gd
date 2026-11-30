@@ -10,11 +10,11 @@ const Settings := preload("res://src/meta/settings_data.gd")
 ## 값이 바뀌었다. 받는 쪽이 소리 크기 같은 것을 바로 적용한다.
 signal changed
 
-var _settings: SettingsData
+var _settings
 var _gesture: SecretGesture = Gesture.new()
 
 
-func setup(settings: SettingsData, account: String, version: String) -> void:
+func setup(settings, account: String, version: String) -> void:
 	_settings = settings
 	_fill(Color(0.96, 0.97, 0.99, 0.98))
 	var v := _column(50, 110, 60, 20)

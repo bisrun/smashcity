@@ -9,20 +9,20 @@
   },
   "base": "river",
   "grade_target": 6.6,
-  "level": 0.536,
+  "level": 0.622,
   "balance": {
-    "ball_speed": 1225,
-    "paddle_width": 226,
-    "landmark_hp": 24,
+    "ball_speed": 1261,
+    "paddle_width": 218,
+    "landmark_hp": 26,
     "cell_hp_bonus": 1,
-    "drop_interval_start": 18.3,
-    "drop_interval_end": 8.7,
+    "drop_interval_start": 19.0,
+    "drop_interval_end": 9.1,
     "sky_items": {
       "multi": 3.0,
       "wide": 2.0,
       "fire": 2.0,
       "life": 0.5,
-      "narrow": 4.6,
+      "narrow": 4.9,
       "shield": 1.5,
       "wreck": 1.5
     }
@@ -78,14 +78,6 @@
     },
     {
       "at": [
-        23,
-        597
-      ],
-      "type": "wreck",
-      "from": "은행 Western Union"
-    },
-    {
-      "at": [
         383,
         656
       ],
@@ -107,14 +99,6 @@
       ],
       "type": "multi",
       "from": "열기구 (상상)"
-    },
-    {
-      "at": [
-        1050,
-        2210
-      ],
-      "type": "multi",
-      "from": "열기구 (상상)"
     }
   ],
   "walls": [
@@ -127,7 +111,7 @@
         1.0,
         -0.2
       ],
-      "gap_width": 157,
+      "gap_width": 150,
       "offset": 10,
       "thickness": 12,
       "radius": 240,

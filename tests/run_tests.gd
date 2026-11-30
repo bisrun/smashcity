@@ -660,11 +660,11 @@ func _test_save_data_ranks_scores() -> void:
 	var path := "user://test_save.json"
 	if FileAccess.file_exists(path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
-	var save: SaveData = Save.new(path)
+	var save = Save.open(path)
 	_check(save.best("seoul/jamsil") == 0 and save.cleared.is_empty(), "처음에는 기록이 없다")
 	_check(save.add_result("seoul/jamsil", 1200, false, 80, "11.24 10:00") == 1, "기록을 남기면 순위를 돌려준다")
 	_check(save.add_result("seoul/jamsil", 3400, true, 150, "11.24 10:05") == 1, "더 높은 기록이 1위가 된다")
-	var again: SaveData = Save.new(path)
+	var again = Save.open(path)
 	_check(again.best("seoul/jamsil") == 3400 and again.top("seoul/jamsil", 5).size() == 2, "기록은 파일에 남아 다시 읽힌다")
 	_check(again.cleared.has("seoul/jamsil"), "클리어한 스테이지가 남는다")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
@@ -710,16 +710,16 @@ func _test_settings_are_kept() -> void:
 	var path := "user://test_settings.json"
 	if FileAccess.file_exists(path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
-	var s: SettingsData = Settings.new(path)
+	var s = Settings.open(path)
 	_check(is_equal_approx(float(s.values["drag_gain"]), 1.25) and bool(s.values["shake"]), "처음에는 기본값이다")
 	s.put("shake", false)
 	s.put("drag_gain", 1.6)
-	var again: SettingsData = Settings.new(path)
+	var again = Settings.open(path)
 	_check(not bool(again.values["shake"]) and is_equal_approx(float(again.values["drag_gain"]), 1.6), "바꾼 설정은 파일에 남는다")
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	f.store_string('{"drag_gain": 99, "sound": "크게", "모르는것": 1}')
 	f.close()
-	var odd: SettingsData = Settings.new(path)
+	var odd = Settings.open(path)
 	_check(is_equal_approx(float(odd.values["drag_gain"]), Settings.DRAG_GAIN_MAX), "범위를 벗어난 값은 범위 안으로 당긴다")
 	_check(is_equal_approx(float(odd.values["sound"]), 0.8) and not odd.values.has("모르는것"), "형이 다른 값과 모르는 항목은 버린다")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
@@ -730,11 +730,11 @@ func _test_account_is_kept() -> void:
 	var path := "user://test_account.json"
 	if FileAccess.file_exists(path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
-	var save: SaveData = Save.new(path)
+	var save = Save.open(path)
 	_check(save.account == "", "처음에는 로그인 화면을 지나지 않은 상태다")
 	save.set_account("guest")
 	save.add_result("seoul/jamsil", 100, false, 10, "11.25 10:00")
-	var again: SaveData = Save.new(path)
+	var again = Save.open(path)
 	_check(again.account == "guest" and again.best("seoul/jamsil") == 100, "게스트로 시작한 것과 기록이 함께 남는다")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
@@ -804,7 +804,7 @@ func _test_screens_build() -> void:
 	regions.free()
 
 	var path := "user://test_settings_screen.json"
-	var settings: SettingsData = load("res://src/meta/settings_data.gd").new(path)
+	var settings = load("res://src/meta/settings_data.gd").open(path)
 	var options: Control = load("res://src/ui/screens/settings_screen.gd").new()
 	options.setup(settings, "guest", "0.0.0")
 	found = []
@@ -872,7 +872,7 @@ func _test_start_gear() -> void:
 
 
 func _test_progression_and_profile() -> void:
-	var prog: Progression = load("res://src/meta/progression.gd").new()
+	var prog = load("res://src/meta/progression.gd").open()
 	_check(not prog.data.is_empty(), "성장 파일을 읽는다")
 	var step := int(prog.data["level_step"])
 	_check(prog.level_of(0) == 1 and prog.level_of(step - 1) == 1 and prog.level_of(step) == 2, "경험치가 차면 레벨이 오른다")
@@ -888,14 +888,14 @@ func _test_progression_and_profile() -> void:
 	var path := "user://test_profile.json"
 	if FileAccess.file_exists(path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
-	var save: SaveData = Save.new(path)
+	var save = Save.open(path)
 	_check(save.display_name() == "CAPTAIN" and int(save.profile["coins"]) == 0, "처음에는 이름이 없고 코인이 없다")
 	_check(not save.buy_gear("shield", 120), "코인이 모자라면 살 수 없다")
 	save.add_progress(300, 200, true, 40, 7, 90)
 	save.add_progress(100, 0, false, 10, 3, 30)
 	_check(save.buy_gear("shield", 120) and int(save.profile["coins"]) == 80 and save.gear_count("shield") == 1, "코인으로 출발 아이템을 산다")
 	save.set_name("  아주아주아주긴이름입니다정말로  ")
-	var again: SaveData = Save.new(path)
+	var again = Save.open(path)
 	_check(String(again.profile["name"]).length() == SaveData.NAME_MAX, "이름은 정해진 길이로 자른다")
 	_check(int(again.profile["xp"]) == 400 and int(again.profile["coins"]) == 80 and again.gear_count("shield") == 1, "경험치와 코인과 소지품이 파일에 남는다")
 	var stats: Dictionary = again.profile["stats"]
@@ -911,8 +911,8 @@ func _test_more_screens_build() -> void:
 	var path := "user://test_screens.json"
 	if FileAccess.file_exists(path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
-	var save: SaveData = load("res://src/meta/save_data.gd").new(path)
-	var prog: Progression = load("res://src/meta/progression.gd").new()
+	var save = load("res://src/meta/save_data.gd").open(path)
+	var prog = load("res://src/meta/progression.gd").open()
 	save.add_progress(0, 500, true, 10, 2, 30)
 	var went: Array = []
 	var note := func(to: String, arg: String) -> void: went.append(to + ":" + arg)
