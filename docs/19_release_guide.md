@@ -207,7 +207,7 @@ Play Console에서 "앱 만들기"를 누르고 앱 이름, 기본 언어, 앱/�
 
 이 저장소에만 해당하는 것이다.
 
-- **패키지 이름**: 지금은 `com.smashcity.game`이고 임시다(결정 기록의 Q10). 스토어에 올리기 전에 확정한다.
+- **패키지 이름**: `com.whaleinzoo.smashcity`다. [확정] (2026-12-01) Firebase에 등록한 이름과 같다. 그 전의 임시 이름 `com.smashcity.game`으로 깔린 앱과는 다른 앱으로 취급되어 기록이 이어지지 않는다.
 - **AAB 만들기**: Godot에서 AAB를 만들려면 Gradle 빌드를 켜야 한다. 지금은 꺼져 있다(`export_presets.cfg`의 `use_gradle_build=false`). 에디터에서 안드로이드 빌드 템플릿을 설치하고 켠다.
 - **Firebase 붙이기**: Godot에는 Firebase가 들어 있지 않다. 안드로이드 플러그인을 써야 하고, 그 역시 Gradle 빌드가 필요하다. 어떤 플러그인을 쓸지는 정하지 않았다. 확인 전.
 - **구글 로그인**: 지금 계획은 Firebase가 아니라 Google Play 게임 서비스다([17 계정과 저장](17_account_save.md)). Play 게임 서비스도 Play Console에서 따로 설정하고 서명 키의 지문을 넣는다. Firebase를 함께 쓸지는 정하지 않았다.
