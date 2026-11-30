@@ -489,8 +489,11 @@ public partial class RunTests
     /// 조작 띠의 피버 게이지: 띠가 있으면 보이고, 콤보만큼 차며, 띠를 끄면 감춘다.
     private void FeverGaugeShows()
     {
-        var hud = new Hud { Size = new Vector2(1080, 2400) };
+        var hud = new Hud();
         hud._Ready();
+        // 장면에 붙이지 않았으므로 화면 크기를 직접 준다
+        hud.SetAnchorsPreset(Control.LayoutPreset.TopLeft);
+        hud.Size = new Vector2(1080, 2400);
         hud.SetThumbZone(0.09f);
         Panel rail = null;
         foreach (Node c in hud.GetChildren())
