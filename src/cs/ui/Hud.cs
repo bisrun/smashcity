@@ -29,7 +29,13 @@ public partial class Hud : Control
     private CpuParticles2D _confetti;
     private Label _dragHint;
     private Panel _rail;
-    private Panel _knob;
+    private Panel _fill;
+    private StyleBoxFlat _fillBox;
+    private Label _railText;
+    private double _gauge = -1.0;
+    private static readonly Color GaugeCold = new("FFD75E");
+    private static readonly Color GaugeHot = new("FF7A3C");
+    private static readonly Color GaugeFlash = new("FFF2A8");
 
     public override void _Ready()
     {
@@ -89,19 +95,22 @@ public partial class Hud : Control
         rows.AddChild(_chips);
 
         _toast = Banner(50, 0.3f, 1.3f, 16);
-        // 조작 띠의 레일과 손잡이. 손잡이는 패들 바로 아래에서 패들을 따라 움직인다.
-        _rail = new Panel { MouseFilter = MouseFilterEnum.Ignore, Visible = false };
-        _rail.AddThemeStyleboxOverride("panel", UiKit.Box(new Color(0.08f, 0.13f, 0.24f, 0.16f), 40, 0));
+        // 조작 띠의 피버 게이지. 콤보가 쌓이면 왼쪽부터 차오르고, 다 차면 피버다.
+        _rail = new Panel { MouseFilter = MouseFilterEnum.Ignore, Visible = false, ClipContents = true };
+        _rail.AddThemeStyleboxOverride("panel", UiKit.Box(new Color(0.08f, 0.13f, 0.24f, 0.22f), 40, 0));
         AddChild(_rail);
-        _knob = new Panel { MouseFilter = MouseFilterEnum.Ignore };
-        _knob.AddThemeStyleboxOverride("panel", UiKit.Box(new Color(1, 1, 1, 0.85f), 40, 0));
-        _rail.AddChild(_knob);
-        var grip = UiKit.Label("◀  ▶", 26, new Color(0.08f, 0.13f, 0.24f, 0.55f));
-        grip.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        grip.HorizontalAlignment = HorizontalAlignment.Center;
-        grip.VerticalAlignment = VerticalAlignment.Center;
-        grip.MouseFilter = MouseFilterEnum.Ignore;
-        _knob.AddChild(grip);
+        _fill = new Panel { MouseFilter = MouseFilterEnum.Ignore };
+        _fillBox = UiKit.Box(GaugeCold, 40, 0);
+        _fill.AddThemeStyleboxOverride("panel", _fillBox);
+        _rail.AddChild(_fill);
+        _railText = UiKit.Label("FEVER", 24, new Color(1, 1, 1, 0.9f));
+        _railText.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        _railText.HorizontalAlignment = HorizontalAlignment.Center;
+        _railText.VerticalAlignment = VerticalAlignment.Center;
+        _railText.AddThemeColorOverride("font_outline_color", new Color(0.08f, 0.13f, 0.24f, 0.45f));
+        _railText.AddThemeConstantOverride("outline_size", 6);
+        _railText.MouseFilter = MouseFilterEnum.Ignore;
+        _rail.AddChild(_railText);
         // 조작 띠의 안내. 판이 시작될 때 잠깐 떴다 사라진다.
         _dragHint = UiKit.Label("◀   DRAG HERE   ▶", 34, new Color(1, 1, 1, 0.95f));
         _dragHint.HorizontalAlignment = HorizontalAlignment.Center;
@@ -289,24 +298,37 @@ public partial class Hud : Control
         }
     }
 
-    /// 조작 띠에 레일을 놓는다. share 는 조작 띠가 화면 높이에서 차지하는 몫이다. 띠가 없으면 감춘다.
+    /// 조작 띠의 맨 아래에 피버 게이지를 놓는다. share 는 조작 띠가 화면 높이에서 차지하는 몫이다. 띠가 없으면 감춘다.
+    /// 게이지 위쪽은 선착장 풍경이 보이게 비워 둔다.
     public void SetThumbZone(float share)
     {
         _rail.Visible = share > 0.01f;
         if (!_rail.Visible) return;
         float h = Size.Y * share;
-        float thick = Math.Clamp(h * 0.42f, 40.0f, 96.0f);
-        _rail.Position = new Vector2(28.0f, Size.Y - h / 2.0f - thick / 2.0f - h * 0.08f);
+        float thick = Math.Clamp(h * 0.24f, 30.0f, 56.0f);
+        _rail.Position = new Vector2(28.0f, Size.Y - thick - Math.Max(14.0f, h * 0.08f));
         _rail.Size = new Vector2(Size.X - 56.0f, thick);
-        _knob.Size = new Vector2(Math.Max(150.0f, thick * 2.2f), thick);
+        _fill.Size = new Vector2(0.0f, thick);
+        _gauge = -1.0;
     }
 
-    /// 손잡이를 패들 아래로 옮긴다. screenX 는 패들의 화면 x다.
-    public void MoveKnob(float screenX)
+    /// 피버 게이지를 채운다. ratio 는 0~1, fever 면 다 찬 채로 빛난다.
+    public void ShowFever(double ratio, bool fever)
     {
         if (!_rail.Visible) return;
-        float x = Math.Clamp(screenX - _rail.Position.X - _knob.Size.X / 2.0f, 0.0f, _rail.Size.X - _knob.Size.X);
-        _knob.Position = new Vector2(x, 0.0f);
+        if (fever) ratio = 1.0;
+        if (Math.Abs(ratio - _gauge) > 0.001)
+        {
+            _gauge = ratio;
+            float width = (float)(_rail.Size.X * ratio);
+            if (IsInsideTree()) _fill.CreateTween().TweenProperty(_fill, "size:x", width, 0.18).SetEase(Tween.EaseType.Out);
+            else _fill.Size = new Vector2(width, _fill.Size.Y);
+        }
+        // 피버 중에는 색이 숨 쉬듯 바뀐다
+        float pulse = 0.5f + 0.5f * Mathf.Sin(Time.GetTicksMsec() / 110.0f);
+        _fillBox.BgColor = fever ? GaugeHot.Lerp(GaugeFlash, pulse) : GaugeCold.Lerp(GaugeHot, (float)ratio);
+        _railText.Text = fever ? "FEVER!" : "FEVER";
+        _railText.Modulate = new Color(1, 1, 1, fever ? 1.0f : 0.55f);
     }
 
     /// 패들 아래의 조작 띠에 "여기를 끄세요"를 잠깐 띄운다. share 는 조작 띠가 화면 높이에서 차지하는 몫이다. 띠가 없으면 띄우지 않는다.
@@ -314,8 +336,8 @@ public partial class Hud : Control
     {
         if (share <= 0.01f) return;
         _dragHint.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        _dragHint.AnchorTop = 1.0f - share - 0.07f;
-        _dragHint.AnchorBottom = 1.0f - share;
+        _dragHint.AnchorTop = 1.0f - share - 0.02f;
+        _dragHint.AnchorBottom = 1.0f - share * 0.35f;
         _dragHint.OffsetTop = 0;
         _dragHint.OffsetBottom = 0;
         _dragHint.Visible = true;

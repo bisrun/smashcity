@@ -485,4 +485,23 @@ public partial class RunTests
         Check(view.HasRim, "둘레의 풍경을 그린다");
         view.Free();
     }
+
+    /// 조작 띠의 피버 게이지: 띠가 있으면 보이고, 콤보만큼 차며, 띠를 끄면 감춘다.
+    private void FeverGaugeShows()
+    {
+        var hud = new Hud { Size = new Vector2(1080, 2400) };
+        hud._Ready();
+        hud.SetThumbZone(0.09f);
+        Panel rail = null;
+        foreach (Node c in hud.GetChildren())
+            if (c is Panel p && p.ClipContents) rail = p;
+        Check(rail != null && rail.Visible, "조작 띠가 있으면 피버 게이지가 보인다");
+        Check(rail != null && rail.Position.Y + rail.Size.Y <= 2400.0f && rail.Position.Y >= 2400.0f * (1.0f - 0.09f), "게이지는 조작 띠 안에 있다");
+        hud.ShowFever(0.5, false);
+        hud.ShowFever(0.2, true);
+        hud.SetThumbZone(0.0f);
+        Check(rail != null && !rail.Visible, "조작 띠를 끄면 게이지를 감춘다");
+        hud.ShowFever(1.0, true);
+        hud.Free();
+    }
 }

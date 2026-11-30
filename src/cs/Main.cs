@@ -320,6 +320,7 @@ public partial class Main : Node3D
                 _shake = Math.Max(_shake, 18.0f);
                 break;
             case "fever":
+                Cheer(2);
                 _hud.Say("FEVER!");
                 _sfx.Play("fever");
                 break;
@@ -382,6 +383,7 @@ public partial class Main : Node3D
         if (!Session.Dev) Session.Stage = after;
         _hud.Celebrate(cleared ? "CLEAR!" : "GAME OVER", $"{UiKit.Number(_sim.Score)}점", cleared);
         _fireworks = cleared ? 6 : 0;
+        if (cleared) Cheer(8);
     }
 
     private void Start()
@@ -486,6 +488,8 @@ public partial class Main : Node3D
         {
             goal = 1.0 - _sim.Destroyed / Math.Max(1.0, _sim.BreakableCount());
         }
+        SyncDock();
+        _hud.ShowFever(FeverGauge(), _sim.AnyFever());
         _hud.ShowState(_sim.Score, _sim.Lives, _sim.ComboMultiplier(), _sim.AnyFever(), goalName, goal, effects);
         _fpsTimer -= delta;
         if (_fpsTimer > 0.0) return;

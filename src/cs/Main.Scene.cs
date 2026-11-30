@@ -39,7 +39,6 @@ public partial class Main
     private void SyncPaddle()
     {
         _paddle.Position = new Vector3((float)(_sim.PaddleX - _stage.Width / 2.0), _paddle.Position.Y, _paddle.Position.Z);
-        if (_camera != null && _hud != null) _hud.MoveKnob(_camera.UnprojectPosition(_paddle.Position).X);
         _paddle.Scale = new Vector3((float)(_sim.PaddleWidth() / Cfg("paddle_width")), 1.0f, 1.0f);
     }
 
@@ -220,6 +219,8 @@ public partial class Main
         {
             _paddle.AddChild(Ship(width, thick) ?? Boat(width, thick));
         }
+
+        SetupDock();
 
         float r = (float)_sim.BallRadius;
         _outlineMesh = new SphereMesh { Radius = r + 5.0f, Height = (r + 5.0f) * 2.0f };
