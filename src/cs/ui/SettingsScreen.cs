@@ -31,6 +31,8 @@ public partial class SettingsScreen : BaseScreen
         v.AddChild(Toggle("SCREEN SHAKE", "shake"));
         v.AddChild(UiKit.Label("DRAG SPEED", 26, dim));
         v.AddChild(Slider("drag_gain", SettingsData.DragGainMin, SettingsData.DragGainMax, 0.05));
+        v.AddChild(ThumbZone());
+        v.AddChild(UiKit.Label("패들 아래에 엄지를 올려 둘 자리를 비웁니다. 손이 패들을 가리지 않습니다.", 22, UiKit.Grey.Darkened(0.2f)));
 
         v.AddChild(UiKit.Label("ACCOUNT", 26, dim));
         var row = new HBoxContainer();
@@ -88,6 +90,30 @@ public partial class SettingsScreen : BaseScreen
         b.Pressed += () =>
         {
             _settings.Put(key, !_settings.Values[key].AsBool());
+            Show();
+            EmitSignal(SignalName.Changed);
+        };
+        Show();
+        return b;
+    }
+
+    /// 조작 띠의 높이를 고르는 단추. 누를 때마다 OFF, LOW, MID, HIGH 로 돈다.
+    private Button ThumbZone()
+    {
+        Button b = UiKit.Button("", UiKit.Sky, 32);
+        b.Alignment = HorizontalAlignment.Left;
+        int Step()
+        {
+            double now = _settings.Values["thumb_zone"].AsDouble();
+            int best = 0;
+            for (int i = 1; i < SettingsData.ThumbZoneSteps.Length; i++)
+                if (Math.Abs(SettingsData.ThumbZoneSteps[i] - now) < Math.Abs(SettingsData.ThumbZoneSteps[best] - now)) best = i;
+            return best;
+        }
+        void Show() => b.Text = $"THUMB ZONE      {SettingsData.ThumbZoneNames[Step()]}";
+        b.Pressed += () =>
+        {
+            _settings.Put("thumb_zone", SettingsData.ThumbZoneSteps[(Step() + 1) % SettingsData.ThumbZoneSteps.Length]);
             Show();
             EmitSignal(SignalName.Changed);
         };

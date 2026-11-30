@@ -262,6 +262,7 @@ public partial class BoardView : Node3D
         };
         AddPlane(new Vector2(_w, _h), Vector3.Zero, _road);
         BuildSurroundings(riverWidth, nearBankY);
+        BuildRim();
         SurfaceTool lakes = Begin();
         foreach (Vector2[] lake in stage.Lakes) AddPrism(lakes, lake, 0.0f, 0.6f, Water, Water, 0.0f);
         AddMesh(lakes, false);

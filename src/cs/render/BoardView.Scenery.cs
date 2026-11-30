@@ -324,7 +324,8 @@ public partial class BoardView
                 Color = Pine[(g >> 17) % 3],
             });
         }
-        for (int i = 0; i < 220; i++)
+        // 둘레의 실제 지도를 그리는 스테이지에는 지어낸 나무와 언덕을 놓지 않는다
+        for (int i = 0; i < (HasRim ? 0 : 220); i++)
         {
             int h = Hash(i, 77, 13);
             var at = new Vector2(h % 4096 / 4096.0f * _w, _h + 14.0f + (h >> 12) % 1024 / 1024.0f * (Outside - 40.0f));
@@ -333,7 +334,7 @@ public partial class BoardView
         AddMesh(green, true);
 
         // 지도 위쪽 멀리 보이는 언덕
-        for (int i = 0; i < 7; i++)
+        for (int i = 0; i < (HasRim ? 0 : 7); i++)
         {
             int h = Hash(i, 3, 19);
             float radius = 210.0f + h % 5 * 40.0f;

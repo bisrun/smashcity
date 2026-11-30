@@ -27,6 +27,15 @@ public sealed class StageBuilding
     public bool Landmark;
 }
 
+/// 판 둘레의 풍경. 판의 좌우와 위쪽 바깥에 있는 실제 지도다. 그리기만 하고 판정에는 쓰지 않는다.
+public sealed class StageRim
+{
+    public StageBuilding[] Buildings = Array.Empty<StageBuilding>();
+    public StageRoad[] Roads = Array.Empty<StageRoad>();
+    public Vector2[][] Water = Array.Empty<Vector2[]>();
+    public Vector2[][] Parks = Array.Empty<Vector2[]>();
+}
+
 public sealed class StageRoad
 {
     public Vector2[] Points;
@@ -71,6 +80,8 @@ public partial class StageData : RefCounted
     public Vector2[][] Parks = Array.Empty<Vector2[]>();
     /// 통로 면의 바깥 윤곽. 물 위를 지나는 통로(다리)를 가릴 때 쓴다
     public Vector2[][] Corridors = Array.Empty<Vector2[]>();
+    /// 판 둘레의 풍경. 굽지 않은 스테이지면 null.
+    public StageRim Rim;
     /// 명소가 선 자리. 없으면 null.
     public StageSight Sight;
 
@@ -129,6 +140,32 @@ public partial class StageData : RefCounted
             GDict sg = d["sight"].AsGodotDictionary();
             GArray at = sg["at"].AsGodotArray();
             s.Sight = new StageSight { At = new Vector2((float)at[0].AsDouble(), (float)at[1].AsDouble()), Solid = Int(sg, "s", 0) == 1, Target = Int(sg, "lm", 0) == 1 };
+        }
+        if (d.ContainsKey("rim"))
+        {
+            GDict rd = d["rim"].AsGodotDictionary();
+            var rim = new StageRim();
+            GArray rb = List(rd, "buildings");
+            rim.Buildings = new StageBuilding[rb.Count];
+            for (int i = 0; i < rb.Count; i++)
+            {
+                GDict b = rb[i].AsGodotDictionary();
+                rim.Buildings[i] = new StageBuilding { Points = Points(b["p"].AsGodotArray()), Levels = Int(b, "lv", 3) };
+            }
+            GArray rr = List(rd, "roads");
+            rim.Roads = new StageRoad[rr.Count];
+            for (int i = 0; i < rr.Count; i++)
+            {
+                GDict r = rr[i].AsGodotDictionary();
+                rim.Roads[i] = new StageRoad { Points = Points(r["l"].AsGodotArray()), RoadClass = "", RealWidth = (float)Num(r, "w") };
+            }
+            GArray rw = List(rd, "water");
+            rim.Water = new Vector2[rw.Count][];
+            for (int i = 0; i < rw.Count; i++) rim.Water[i] = Points(rw[i].AsGodotArray());
+            GArray rp = List(rd, "parks");
+            rim.Parks = new Vector2[rp.Count][];
+            for (int i = 0; i < rp.Count; i++) rim.Parks[i] = Points(rp[i].AsGodotArray());
+            s.Rim = rim;
         }
         GArray pois = List(d, "pois");
         s.Pois = new StagePoi[pois.Count];

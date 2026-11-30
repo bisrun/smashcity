@@ -10,12 +10,17 @@ public partial class SettingsData : RefCounted
     public const string DefaultPath = "user://settings.json";
     public const double DragGainMin = 0.8;
     public const double DragGainMax = 2.0;
+    /// 조작 띠가 화면 높이에서 차지하는 몫의 한도와, 설정 화면에서 고르는 단계
+    public const double ThumbZoneMax = 0.2;
+    public static readonly double[] ThumbZoneSteps = { 0.0, 0.06, 0.09, 0.13 };
+    public static readonly string[] ThumbZoneNames = { "OFF", "LOW", "MID", "HIGH" };
 
     public string Path = DefaultPath;
-    /// sound: 소리 크기 0~1, vibrate: 진동, shake: 화면 흔들림, drag_gain: 끄는 민감도(손가락이 움직인 거리의 몇 배)
+    /// sound: 소리 크기 0~1, vibrate: 진동, shake: 화면 흔들림, drag_gain: 끄는 민감도(손가락이 움직인 거리의 몇 배),
+    /// thumb_zone: 패들 아래에 엄지를 올려 두려고 비우는 조작 띠가 화면 높이에서 차지하는 몫
     public GDict Values = Defaults();
 
-    private static GDict Defaults() => new() { { "sound", 0.8 }, { "vibrate", true }, { "shake", true }, { "drag_gain", 1.25 } };
+    private static GDict Defaults() => new() { { "sound", 0.8 }, { "vibrate", true }, { "shake", true }, { "drag_gain", 1.25 }, { "thumb_zone", 0.09 } };
 
     /// 파일을 읽는다.
     public void Open(string pPath)
@@ -32,6 +37,7 @@ public partial class SettingsData : RefCounted
             if (saved.ContainsKey(key) && saved[key].VariantType == defaults[key].VariantType) Values[key] = saved[key];
         Values["sound"] = Math.Clamp(Values["sound"].AsDouble(), 0.0, 1.0);
         Values["drag_gain"] = Math.Clamp(Values["drag_gain"].AsDouble(), DragGainMin, DragGainMax);
+        Values["thumb_zone"] = Math.Clamp(Values["thumb_zone"].AsDouble(), 0.0, ThumbZoneMax);
     }
 
     public void Put(string key, Variant value)

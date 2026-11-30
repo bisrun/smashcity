@@ -423,4 +423,66 @@ public partial class RunTests
         Check(found[0].Text.Contains("REPLAY") && went.Count == 1 && went[0] == "stage:" + IdOf(seoul[0]), "다 깬 지역을 고르면 그 지역의 첫 스테이지로 들어간다");
         regions.Free();
     }
+
+    /// 카메라는 패들 아래에 엄지를 올려 둘 조작 띠를 남긴다. 판은 HUD 와 조작 띠 사이에 다 들어온다.
+    private void CameraLeavesThumbZone()
+    {
+        const float width = 1478.0f, height = 2628.0f, river = 760.0f, aspect = 2400.0f / 1080.0f, hud = 0.13f;
+        float e = Mathf.DegToRad(58.0f);
+        float sin = Mathf.Sin(e);
+        foreach (float thumb in new[] { 0.0f, 0.12f, 0.18f })
+        {
+            CameraFrame.Result f = CameraFrame.Compute(width, height, river, aspect, hud, thumb, e);
+            float visibleV = f.Size * aspect;
+            // 화면 아래에서 잰 자리(화면 높이에 대한 몫). 바닥의 z 가 클수록 화면 아래다.
+            float FromBottom(float z) => 0.5f - (z - f.TargetZ) * sin / visibleV;
+            float riverBottom = FromBottom(height / 2.0f + river);
+            float boardTop = FromBottom(-height / 2.0f);
+            Check(Mathf.IsEqualApprox(riverBottom, thumb, 0.001f), $"강의 아래 끝이 조작 띠 바로 위에 온다 (띠 {thumb}, 실제 {riverBottom:0.000})");
+            Check(boardTop <= 1.0f - hud + 0.001f, $"판의 위 끝이 HUD 아래에 들어온다 (띠 {thumb}, 위 끝 {boardTop:0.000})");
+            Check(f.Size >= width, "판의 가로가 다 보인다");
+        }
+        float plain = CameraFrame.Compute(width, height, river, aspect, hud, 0.0f, e).Size;
+        float lifted = CameraFrame.Compute(width, height, river, aspect, hud, 0.12f, e).Size;
+        Check(lifted > plain, "각도를 그대로 두면 조작 띠만큼 판이 작게 보인다");
+        // 각도를 맞추면 조작 띠가 있어도 판이 화면 가로를 꽉 채운다
+        float lo = Mathf.DegToRad(45.0f);
+        foreach (float thumb in new[] { 0.0f, 0.06f, 0.09f, 0.13f })
+        {
+            float fit = CameraFrame.FitElevation(width, height, river, aspect, hud, thumb, lo, e);
+            CameraFrame.Result f = CameraFrame.Compute(width, height, river, aspect, hud, thumb, fit);
+            Check(fit >= lo - 0.0001f && fit <= e + 0.0001f, $"각도는 한도 안이다 (띠 {thumb}, {Mathf.RadToDeg(fit):0.0}도)");
+            Check(f.Size <= width + 24.5f, $"판이 화면 가로를 꽉 채운다 (띠 {thumb}, 보이는 폭 {f.Size:0})");
+        }
+
+        const string path = "user://test_thumb.json";
+        Remove(path);
+        SettingsData s = OpenSettings(path);
+        Check(Mathf.IsEqualApprox(s.Values["thumb_zone"].AsDouble(), 0.09), "조작 띠는 처음부터 켜져 있다");
+        s.Put("thumb_zone", 0.9);
+        Check(OpenSettings(path).Values["thumb_zone"].AsDouble() <= SettingsData.ThumbZoneMax, "조작 띠는 한도를 넘지 않는다");
+        Remove(path);
+    }
+
+    /// 판 둘레의 풍경은 판 밖에만 있고, 굽지 않은 스테이지에서는 비어 있다.
+    private void RimIsSceneryOnly()
+    {
+        StageData jamsil = StageData.LoadFile("res://assets/stages/seoul/jamsil/map.json");
+        Check(jamsil.Rim != null && jamsil.Rim.Buildings.Length > 100, "잠실에는 둘레의 풍경이 있다");
+        int inside = 0;
+        foreach (StageBuilding b in jamsil.Rim.Buildings)
+        {
+            Vector2 c = Vector2.Zero;
+            foreach (Vector2 p in b.Points) c += p;
+            c /= b.Points.Length;
+            if (c.X > 3.0f && c.X < jamsil.Width - 3.0f && c.Y < jamsil.Height - 3.0f) inside++;
+        }
+        Check(inside == 0, $"둘레의 건물은 판 안에 들어오지 않는다 (들어온 것 {inside})");
+        var plain = new StageData { Width = 100, Height = 100 };
+        Check(plain.Rim == null, "굽지 않은 스테이지에는 둘레의 풍경이 없다");
+        var view = new SmashCity.Render.BoardView();
+        view.Build(jamsil, 760.0f, -690.0f);
+        Check(view.HasRim, "둘레의 풍경을 그린다");
+        view.Free();
+    }
 }

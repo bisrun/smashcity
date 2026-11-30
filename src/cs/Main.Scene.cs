@@ -11,6 +11,8 @@ public partial class Main
 {
     /// 카메라가 내려다보는 각도
     private const float ElevationDeg = 58.0f;
+    /// 조작 띠 때문에 판을 눕혀 볼 때의 한도
+    private const float ElevationMinDeg = 45.0f;
     private const float CameraDistance = 4200.0f;
     /// 화면 위쪽에서 HUD가 쓰는 비율
     private const float HudShare = 0.13f;
@@ -37,6 +39,7 @@ public partial class Main
     private void SyncPaddle()
     {
         _paddle.Position = new Vector3((float)(_sim.PaddleX - _stage.Width / 2.0), _paddle.Position.Y, _paddle.Position.Z);
+        if (_camera != null && _hud != null) _hud.MoveKnob(_camera.UnprojectPosition(_paddle.Position).X);
         _paddle.Scale = new Vector3((float)(_sim.PaddleWidth() / Cfg("paddle_width")), 1.0f, 1.0f);
     }
 
@@ -187,20 +190,17 @@ public partial class Main
         FrameCamera();
     }
 
-    /// 판과 강이 모두 보이게 맞춘다. 강의 아래 끝이 화면 아래에 오고, 위쪽에는 HUD 자리를 남긴다.
+    /// 판과 강이 모두 보이게 맞춘다. 위쪽에는 HUD 자리를, 아래쪽에는 엄지를 올려 둘 조작 띠를 남긴다(CameraFrame).
     private void FrameCamera()
     {
         if (_camera == null) return;
         Vector2 view = GetViewport().GetVisibleRect().Size;
         if (view.X <= 0.0f || view.Y <= 0.0f) return;
-        float e = Mathf.DegToRad(ElevationDeg);
-        float height = (float)_stage.Height;
-        float boardV = (height + _river) * Mathf.Sin(e);
-        float needV = boardV / (1.0f - HudShare);
-        _camera.Size = Math.Max((float)_stage.Width + 24.0f, needV * view.X / view.Y);
-        float visibleV = _camera.Size * view.Y / view.X;
-        float bottomZ = height / 2.0f + _river;
-        var target = new Vector3(0.0f, 0.0f, bottomZ - visibleV / (2.0f * Mathf.Sin(e)));
+        float thumb = (float)_settings.Values["thumb_zone"].AsDouble();
+        float e = CameraFrame.FitElevation((float)_stage.Width, (float)_stage.Height, _river, view.Y / view.X, HudShare, thumb, Mathf.DegToRad(ElevationMinDeg), Mathf.DegToRad(ElevationDeg));
+        CameraFrame.Result frame = CameraFrame.Compute((float)_stage.Width, (float)_stage.Height, _river, view.Y / view.X, HudShare, thumb, e);
+        _camera.Size = frame.Size;
+        var target = new Vector3(0.0f, 0.0f, frame.TargetZ);
         _camera.LookAtFromPosition(target + new Vector3(0.0f, Mathf.Sin(e), Mathf.Cos(e)) * CameraDistance, target, Vector3.Up);
         _cameraHome = _camera.Position;
     }
