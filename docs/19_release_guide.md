@@ -208,7 +208,9 @@ Play Console에서 "앱 만들기"를 누르고 앱 이름, 기본 언어, 앱/�
 이 저장소에만 해당하는 것이다.
 
 - **패키지 이름**: `com.whaleinzoo.smashcity`다. [확정] (2026-12-01) Firebase에 등록한 이름과 같다. 그 전의 임시 이름 `com.smashcity.game`으로 깔린 앱과는 다른 앱으로 취급되어 기록이 이어지지 않는다.
-- **AAB 만들기**: Godot에서 AAB를 만들려면 Gradle 빌드를 켜야 한다. 지금은 꺼져 있다(`export_presets.cfg`의 `use_gradle_build=false`). 에디터에서 안드로이드 빌드 템플릿을 설치하고 켠다.
+- **AAB 만들기**: Godot에서 AAB를 만들려면 Gradle 빌드를 켜야 한다. 켜 두었다(2026-12-01, `export_presets.cfg`의 `use_gradle_build=true`). 디버그 APK가 만들어지고 단말기에서 도는 것까지 확인했다. AAB와 릴리스 빌드는 확인 전.
+- **`android/build/` 폴더**: Gradle 빌드에 쓰는 안드로이드 프로젝트다. Godot이 만들어 주는 것이라 저장소에 올리지 않는다(`.gitignore`). 저장소를 새로 받았으면 `godot --headless --path . --install-android-build-template --export-debug Android build/smashcity.apk`로 다시 만든다. 엔진 버전을 올린 뒤에도 다시 설치한다.
+- **`google-services.json`의 자리**: `android/build/google-services.json`이다. 이름이 정확히 이것이어야 한다. 저장소에 올라가지 않으므로 PC마다 Firebase 콘솔에서 받아 넣는다. 빌드 템플릿을 다시 설치하면 지워질 수 있으니 그때 다시 넣는다(확인 전). 플러그인을 붙이기 전에는 이 파일이 있어도 아무 일도 하지 않는다.
 - **Firebase 붙이기**: Godot에는 Firebase가 들어 있지 않다. 안드로이드 플러그인을 써야 하고, 그 역시 Gradle 빌드가 필요하다. 어떤 플러그인을 쓸지는 정하지 않았다. 확인 전.
 - **구글 로그인**: 지금 계획은 Firebase가 아니라 Google Play 게임 서비스다([17 계정과 저장](17_account_save.md)). Play 게임 서비스도 Play Console에서 따로 설정하고 서명 키의 지문을 넣는다. Firebase를 함께 쓸지는 정하지 않았다.
 - **타겟 API**: Godot 4.7.2의 내보내기가 API 36을 겨냥하는지 확인해야 한다. 확인 전.
