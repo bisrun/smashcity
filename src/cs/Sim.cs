@@ -55,7 +55,8 @@ public partial class Sim : RefCounted
     // 아이템의 종류. design.json 의 type 값이다.
     public const string ItemMulti = "multi";
     public const string ItemWide = "wide";
-    public const string ItemFire = "fire";
+    /// 공 폭풍: 날고 있는 공이 그 자리에서 사방으로 흩어진다.
+    public const string ItemStorm = "storm";
     public const string ItemLife = "life";
     /// 마무리 단계에 하늘에서 내려오는 번개. 받으면 남은 셀을 차례로 내리친다.
     public const string ItemBolt = "bolt";
@@ -71,7 +72,7 @@ public partial class Sim : RefCounted
     public const string GearMultiStart = "multi_start";
 
     /// 하늘에서 떨어지는 아이템의 기본 비율. 스테이지가 값(sky_items)으로 바꿀 수 있다.
-    private static readonly (string, double)[] SkyItems = { ("multi", 3.0), ("wide", 2.0), ("fire", 2.0), ("narrow", 3.0), ("life", 0.5) };
+    private static readonly (string, double)[] SkyItems = { ("multi", 3.0), ("wide", 2.0), ("storm", 0.6), ("narrow", 3.0), ("life", 0.5) };
 
     public StageData Stage;
     public GDict Cfg;
@@ -102,7 +103,6 @@ public partial class Sim : RefCounted
     public bool Cleared;
     /// 넓은 패들, 불공, 좁은 패들의 남은 시간 (초)
     public double WideLeft;
-    public double FireLeft;
     /// 레킹볼이 남은 시간, 남은 방어막의 수
     public double WreckLeft;
     private bool _multiStart;
@@ -406,7 +406,6 @@ public partial class Sim : RefCounted
         if (Cleared || Over) return;
         Elapsed += Step;
         WideLeft = Math.Max(0.0, WideLeft - Step);
-        FireLeft = Math.Max(0.0, FireLeft - Step);
         WreckLeft = Math.Max(0.0, WreckLeft - Step);
         NarrowLeft = Math.Max(0.0, NarrowLeft - Step);
         StepPressure();
@@ -673,7 +672,6 @@ public partial class Sim : RefCounted
     {
         Lives--;
         WideLeft = 0.0;
-        FireLeft = 0.0;
         WreckLeft = 0.0;
         NarrowLeft = 0.0;
         Emit("lost");
@@ -911,12 +909,6 @@ public partial class Sim : RefCounted
             }
         }
         if (best < 0) return;
-        // 불공은 보통 셀과 숲을 한 번에 부수고 그대로 지나간다. 랜드마크와 깨지지 않는 셀에서는 보통 공처럼 튕긴다.
-        if (FireLeft > 0.0 && !_landmark[best] && _solid[best] == 0)
-        {
-            Damage(b, best, _hp[best]);
-            return;
-        }
         b.Pos += bestN * (float)bestDepth;
         if (b.Vel.Dot(bestN) < 0.0f)
         {
@@ -1093,8 +1085,26 @@ public partial class Sim : RefCounted
                 NarrowLeft = C("narrow_seconds");
                 WideLeft = 0.0;
                 break;
-            case ItemFire:
-                FireLeft = C("fire_seconds");
+            case ItemStorm:
+                // 날고 있는 공이 그 자리에서 사방으로 흩어진다. 공이 여럿이면 고루 나눠 낸다. 한도까지만 나온다.
+                var flying = _balls.FindAll(x => x.State == Flying);
+                if (flying.Count == 0) break;
+                int room = Math.Min((int)C("storm_balls"), (int)C("max_balls") - _balls.Count);
+                for (int i = 0; i < room; i++)
+                {
+                    SimBall from = flying[i % flying.Count];
+                    int share = (room - i % flying.Count + flying.Count - 1) / flying.Count;
+                    var extra = new SimBall
+                    {
+                        Id = _nextId++,
+                        State = Flying,
+                        Pos = from.Pos,
+                        Vel = from.Vel.Rotated((float)(Math.Tau * (i / flying.Count + 1) / (share + 1))),
+                        Skipping = from.Skipping,
+                    };
+                    KeepMinAngle(extra);
+                    _balls.Add(extra);
+                }
                 break;
             case ItemLife:
                 Lives++;

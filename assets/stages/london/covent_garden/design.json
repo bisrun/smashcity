@@ -9,20 +9,20 @@
   },
   "base": "river",
   "grade_target": 4.3,
-  "level": 0.554,
+  "level": 0.747,
   "balance": {
-    "ball_speed": 1233,
-    "paddle_width": 225,
-    "landmark_hp": 24,
+    "ball_speed": 1119,
+    "paddle_width": 205,
+    "landmark_hp": 28,
     "cell_hp_bonus": 1,
-    "drop_interval_start": 18.4,
-    "drop_interval_end": 8.8,
+    "drop_interval_start": 20.0,
+    "drop_interval_end": 9.7,
     "sky_items": {
       "multi": 3.0,
       "wide": 2.0,
-      "fire": 2.0,
+      "storm": 0.6,
       "life": 0.5,
-      "narrow": 4.7,
+      "narrow": 5.2,
       "shield": 1.5,
       "wreck": 1.5
     }
@@ -78,14 +78,6 @@
     },
     {
       "at": [
-        589,
-        887
-      ],
-      "type": "wreck",
-      "from": "은행 Coutts & Co"
-    },
-    {
-      "at": [
         326,
         616
       ],
@@ -107,14 +99,6 @@
       ],
       "type": "multi",
       "from": "열기구 (상상)"
-    },
-    {
-      "at": [
-        1039,
-        2231
-      ],
-      "type": "multi",
-      "from": "열기구 (상상)"
     }
   ],
   "walls": [
@@ -127,7 +111,7 @@
         -1.0,
         -0.2
       ],
-      "gap_width": 156,
+      "gap_width": 140,
       "offset": 10,
       "thickness": 12,
       "radius": 240,

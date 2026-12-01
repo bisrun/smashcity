@@ -11,7 +11,7 @@
   "grade_target": 5.7,
   "level": 1.061,
   "balance": {
-    "ball_speed": 1446,
+    "ball_speed": 1232,
     "paddle_width": 174,
     "landmark_hp": 35,
     "cell_hp_bonus": 2,
@@ -20,7 +20,7 @@
     "sky_items": {
       "multi": 3.0,
       "wide": 2.0,
-      "fire": 2.0,
+      "storm": 0.6,
       "life": 0.5,
       "narrow": 6.2,
       "shield": 1.5
@@ -56,7 +56,7 @@
         1296,
         369
       ],
-      "type": "fire",
+      "type": "storm",
       "from": "주유소 ENEOS"
     },
     {

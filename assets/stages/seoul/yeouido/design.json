@@ -9,18 +9,18 @@
   },
   "base": "river",
   "grade_target": 2.0,
-  "level": -0.055,
+  "level": 0.012,
   "balance": {
-    "ball_speed": 1000,
-    "paddle_width": 280,
+    "ball_speed": 854,
+    "paddle_width": 279,
     "landmark_hp": 12,
     "cell_hp_bonus": 0,
-    "drop_interval_start": 14.0,
-    "drop_interval_end": 6.0,
+    "drop_interval_start": 14.1,
+    "drop_interval_end": 6.1,
     "sky_items": {
       "multi": 3.0,
       "wide": 2.0,
-      "fire": 2.0,
+      "storm": 0.6,
       "life": 0.5,
       "narrow": 3.0
     }
@@ -31,16 +31,8 @@
         96,
         51
       ],
-      "type": "fire",
+      "type": "storm",
       "from": "주유소 매봉주유소"
-    },
-    {
-      "at": [
-        502,
-        78
-      ],
-      "type": "fire",
-      "from": "주유소 GS 보라주유소"
     },
     {
       "at": [
@@ -57,14 +49,6 @@
       ],
       "type": "life",
       "from": "약국 온누리약국"
-    },
-    {
-      "at": [
-        757,
-        1970
-      ],
-      "type": "fire",
-      "from": "주유소 여의도주유소"
     },
     {
       "at": [

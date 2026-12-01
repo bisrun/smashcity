@@ -9,20 +9,20 @@
   },
   "base": "road",
   "grade_target": 3.4,
-  "level": 0.52,
+  "level": 0.68,
   "balance": {
-    "ball_speed": 1218,
-    "paddle_width": 228,
-    "landmark_hp": 23,
+    "ball_speed": 1095,
+    "paddle_width": 212,
+    "landmark_hp": 27,
     "cell_hp_bonus": 1,
-    "drop_interval_start": 18.2,
-    "drop_interval_end": 8.6,
+    "drop_interval_start": 19.4,
+    "drop_interval_end": 9.4,
     "sky_items": {
       "multi": 3.0,
       "wide": 2.0,
-      "fire": 2.0,
+      "storm": 0.6,
       "life": 0.5,
-      "narrow": 4.6
+      "narrow": 5.0
     }
   },
   "items": [
@@ -47,24 +47,8 @@
         1053,
         320
       ],
-      "type": "fire",
+      "type": "storm",
       "from": "주유소 약수주유소"
-    },
-    {
-      "at": [
-        238,
-        520
-      ],
-      "type": "fire",
-      "from": "주유소 SK케이네트웍스통일주유소"
-    },
-    {
-      "at": [
-        562,
-        740
-      ],
-      "type": "fire",
-      "from": "주유소 서울석유직영장충동주유소"
     },
     {
       "at": [
@@ -81,6 +65,14 @@
       ],
       "type": "wide",
       "from": "주차장 중구공영주차장"
+    },
+    {
+      "at": [
+        103,
+        1126
+      ],
+      "type": "wide",
+      "from": "주차장"
     },
     {
       "at": [
@@ -105,14 +97,6 @@
       ],
       "type": "multi",
       "from": "열기구 (상상)"
-    },
-    {
-      "at": [
-        1023,
-        2279
-      ],
-      "type": "multi",
-      "from": "열기구 (상상)"
     }
   ],
   "walls": [
@@ -125,7 +109,7 @@
         1.0,
         -0.2
       ],
-      "gap_width": 158,
+      "gap_width": 146,
       "offset": 10,
       "thickness": 12,
       "radius": 240,

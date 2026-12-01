@@ -9,20 +9,20 @@
   },
   "base": "road",
   "grade_target": 5.0,
-  "level": 0.63,
+  "level": 0.89,
   "balance": {
-    "ball_speed": 1265,
-    "paddle_width": 217,
-    "landmark_hp": 26,
-    "cell_hp_bonus": 1,
-    "drop_interval_start": 19.0,
-    "drop_interval_end": 9.2,
+    "ball_speed": 1170,
+    "paddle_width": 191,
+    "landmark_hp": 32,
+    "cell_hp_bonus": 2,
+    "drop_interval_start": 21.1,
+    "drop_interval_end": 10.4,
     "sky_items": {
       "multi": 3.0,
       "wide": 2.0,
-      "fire": 2.0,
+      "storm": 0.6,
       "life": 0.5,
-      "narrow": 4.9,
+      "narrow": 5.7,
       "shield": 1.5,
       "wreck": 1.5
     }
@@ -67,14 +67,6 @@
       ],
       "type": "shield",
       "from": "경찰서 Commissariato Trevi - Campo Marzio"
-    },
-    {
-      "at": [
-        1118,
-        419
-      ],
-      "type": "shield",
-      "from": "경찰서"
     },
     {
       "at": [
@@ -124,10 +116,10 @@
         1316
       ],
       "gap_toward": [
-        1.0,
-        -0.2
+        0.2,
+        1.0
       ],
-      "gap_width": 150,
+      "gap_width": 129,
       "offset": 10,
       "thickness": 12,
       "radius": 240,

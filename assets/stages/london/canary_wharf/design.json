@@ -9,20 +9,20 @@
   },
   "base": "river",
   "grade_target": 5.7,
-  "level": 0.413,
+  "level": 0.285,
   "balance": {
-    "ball_speed": 1173,
-    "paddle_width": 239,
-    "landmark_hp": 21,
+    "ball_speed": 953,
+    "paddle_width": 252,
+    "landmark_hp": 18,
     "cell_hp_bonus": 0,
-    "drop_interval_start": 17.3,
-    "drop_interval_end": 8.1,
+    "drop_interval_start": 16.3,
+    "drop_interval_end": 7.4,
     "sky_items": {
       "multi": 3.0,
       "wide": 2.0,
-      "fire": 2.0,
+      "storm": 0.6,
       "life": 0.5,
-      "narrow": 4.2,
+      "narrow": 3.9,
       "shield": 1.5,
       "wreck": 1.5
     }
@@ -41,7 +41,7 @@
         1185,
         191
       ],
-      "type": "fire",
+      "type": "storm",
       "from": "주유소 Asda"
     },
     {
@@ -135,7 +135,7 @@
         0.3,
         -1.0
       ],
-      "gap_width": 167,
+      "gap_width": 177,
       "offset": 10,
       "thickness": 12,
       "radius": 240,

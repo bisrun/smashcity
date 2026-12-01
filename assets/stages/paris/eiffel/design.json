@@ -9,20 +9,20 @@
   },
   "base": "river",
   "grade_target": 6.8,
-  "level": 0.611,
+  "level": 0.472,
   "balance": {
-    "ball_speed": 1257,
-    "paddle_width": 219,
-    "landmark_hp": 25,
+    "ball_speed": 1020,
+    "paddle_width": 233,
+    "landmark_hp": 22,
     "cell_hp_bonus": 1,
-    "drop_interval_start": 18.9,
-    "drop_interval_end": 9.1,
+    "drop_interval_start": 17.8,
+    "drop_interval_end": 8.4,
     "sky_items": {
       "multi": 3.0,
       "wide": 2.0,
-      "fire": 2.0,
+      "storm": 0.6,
       "life": 0.5,
-      "narrow": 4.8,
+      "narrow": 4.4,
       "shield": 1.5,
       "wreck": 1.5
     }
@@ -49,7 +49,7 @@
         1376,
         48
       ],
-      "type": "fire",
+      "type": "storm",
       "from": "주유소 Avia"
     },
     {
@@ -78,6 +78,14 @@
     },
     {
       "at": [
+        732,
+        1172
+      ],
+      "type": "shield",
+      "from": "경찰서 Police nationale"
+    },
+    {
+      "at": [
         386,
         652
       ],
@@ -96,6 +104,14 @@
       "at": [
         340,
         1704
+      ],
+      "type": "multi",
+      "from": "열기구 (상상)"
+    },
+    {
+      "at": [
+        1044,
+        2274
       ],
       "type": "multi",
       "from": "열기구 (상상)"
@@ -127,7 +143,7 @@
         1.0,
         -0.2
       ],
-      "gap_width": 151,
+      "gap_width": 162,
       "offset": 10,
       "thickness": 12,
       "radius": 240,

@@ -249,7 +249,7 @@ public partial class BoardView
             "wreck" => (new Color("8A78D6"), "x2"),
             "multi" => (new Color("6FB8FF"), "x3"),
             "wide" => (new Color("7CD992"), "<>"),
-            "fire" => (new Color("FF8A5B"), "火"),
+            "storm" => (new Color("FF8A5B"), "x10"),
             "life" => (new Color("FF6FA3"), "+1"),
             "bolt" => (new Color("FFD23F"), "⚡"),
             "narrow" => (new Color("6B5B95"), "><"),

@@ -9,20 +9,20 @@
   },
   "base": "river",
   "grade_target": 3.2,
-  "level": 0.184,
+  "level": 0.251,
   "balance": {
-    "ball_speed": 1077,
-    "paddle_width": 262,
-    "landmark_hp": 16,
+    "ball_speed": 940,
+    "paddle_width": 255,
+    "landmark_hp": 18,
     "cell_hp_bonus": 0,
-    "drop_interval_start": 15.5,
-    "drop_interval_end": 6.9,
+    "drop_interval_start": 16.0,
+    "drop_interval_end": 7.3,
     "sky_items": {
       "multi": 3.0,
       "wide": 2.0,
-      "fire": 2.0,
+      "storm": 0.6,
       "life": 0.5,
-      "narrow": 3.6
+      "narrow": 3.8
     }
   },
   "items": [
@@ -63,7 +63,7 @@
         1261,
         752
       ],
-      "type": "fire",
+      "type": "storm",
       "from": "주유소 선광주유소"
     },
     {
@@ -73,22 +73,6 @@
       ],
       "type": "wide",
       "from": "주차장 홍익대학교 주차장"
-    },
-    {
-      "at": [
-        981,
-        1904
-      ],
-      "type": "fire",
-      "from": "주유소 중앙석유동교주유소"
-    },
-    {
-      "at": [
-        1254,
-        2490
-      ],
-      "type": "fire",
-      "from": "주유소 SK엔크린 셀프 삼보주유소"
     },
     {
       "at": [
@@ -133,7 +117,7 @@
         0.3,
         -1.0
       ],
-      "gap_width": 185,
+      "gap_width": 180,
       "offset": 10,
       "thickness": 12,
       "radius": 240,

@@ -9,20 +9,20 @@
   },
   "base": "river",
   "grade_target": 4.8,
-  "level": 0.674,
+  "level": 0.834,
   "balance": {
-    "ball_speed": 1283,
-    "paddle_width": 213,
-    "landmark_hp": 27,
+    "ball_speed": 1150,
+    "paddle_width": 197,
+    "landmark_hp": 30,
     "cell_hp_bonus": 1,
-    "drop_interval_start": 19.4,
-    "drop_interval_end": 9.4,
+    "drop_interval_start": 20.7,
+    "drop_interval_end": 10.2,
     "sky_items": {
       "multi": 3.0,
       "wide": 2.0,
-      "fire": 2.0,
+      "storm": 0.6,
       "life": 0.5,
-      "narrow": 5.0,
+      "narrow": 5.5,
       "shield": 1.5,
       "wreck": 1.5
     }
@@ -70,14 +70,6 @@
     },
     {
       "at": [
-        1428,
-        1018
-      ],
-      "type": "wide",
-      "from": "주차장"
-    },
-    {
-      "at": [
         357,
         592
       ],
@@ -108,10 +100,10 @@
         1213
       ],
       "gap_toward": [
-        1.0,
-        -0.2
+        0.2,
+        1.0
       ],
-      "gap_width": 146,
+      "gap_width": 133,
       "offset": 10,
       "thickness": 12,
       "radius": 240,

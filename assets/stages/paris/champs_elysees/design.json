@@ -9,20 +9,20 @@
   },
   "base": "river",
   "grade_target": 5.1,
-  "level": 0.456,
+  "level": 0.663,
   "balance": {
-    "ball_speed": 1191,
-    "paddle_width": 234,
-    "landmark_hp": 22,
+    "ball_speed": 1089,
+    "paddle_width": 214,
+    "landmark_hp": 27,
     "cell_hp_bonus": 1,
-    "drop_interval_start": 17.6,
-    "drop_interval_end": 8.3,
+    "drop_interval_start": 19.3,
+    "drop_interval_end": 9.3,
     "sky_items": {
       "multi": 3.0,
       "wide": 2.0,
-      "fire": 2.0,
+      "storm": 0.6,
       "life": 0.5,
-      "narrow": 4.4,
+      "narrow": 5.0,
       "shield": 1.5,
       "wreck": 1.5
     }
@@ -57,7 +57,7 @@
         1226,
         241
       ],
-      "type": "fire",
+      "type": "storm",
       "from": "주유소 Total"
     },
     {
@@ -75,14 +75,6 @@
       ],
       "type": "wide",
       "from": "주차장 Parking Quai branly-Tour Eiffel"
-    },
-    {
-      "at": [
-        883,
-        578
-      ],
-      "type": "wide",
-      "from": "주차장 Q-Park Tour Maubourg"
     },
     {
       "at": [
@@ -107,14 +99,6 @@
       ],
       "type": "multi",
       "from": "열기구 (상상)"
-    },
-    {
-      "at": [
-        1026,
-        2217
-      ],
-      "type": "multi",
-      "from": "열기구 (상상)"
     }
   ],
   "walls": [
@@ -127,7 +111,7 @@
         1.0,
         -0.2
       ],
-      "gap_width": 164,
+      "gap_width": 147,
       "offset": 10,
       "thickness": 12,
       "radius": 240,

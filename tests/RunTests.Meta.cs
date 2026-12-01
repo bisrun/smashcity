@@ -411,6 +411,16 @@ public partial class RunTests
         var map = new StageMapScreen();
         map.Setup("서울", seoul, some, 0, new GDict(), new GArray(), new GDict());
         Check(map.State(0) == 2 && map.State(3) == 1 && map.State(4) == 0, "지도에서 깬 곳, 이제 할 곳, 잠긴 곳이 구분된다");
+        // 지난 스테이지는 단추와 이름표 어느 쪽을 눌러도 그 스테이지가 골라진다. 빈 곳을 눌러서는 다음 스테이지가 시작되지 않는다.
+        map.SetAnchorsPreset(Control.LayoutPreset.TopLeft);
+        map.Size = new Vector2(540, 1200);
+        map.Layout();
+        var tag = new Rect2(map.PointOf(1) + new Vector2(80, -30), new Vector2(160, 60));
+        map.SetTag(1, tag);
+        Check(map.HitAt(map.PointOf(1)) == 1 && map.HitAt(tag.GetCenter()) == 1, "깬 스테이지의 단추나 이름표를 누르면 그 스테이지가 골라진다");
+        Check(map.HitAt(map.PointOf(4)) == StageMapScreen.HitNothing, "잠긴 스테이지는 눌러도 아무 일이 없다");
+        Check(map.HitAt(new Vector2(270, 4)) == StageMapScreen.HitNothing, "빈 곳을 눌러서는 아무 스테이지도 시작되지 않는다");
+        Check(map.HitAt(map.PlayRect.GetCenter()) == StageMapScreen.HitPlay, "PLAY 단추는 이번 스테이지를 시작한다");
         map.Free();
 
         // 지역 선택: 다 깬 지역도 눌러서 다시 들어갈 수 있다
@@ -484,5 +494,19 @@ public partial class RunTests
         view.Build(jamsil, 760.0f, -690.0f);
         Check(view.HasRim, "둘레의 풍경을 그린다");
         view.Free();
+    }
+
+    /// 강을 화면 끝까지 이어 그려도 판은 차려지고, 손끝 물결은 잠깐 떴다가 사라진다.
+    private void RiverReachesScreenEdge()
+    {
+        StageData jamsil = StageData.LoadFile("res://assets/stages/seoul/jamsil/map.json");
+        var view = new SmashCity.Render.BoardView();
+        Root.AddChild(view);
+        view.Build(jamsil, 760.0f, -690.0f - 700.0f);
+        int before = view.GetChildCount();
+        view.ShowRipple(new Vector2(400, -900), true);
+        view.ShowRipple(new Vector2(500, -900), false);
+        Check(view.GetChildCount() == before + 2, "손끝 물결이 생긴다");
+        view.QueueFree();
     }
 }

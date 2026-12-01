@@ -9,20 +9,20 @@
   },
   "base": "road",
   "grade_target": 4.6,
-  "level": 0.82,
+  "level": 0.548,
   "balance": {
-    "ball_speed": 1344,
-    "paddle_width": 198,
-    "landmark_hp": 30,
+    "ball_speed": 1047,
+    "paddle_width": 225,
+    "landmark_hp": 24,
     "cell_hp_bonus": 1,
-    "drop_interval_start": 20.6,
-    "drop_interval_end": 10.1,
+    "drop_interval_start": 18.4,
+    "drop_interval_end": 8.7,
     "sky_items": {
       "multi": 3.0,
       "wide": 2.0,
-      "fire": 2.0,
+      "storm": 0.6,
       "life": 0.5,
-      "narrow": 5.5
+      "narrow": 4.6
     }
   },
   "items": [
@@ -68,6 +68,14 @@
     },
     {
       "at": [
+        724,
+        1032
+      ],
+      "type": "storm",
+      "from": "주유소 재동주유소"
+    },
+    {
+      "at": [
         337,
         670
       ],
@@ -89,6 +97,14 @@
       ],
       "type": "multi",
       "from": "열기구 (상상)"
+    },
+    {
+      "at": [
+        982,
+        2225
+      ],
+      "type": "multi",
+      "from": "열기구 (상상)"
     }
   ],
   "walls": [
@@ -98,10 +114,10 @@
         1230
       ],
       "gap_toward": [
-        0.2,
-        1.0
+        -1.0,
+        -0.2
       ],
-      "gap_width": 134,
+      "gap_width": 156,
       "offset": 10,
       "thickness": 12,
       "radius": 240,

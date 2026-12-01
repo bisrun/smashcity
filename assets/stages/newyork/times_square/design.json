@@ -11,7 +11,7 @@
   "grade_target": 10.0,
   "level": 1.146,
   "balance": {
-    "ball_speed": 1481,
+    "ball_speed": 1263,
     "paddle_width": 165,
     "landmark_hp": 37,
     "cell_hp_bonus": 2,
@@ -20,7 +20,7 @@
     "sky_items": {
       "multi": 3.0,
       "wide": 2.0,
-      "fire": 2.0,
+      "storm": 0.6,
       "life": 0.5,
       "narrow": 6.4,
       "shield": 1.5,

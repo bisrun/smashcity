@@ -11,7 +11,7 @@
   "grade_target": 1.6,
   "level": 0.067,
   "balance": {
-    "ball_speed": 1028,
+    "ball_speed": 874,
     "paddle_width": 273,
     "landmark_hp": 13,
     "cell_hp_bonus": 0,
@@ -20,7 +20,7 @@
     "sky_items": {
       "multi": 3.0,
       "wide": 2.0,
-      "fire": 2.0,
+      "storm": 0.6,
       "life": 0.5,
       "narrow": 3.2,
       "shield": 1.5
@@ -32,7 +32,7 @@
         1171,
         15
       ],
-      "type": "fire",
+      "type": "storm",
       "from": "주유소 エネオス"
     },
     {
@@ -50,14 +50,6 @@
       ],
       "type": "life",
       "from": "약국 蔵前薬局"
-    },
-    {
-      "at": [
-        929,
-        405
-      ],
-      "type": "fire",
-      "from": "주유소 エネオス"
     },
     {
       "at": [
@@ -98,14 +90,6 @@
       ],
       "type": "wide",
       "from": "주차장"
-    },
-    {
-      "at": [
-        713,
-        2172
-      ],
-      "type": "fire",
-      "from": "주유소 出光"
     },
     {
       "at": [

@@ -9,20 +9,20 @@
   },
   "base": "river",
   "grade_target": 6.4,
-  "level": 0.5,
+  "level": 0.593,
   "balance": {
-    "ball_speed": 1210,
-    "paddle_width": 230,
-    "landmark_hp": 23,
+    "ball_speed": 1063,
+    "paddle_width": 221,
+    "landmark_hp": 25,
     "cell_hp_bonus": 1,
-    "drop_interval_start": 18.0,
-    "drop_interval_end": 8.5,
+    "drop_interval_start": 18.7,
+    "drop_interval_end": 9.0,
     "sky_items": {
       "multi": 3.0,
       "wide": 2.0,
-      "fire": 2.0,
+      "storm": 0.6,
       "life": 0.5,
-      "narrow": 4.5,
+      "narrow": 4.8,
       "shield": 1.5,
       "wreck": 1.5
     }
@@ -78,14 +78,6 @@
     },
     {
       "at": [
-        886,
-        1037
-      ],
-      "type": "wide",
-      "from": "주차장 Q-Park Marceau - Champs-Elysées"
-    },
-    {
-      "at": [
         370,
         655
       ],
@@ -127,7 +119,7 @@
         -1.0,
         -0.2
       ],
-      "gap_width": 160,
+      "gap_width": 153,
       "offset": 10,
       "thickness": 12,
       "radius": 240,

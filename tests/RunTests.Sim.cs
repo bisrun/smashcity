@@ -61,10 +61,6 @@ public partial class RunTests
         Check(sim.CellHp[0] == 0 && sim.Destroyed == 1, "마지막 한 번에 부서진다");
         var mixed = new Sim(StageOf(Forest(400, 1000, 60), Forest(700, 1000, 90), Forest(400, 1300, 200), Square(100, 1700, 100, 2)), NoGravity());
         Check(mixed.CellHp[0] == 1 && mixed.CellHp[1] == 2 && mixed.CellHp[2] == 3, "숲은 넓을수록 오래 버틴다: 작은 쉼터 1, 보통 숲 2, 큰 숲 3");
-        var fire = new Sim(One(), NoGravity()) { FireLeft = 5.0 };
-        Place(fire, new Vector2(500, 900), new Vector2(0, 1));
-        Run(fire, 0.3);
-        Check(fire.CellHp[0] == 0 && fire.BallVel.Y > 0.0f, "불공은 숲을 한 번에 태우고 지나간다");
         var hot = new Sim(One(), NoGravity());
         Place(hot, new Vector2(500, 900), new Vector2(0, 1));
         hot.BallList[0].Combo = (int)Cfg(hot, "fever_combo");
@@ -90,10 +86,6 @@ public partial class RunTests
         }
         Check(sim.CellHp[0] == 2 && sim.Destroyed == 0, "여러 번 맞아도 그대로다");
         Check(sim.BallVel.Y < 0.0f, "공은 튕겨 나온다");
-        sim.FireLeft = 5.0;
-        Place(sim, new Vector2(500, 900), new Vector2(0, 1));
-        Run(sim, 0.3);
-        Check(sim.CellHp[0] == 2, "불공도 부수지 못한다");
     }
 
     private void StageBalanceOverridesDefaults()

@@ -39,14 +39,13 @@ public partial class Main
     private void SyncPaddle()
     {
         _paddle.Position = new Vector3((float)(_sim.PaddleX - _stage.Width / 2.0), _paddle.Position.Y, _paddle.Position.Z);
-        if (_camera != null && _hud != null) _hud.MoveKnob(_camera.UnprojectPosition(_paddle.Position).X);
         _paddle.Scale = new Vector3((float)(_sim.PaddleWidth() / Cfg("paddle_width")), 1.0f, 1.0f);
     }
 
     private void SyncBalls()
     {
         // 공의 색은 지금의 힘을 알린다: 주황 불공, 쇳빛 레킹볼, 노랑 달아오른 공, 흰 보통 공
-        _ballMat.AlbedoColor = _sim.FireLeft > 0.0 ? Fire : (_sim.WreckLeft > 0.0 ? Wreck : (_sim.AnyFever() ? Hot : Colors.White));
+        _ballMat.AlbedoColor = _sim.WreckLeft > 0.0 ? Wreck : (_sim.AnyFever() ? Hot : Colors.White);
         var seen = new HashSet<int>();
         float radius = (float)_sim.BallRadius;
         foreach (SimBall b in _sim.BallList)
