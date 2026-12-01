@@ -23,6 +23,8 @@ public partial class SaveData : RefCounted
     /// 누구의 기록인가. "" 이면 아직 로그인 화면을 지나지 않았다. 지금은 "guest" 뿐이다.
     /// TODO: 구글 계정(Google Play 게임 서비스) 연결. docs/17_account_save.md
     public string Account = "";
+    /// 구글 계정의 고유 번호. 게스트나 로그아웃 상태면 "". 이메일이 아니다.
+    public string AccountId = "";
     /// 캐릭터. name: 이름, face: 얼굴 번호, xp: 경험치, coins: 코인, bus/trail: 고른 꾸밈,
     /// gear: 출발 아이템 ID → 가진 수, stats: 누적 기록 {games, clears, cells, best_combo, seconds}
     public GDict Profile = Defaults();
@@ -45,6 +47,7 @@ public partial class SaveData : RefCounted
         Scores = new GDict();
         Cleared = new Godot.Collections.Array<string>();
         Account = "";
+        AccountId = "";
         Profile = Defaults();
         if (!FileAccess.FileExists(Path)) return;
         Variant parsed = Json.ParseString(FileAccess.GetFileAsString(Path));
@@ -54,6 +57,7 @@ public partial class SaveData : RefCounted
         if (d.ContainsKey("cleared") && d["cleared"].VariantType == Variant.Type.Array)
             foreach (Variant id in d["cleared"].AsGodotArray()) Cleared.Add(id.AsString());
         if (d.ContainsKey("account")) Account = d["account"].AsString();
+        if (d.ContainsKey("account_id")) AccountId = d["account_id"].AsString();
         if (!d.ContainsKey("profile") || d["profile"].VariantType != Variant.Type.Dictionary) return;
         GDict saved = d["profile"].AsGodotDictionary();
         GDict defaults = Defaults();
@@ -75,12 +79,16 @@ public partial class SaveData : RefCounted
             GD.PushError($"기록을 저장하지 못했다: {Path}");
             return;
         }
-        f.StoreString(Json.Stringify(new GDict { { "scores", Scores }, { "cleared", Cleared }, { "account", Account }, { "profile", Profile } }, "  "));
+        f.StoreString(Json.Stringify(new GDict { { "scores", Scores }, { "cleared", Cleared }, { "account", Account }, { "account_id", AccountId }, { "profile", Profile } }, "  "));
     }
 
-    public void SetAccount(string kind)
+    public void SetAccount(string kind) => SetAccount(kind, "");
+
+    /// kind: "guest", "google", 로그아웃이면 "". id: 구글 계정의 고유 번호(게스트는 "").
+    public void SetAccount(string kind, string id)
     {
         Account = kind;
+        AccountId = id;
         SaveFile();
     }
 

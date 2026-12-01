@@ -65,14 +65,14 @@ public partial class Sfx : Node
 
     private static Dictionary<string, AudioStreamWav> Build() => new()
     {
-        // 건물이 맞음: 짧고 통통한 소리
-        ["hit"] = Wav(Tone(520, 400, 0.07, 0.5)),
+        // 건물이 맞음: 물방울이 떨어지는 맑은 소리. 공이 튕기는 세 소리(건물, 패들, 벽)는 모두 물방울이다.
+        ["hit"] = Wav(Drop(880, 0.24, 0.5)),
         // 건물이 부서짐: 뽁 하고 올라가는 소리
         ["pop"] = Wav(Mix(Tone(440, 880, 0.11, 0.6), Noise(0.05, 0.18))),
-        // 패들에 맞음: 낮고 둥근 소리
-        ["paddle"] = Wav(Tone(240, 330, 0.09, 0.6)),
-        // 벽에 맞음: 가벼운 톡
-        ["wall"] = Wav(Tone(700, 620, 0.04, 0.35)),
+        // 패들에 맞음: 조금 낮고 굵은 물방울
+        ["paddle"] = Wav(Drop(523, 0.28, 0.6)),
+        // 벽에 맞음: 높고 가벼운 물방울
+        ["wall"] = Wav(Drop(1320, 0.16, 0.34)),
         // 물에 빠짐: 퐁당
         ["splash"] = Wav(Mix(Tone(520, 150, 0.22, 0.5), Noise(0.16, 0.22))),
         // 물에서 나옴: 뿅
@@ -116,6 +116,36 @@ public partial class Sfx : Node
             samples[i] = (float)(wave * attack * decay * volume);
         }
         return samples;
+    }
+
+    /// 물방울 소리. 배음이 거의 없는 맑은 음이 처음에 살짝 솟았다가 길게 울리며 사라지고, 작은 메아리가 한 번 따라온다.
+    /// freq 는 울리는 음의 높이다. 전의 실로폰 같은 소리가 기계음처럼 들린다고 해서 바꿨다(2026-12-01).
+    private static float[] Drop(double freq, double seconds, double volume)
+    {
+        int n = (int)(seconds * Rate);
+        var dry = new float[n];
+        double phase = 0.0;
+        for (int i = 0; i < n; i++)
+        {
+            double time = (double)i / Rate;
+            // 물방울은 음이 아래에서 위로 빠르게 솟는다
+            double f = freq * (1.0 - 0.38 * Math.Exp(-time / 0.011));
+            phase += Math.Tau * f / Rate;
+            double wave = Math.Sin(phase) + Math.Sin(phase * 2.0) * 0.06 * Math.Exp(-time / 0.02);
+            double attack = Math.Min(1.0, i / (0.002 * Rate));
+            double ring = Math.Exp(-time / (seconds * 0.22));
+            double tail = Math.Min(1.0, (n - i) / (0.01 * Rate));
+            dry[i] = (float)(wave * attack * ring * tail * volume);
+        }
+        // 메아리: 조금 뒤에 작게 한 번 더
+        int delay = (int)(0.055 * Rate);
+        var wet = new float[n + delay];
+        for (int i = 0; i < n; i++)
+        {
+            wet[i] += dry[i];
+            wet[i + delay] += dry[i] * 0.22f;
+        }
+        return wet;
     }
 
     /// 짧은 잡음. 물 튀는 소리나 부서지는 소리에 섞는다. 늘 같은 소리가 나도록 정해진 난수를 쓴다.

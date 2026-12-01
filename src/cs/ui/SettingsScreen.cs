@@ -42,7 +42,7 @@ public partial class SettingsScreen : BaseScreen
         row.AddChild(who);
         row.AddChild(Link(UiKit.Button("LOG OUT", UiKit.Grey.Darkened(0.25f), 26), "logout"));
         v.AddChild(row);
-        v.AddChild(UiKit.Label("구글 계정 연결은 준비 중이에요", 22, UiKit.Grey.Darkened(0.2f)));
+        v.AddChild(UiKit.Label(account == "google" ? "구글 계정으로 들어와 있어요" : "로그아웃하면 구글 계정으로 다시 들어올 수 있어요", 22, UiKit.Grey.Darkened(0.2f)));
 
         v.AddChild(Spacer());
         v.AddChild(Centered($"SmashCity {version}\n지도 데이터 © OpenStreetMap contributors", 22, dim));

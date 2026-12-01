@@ -21,3 +21,7 @@
 /obj/
 *.DotSettings.user
 .idea/
+
+# 안드로이드 플러그인을 빌드할 때 생기는 것
+/tools/android_plugin/*/build/
+/tools/android_plugin/*/.gradle/

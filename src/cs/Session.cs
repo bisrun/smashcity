@@ -7,7 +7,7 @@ namespace SmashCity;
 public static class Session
 {
     /// 장면이 뜨면 보여 줄 공간. "" 이면 앱을 처음 켠 것이다.
-    /// title, login, menu, regions, map, ready, pause, crew, trophies, ranking, settings, dev, play
+    /// title, login, nickname, menu, regions, map, ready, pause, crew, trophies, ranking, settings, dev, play
     public static string Screen = "";
     /// 띄울 스테이지. "" 이면 진행에 따라 고른다(아직 못 깬 첫 스테이지).
     public static string Stage = "";

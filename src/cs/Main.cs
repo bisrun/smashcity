@@ -49,6 +49,7 @@ public partial class Main : Node3D
     private Progression _prog;
     private Hud _hud;
     private Sfx _sfx;
+    private GoogleAuth _google;
     /// 이 판에 가져온 출발 아이템
     private string _gearUsed = "";
     private double _acc;
@@ -135,6 +136,10 @@ public partial class Main : Node3D
         SetupPaddleAndBall();
         SetupUi();
         _sfx = new Sfx();
+        _google = new GoogleAuth();
+        AddChild(_google);
+        _google.SignedIn += OnGoogleSignedIn;
+        _google.Failed += OnGoogleFailed;
         AddChild(_sfx);
         GetViewport().SizeChanged += FrameCamera;
         if (_autoplay) Start();
