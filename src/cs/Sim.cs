@@ -55,7 +55,7 @@ public partial class Sim : RefCounted
     // 아이템의 종류. design.json 의 type 값이다.
     public const string ItemMulti = "multi";
     public const string ItemWide = "wide";
-    /// 공 폭풍: 패들에서 공이 한꺼번에 여럿 솟는다.
+    /// 공 폭풍: 날고 있는 공이 그 자리에서 사방으로 흩어진다.
     public const string ItemStorm = "storm";
     public const string ItemLife = "life";
     /// 마무리 단계에 하늘에서 내려오는 번개. 받으면 남은 셀을 차례로 내리친다.
@@ -1086,19 +1086,24 @@ public partial class Sim : RefCounted
                 WideLeft = 0.0;
                 break;
             case ItemStorm:
-                // 패들에서 위로 부채꼴로 솟는다. 한도까지만 나온다.
+                // 날고 있는 공이 그 자리에서 사방으로 흩어진다. 공이 여럿이면 고루 나눠 낸다. 한도까지만 나온다.
+                var flying = _balls.FindAll(x => x.State == Flying);
+                if (flying.Count == 0) break;
                 int room = Math.Min((int)C("storm_balls"), (int)C("max_balls") - _balls.Count);
-                double fan = DegToRad(C("storm_spread_deg"));
                 for (int i = 0; i < room; i++)
                 {
-                    double a = room > 1 ? fan * (i / (room - 1.0) * 2.0 - 1.0) : 0.0;
-                    _balls.Add(new SimBall
+                    SimBall from = flying[i % flying.Count];
+                    int share = (room - i % flying.Count + flying.Count - 1) / flying.Count;
+                    var extra = new SimBall
                     {
                         Id = _nextId++,
                         State = Flying,
-                        Pos = HoldPosition(),
-                        Vel = new Vector2((float)Math.Sin(a), (float)Math.Cos(a)) * (float)BallSpeed(),
-                    });
+                        Pos = from.Pos,
+                        Vel = from.Vel.Rotated((float)(Math.Tau * (i / flying.Count + 1) / (share + 1))),
+                        Skipping = from.Skipping,
+                    };
+                    KeepMinAngle(extra);
+                    _balls.Add(extra);
                 }
                 break;
             case ItemLife:

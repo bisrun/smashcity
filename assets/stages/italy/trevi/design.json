@@ -9,20 +9,20 @@
   },
   "base": "road",
   "grade_target": 5.5,
-  "level": 0.64,
+  "level": 0.565,
   "balance": {
-    "ball_speed": 1080,
-    "paddle_width": 216,
-    "landmark_hp": 26,
+    "ball_speed": 1053,
+    "paddle_width": 224,
+    "landmark_hp": 24,
     "cell_hp_bonus": 1,
-    "drop_interval_start": 19.1,
-    "drop_interval_end": 9.2,
+    "drop_interval_start": 18.5,
+    "drop_interval_end": 8.8,
     "sky_items": {
       "multi": 3.0,
       "wide": 2.0,
       "storm": 2.0,
       "life": 0.5,
-      "narrow": 4.9,
+      "narrow": 4.7,
       "shield": 1.5,
       "wreck": 1.5
     }
@@ -78,6 +78,14 @@
     },
     {
       "at": [
+        249,
+        633
+      ],
+      "type": "life",
+      "from": "약국 Farmacia"
+    },
+    {
+      "at": [
         389,
         678
       ],
@@ -96,6 +104,14 @@
       "at": [
         458,
         1723
+      ],
+      "type": "multi",
+      "from": "열기구 (상상)"
+    },
+    {
+      "at": [
+        1137,
+        2185
       ],
       "type": "multi",
       "from": "열기구 (상상)"
@@ -127,7 +143,7 @@
         -1.0,
         -0.2
       ],
-      "gap_width": 149,
+      "gap_width": 155,
       "offset": 10,
       "thickness": 12,
       "radius": 240,

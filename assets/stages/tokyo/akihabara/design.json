@@ -9,20 +9,20 @@
   },
   "base": "river",
   "grade_target": 2.5,
-  "level": 0.327,
+  "level": 0.494,
   "balance": {
-    "ball_speed": 968,
-    "paddle_width": 247,
-    "landmark_hp": 19,
-    "cell_hp_bonus": 0,
-    "drop_interval_start": 16.6,
-    "drop_interval_end": 7.6,
+    "ball_speed": 1028,
+    "paddle_width": 231,
+    "landmark_hp": 23,
+    "cell_hp_bonus": 1,
+    "drop_interval_start": 18.0,
+    "drop_interval_end": 8.5,
     "sky_items": {
       "multi": 3.0,
       "wide": 2.0,
       "storm": 2.0,
       "life": 0.5,
-      "narrow": 4.0,
+      "narrow": 4.5,
       "shield": 1.5
     }
   },
@@ -85,14 +85,6 @@
     },
     {
       "at": [
-        312,
-        975
-      ],
-      "type": "storm",
-      "from": "주유소 エネオス"
-    },
-    {
-      "at": [
         345,
         631
       ],
@@ -131,10 +123,10 @@
         1406
       ],
       "gap_toward": [
-        0.3,
-        -1.0
+        -1.0,
+        -0.2
       ],
-      "gap_width": 174,
+      "gap_width": 160,
       "offset": 10,
       "thickness": 12,
       "radius": 240,

@@ -9,20 +9,20 @@
   },
   "base": "road",
   "grade_target": 4.4,
-  "level": 0.571,
+  "level": 0.944,
   "balance": {
-    "ball_speed": 1056,
-    "paddle_width": 223,
-    "landmark_hp": 25,
-    "cell_hp_bonus": 1,
-    "drop_interval_start": 18.6,
-    "drop_interval_end": 8.9,
+    "ball_speed": 1190,
+    "paddle_width": 186,
+    "landmark_hp": 33,
+    "cell_hp_bonus": 2,
+    "drop_interval_start": 21.6,
+    "drop_interval_end": 10.7,
     "sky_items": {
       "multi": 3.0,
       "wide": 2.0,
       "storm": 2.0,
       "life": 0.5,
-      "narrow": 4.7,
+      "narrow": 5.8,
       "shield": 1.5,
       "wreck": 1.5
     }
@@ -62,30 +62,6 @@
     },
     {
       "at": [
-        145,
-        772
-      ],
-      "type": "life",
-      "from": "약국 Well Pharmacy"
-    },
-    {
-      "at": [
-        732,
-        950
-      ],
-      "type": "wreck",
-      "from": "은행 HSBC UK"
-    },
-    {
-      "at": [
-        534,
-        1273
-      ],
-      "type": "life",
-      "from": "약국 Boots"
-    },
-    {
-      "at": [
         394,
         667
       ],
@@ -99,22 +75,6 @@
       ],
       "type": "multi",
       "from": "열기구 (상상)"
-    },
-    {
-      "at": [
-        488,
-        1743
-      ],
-      "type": "multi",
-      "from": "열기구 (상상)"
-    },
-    {
-      "at": [
-        1054,
-        2221
-      ],
-      "type": "multi",
-      "from": "열기구 (상상)"
     }
   ],
   "walls": [
@@ -124,10 +84,10 @@
         1161
       ],
       "gap_toward": [
-        -1.0,
-        -0.2
+        0.2,
+        1.0
       ],
-      "gap_width": 154,
+      "gap_width": 124,
       "offset": 10,
       "thickness": 12,
       "radius": 240,

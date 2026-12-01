@@ -9,20 +9,20 @@
   },
   "base": "road",
   "grade_target": 3.8,
-  "level": 0.218,
+  "level": 0.138,
   "balance": {
-    "ball_speed": 928,
-    "paddle_width": 258,
-    "landmark_hp": 17,
+    "ball_speed": 900,
+    "paddle_width": 266,
+    "landmark_hp": 15,
     "cell_hp_bonus": 0,
-    "drop_interval_start": 15.7,
-    "drop_interval_end": 7.1,
+    "drop_interval_start": 15.1,
+    "drop_interval_end": 6.7,
     "sky_items": {
       "multi": 3.0,
       "wide": 2.0,
       "storm": 2.0,
       "life": 0.5,
-      "narrow": 3.7,
+      "narrow": 3.4,
       "shield": 1.5,
       "wreck": 1.5
     }
@@ -133,21 +133,5 @@
       "from": "열기구 (상상)"
     }
   ],
-  "walls": [
-    {
-      "around": [
-        499,
-        1491
-      ],
-      "gap_toward": [
-        0.3,
-        -1.0
-      ],
-      "gap_width": 183,
-      "offset": 10,
-      "thickness": 12,
-      "radius": 240,
-      "_note": "목표를 두른 깨지지 않는 벽"
-    }
-  ]
+  "walls": []
 }

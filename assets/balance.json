@@ -22,7 +22,6 @@
   "wide_factor": 1.5,
   "wide_seconds": 15,
   "storm_balls": 10,
-  "storm_spread_deg": 50,
   "score_item": 300,
   "speed_gain": 0.5,
   "homing_after": 2.0,

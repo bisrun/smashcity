@@ -9,20 +9,20 @@
   },
   "base": "river",
   "grade_target": 3.2,
-  "level": 0.05,
+  "level": 0.156,
   "balance": {
-    "ball_speed": 868,
-    "paddle_width": 275,
-    "landmark_hp": 13,
+    "ball_speed": 906,
+    "paddle_width": 264,
+    "landmark_hp": 15,
     "cell_hp_bonus": 0,
-    "drop_interval_start": 14.4,
-    "drop_interval_end": 6.2,
+    "drop_interval_start": 15.2,
+    "drop_interval_end": 6.8,
     "sky_items": {
       "multi": 3.0,
       "wide": 2.0,
       "storm": 2.0,
       "life": 0.5,
-      "narrow": 3.1,
+      "narrow": 3.5,
       "shield": 1.5,
       "wreck": 1.5
     }

@@ -43,15 +43,27 @@ public partial class RunTests
         storm.ApplyItem("storm");
         int burst = (int)Cfg(storm, "storm_balls");
         Check(burst >= 10 && storm.BallList.Count == 1 + burst, $"공 폭풍을 받으면 공이 열 개 넘게 는다 (실제 {storm.BallList.Count})");
-        bool up = true;
+        bool together = true;
+        int upward = 0;
         var ways = new HashSet<double>();
         foreach (SimBall b in storm.BallList)
         {
-            if (b.Vel.Y <= 0.0f) up = false;
+            if (b.Pos.DistanceTo(storm.BallPos) > 1.0f) together = false;
+            if (b.Vel.Y > 0.0f) upward++;
             ways.Add(Math.Round(b.Vel.Angle(), 2));
         }
-        Check(up && ways.Count >= burst, "솟은 공은 모두 위로, 서로 다른 방향으로 간다");
-        Check(Mathf.IsEqualApprox(storm.BallList[^1].Vel.Length(), (float)storm.BallSpeed()), "솟은 공의 빠르기는 다른 공과 같다");
+        Check(together, "흩어지는 공은 원래 공의 자리에서 나온다");
+        Check(ways.Count >= burst && upward >= 3 && upward <= burst - 2, $"사방으로, 서로 다른 방향으로 간다 (방향 {ways.Count}가지, 위쪽 {upward}개)");
+        Check(Mathf.IsEqualApprox(storm.BallList[^1].Vel.Length(), storm.BallVel.Length()), "흩어진 공의 빠르기는 원래 공과 같다");
+        var two = new Sim(Stage(), NoGravity());
+        Place(two, new Vector2(500, 600), new Vector2(0, 1));
+        two.ApplyItem("multi");
+        two.BallList[1].Pos = new Vector2(900, 700);
+        two.ApplyItem("storm");
+        int near = 0;
+        foreach (SimBall b in two.BallList)
+            if (b.Pos.DistanceTo(new Vector2(900, 700)) < 1.0f) near++;
+        Check(two.BallList.Count == 3 + burst && near >= 1 + burst / 3, $"공이 여럿이면 공마다 고루 흩어진다 (그 공 자리에 {near}개)");
         for (int i = 0; i < 5; i++) storm.ApplyItem("storm");
         Check(storm.BallList.Count == (int)Cfg(storm, "max_balls"), $"공 폭풍도 한도를 넘지 않는다 (실제 {storm.BallList.Count})");
         int lives = storm.Lives;
@@ -62,7 +74,7 @@ public partial class RunTests
             storm.BallList[i].Vel = new Vector2(0, -1) * (float)storm.BallSpeed();
         }
         Run(storm, 0.4);
-        Check(storm.BallList.Count == 1 && storm.Lives == lives, "솟은 공을 놓쳐도 공이 하나라도 남으면 목숨은 그대로다");
+        Check(storm.BallList.Count == 1 && storm.Lives == lives, "흩어진 공을 놓쳐도 공이 하나라도 남으면 목숨은 그대로다");
     }
 
     private void ExtraBallsDoNotCostALife()

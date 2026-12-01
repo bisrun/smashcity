@@ -9,20 +9,20 @@
   },
   "base": "river",
   "grade_target": 4.6,
-  "level": 0.613,
+  "level": 0.833,
   "balance": {
-    "ball_speed": 1071,
-    "paddle_width": 219,
-    "landmark_hp": 25,
+    "ball_speed": 1150,
+    "paddle_width": 197,
+    "landmark_hp": 30,
     "cell_hp_bonus": 1,
-    "drop_interval_start": 18.9,
-    "drop_interval_end": 9.1,
+    "drop_interval_start": 20.7,
+    "drop_interval_end": 10.2,
     "sky_items": {
       "multi": 3.0,
       "wide": 2.0,
       "storm": 2.0,
       "life": 0.5,
-      "narrow": 4.8,
+      "narrow": 5.5,
       "shield": 1.5,
       "wreck": 1.5
     }
@@ -70,14 +70,6 @@
     },
     {
       "at": [
-        1327,
-        216
-      ],
-      "type": "life",
-      "from": "약국 Farmacia Testaccio"
-    },
-    {
-      "at": [
         358,
         641
       ],
@@ -108,10 +100,10 @@
         1374
       ],
       "gap_toward": [
-        -1.0,
-        -0.2
+        0.2,
+        1.0
       ],
-      "gap_width": 151,
+      "gap_width": 133,
       "offset": 10,
       "thickness": 12,
       "radius": 240,

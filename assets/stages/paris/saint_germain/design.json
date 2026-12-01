@@ -9,20 +9,20 @@
   },
   "base": "river",
   "grade_target": 3.7,
-  "level": 0.547,
+  "level": 0.714,
   "balance": {
-    "ball_speed": 1047,
-    "paddle_width": 225,
-    "landmark_hp": 24,
+    "ball_speed": 1107,
+    "paddle_width": 209,
+    "landmark_hp": 28,
     "cell_hp_bonus": 1,
-    "drop_interval_start": 18.4,
-    "drop_interval_end": 8.7,
+    "drop_interval_start": 19.7,
+    "drop_interval_end": 9.6,
     "sky_items": {
       "multi": 3.0,
       "wide": 2.0,
       "storm": 2.0,
       "life": 0.5,
-      "narrow": 4.6,
+      "narrow": 5.1,
       "shield": 1.5,
       "wreck": 1.5
     }
@@ -78,14 +78,6 @@
     },
     {
       "at": [
-        211,
-        811
-      ],
-      "type": "wide",
-      "from": "주차장 Q-Park Saint-Placide - Sèvres - rue de Rennes"
-    },
-    {
-      "at": [
         467,
         686
       ],
@@ -107,14 +99,6 @@
       ],
       "type": "multi",
       "from": "열기구 (상상)"
-    },
-    {
-      "at": [
-        1010,
-        2180
-      ],
-      "type": "multi",
-      "from": "열기구 (상상)"
     }
   ],
   "walls": [
@@ -127,7 +111,7 @@
         -1.0,
         -0.2
       ],
-      "gap_width": 156,
+      "gap_width": 143,
       "offset": 10,
       "thickness": 12,
       "radius": 240,

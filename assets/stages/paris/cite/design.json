@@ -9,20 +9,20 @@
   },
   "base": "river",
   "grade_target": 5.5,
-  "level": 0.846,
+  "level": 0.959,
   "balance": {
-    "ball_speed": 1155,
-    "paddle_width": 195,
-    "landmark_hp": 31,
-    "cell_hp_bonus": 1,
-    "drop_interval_start": 20.8,
-    "drop_interval_end": 10.2,
+    "ball_speed": 1195,
+    "paddle_width": 184,
+    "landmark_hp": 33,
+    "cell_hp_bonus": 2,
+    "drop_interval_start": 21.7,
+    "drop_interval_end": 10.8,
     "sky_items": {
       "multi": 3.0,
       "wide": 2.0,
       "storm": 2.0,
       "life": 0.5,
-      "narrow": 5.5,
+      "narrow": 5.9,
       "shield": 1.5,
       "wreck": 1.5
     }
@@ -62,14 +62,6 @@
     },
     {
       "at": [
-        486,
-        1077
-      ],
-      "type": "wide",
-      "from": "주차장 Saint-Michel"
-    },
-    {
-      "at": [
         446,
         686
       ],
@@ -86,11 +78,19 @@
     },
     {
       "at": [
-        422,
-        1780
+        696,
+        534
       ],
-      "type": "multi",
-      "from": "열기구 (상상)"
+      "type": "wide",
+      "from": "임시 배치 (상상)"
+    },
+    {
+      "at": [
+        722,
+        1646
+      ],
+      "type": "wide",
+      "from": "임시 배치 (상상)"
     }
   ],
   "walls": [
@@ -103,7 +103,7 @@
         0.2,
         1.0
       ],
-      "gap_width": 132,
+      "gap_width": 123,
       "offset": 10,
       "thickness": 12,
       "radius": 240,

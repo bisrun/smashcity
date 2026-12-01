@@ -9,20 +9,20 @@
   },
   "base": "river",
   "grade_target": 9.4,
-  "level": 0.58,
+  "level": 0.653,
   "balance": {
-    "ball_speed": 1059,
-    "paddle_width": 222,
-    "landmark_hp": 25,
+    "ball_speed": 1085,
+    "paddle_width": 215,
+    "landmark_hp": 26,
     "cell_hp_bonus": 1,
-    "drop_interval_start": 18.6,
-    "drop_interval_end": 8.9,
+    "drop_interval_start": 19.2,
+    "drop_interval_end": 9.3,
     "sky_items": {
       "multi": 3.0,
       "wide": 2.0,
       "storm": 2.0,
       "life": 0.5,
-      "narrow": 4.7,
+      "narrow": 5.0,
       "shield": 1.5,
       "wreck": 1.5
     }
@@ -75,14 +75,6 @@
       ],
       "type": "multi",
       "from": "열기구 (상상)"
-    },
-    {
-      "at": [
-        1063,
-        2250
-      ],
-      "type": "multi",
-      "from": "열기구 (상상)"
     }
   ],
   "walls": [
@@ -95,7 +87,7 @@
         -1.0,
         -0.2
       ],
-      "gap_width": 154,
+      "gap_width": 148,
       "offset": 10,
       "thickness": 12,
       "radius": 240,

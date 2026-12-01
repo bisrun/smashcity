@@ -9,20 +9,20 @@
   },
   "base": "river",
   "grade_target": 2.4,
-  "level": 0.162,
+  "level": 0.222,
   "balance": {
-    "ball_speed": 908,
-    "paddle_width": 264,
-    "landmark_hp": 16,
+    "ball_speed": 930,
+    "paddle_width": 258,
+    "landmark_hp": 17,
     "cell_hp_bonus": 0,
-    "drop_interval_start": 15.3,
-    "drop_interval_end": 6.8,
+    "drop_interval_start": 15.8,
+    "drop_interval_end": 7.1,
     "sky_items": {
       "multi": 3.0,
       "wide": 2.0,
       "storm": 2.0,
       "life": 0.5,
-      "narrow": 3.5
+      "narrow": 3.7
     }
   },
   "items": [
@@ -83,5 +83,21 @@
       "from": "열기구 (상상)"
     }
   ],
-  "walls": []
+  "walls": [
+    {
+      "around": [
+        810,
+        1340
+      ],
+      "gap_toward": [
+        0.3,
+        -1.0
+      ],
+      "gap_width": 182,
+      "offset": 10,
+      "thickness": 12,
+      "radius": 240,
+      "_note": "목표를 두른 깨지지 않는 벽"
+    }
+  ]
 }

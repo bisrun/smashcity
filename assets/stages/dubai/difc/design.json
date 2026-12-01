@@ -9,20 +9,20 @@
   },
   "base": "road",
   "grade_target": 8.1,
-  "level": 1.063,
+  "level": 1.19,
   "balance": {
-    "ball_speed": 1233,
-    "paddle_width": 174,
-    "landmark_hp": 35,
+    "ball_speed": 1278,
+    "paddle_width": 161,
+    "landmark_hp": 38,
     "cell_hp_bonus": 2,
-    "drop_interval_start": 22.5,
-    "drop_interval_end": 11.3,
+    "drop_interval_start": 23.5,
+    "drop_interval_end": 11.9,
     "sky_items": {
       "multi": 3.0,
       "wide": 2.0,
       "storm": 2.0,
       "life": 0.5,
-      "narrow": 6.2,
+      "narrow": 6.6,
       "shield": 1.5,
       "wreck": 1.5
     }
