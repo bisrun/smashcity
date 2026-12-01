@@ -140,6 +140,7 @@ public partial class Main : Node3D
         if (_autoplay) Start();
         if (Env("SMASHCITY_SHOT")) SaveScreenshot(OS.GetEnvironment("SMASHCITY_SHOT"));
         // 화면 확인용: 잠깐 뒤 클리어 축하를 띄운다
+        if (Env("SMASHCITY_ITEM")) GetTree().CreateTimer(2.5).Timeout += () => _sim.ApplyItem(OS.GetEnvironment("SMASHCITY_ITEM")); // 화면 확인용: 아이템 하나를 바로 낸다
         if (Env("SMASHCITY_DEMO_CLEAR")) GetTree().CreateTimer(1.5).Timeout += () => Finish(true);
     }
 
