@@ -3,14 +3,14 @@
 
   store/icon_512.png          앱 아이콘 (512×512, 모서리는 스토어가 둥글린다)
   store/feature_1024x500.png  대표 이미지
-  store/shot_1.png ~          휴대전화 스크린샷 (1080×1920). store/raw/ 의 게임 화면에 문구를 얹는다.
+  store/shot_1.png ~          휴대전화 스크린샷 (1080×2160). store/raw/ 의 게임 화면에 문구를 얹는다.
 
-게임 화면은 아래처럼 찍어 store/raw/ 에 둔다(900×1600).
-  SMASHCITY_STAGE=tokyo/asakusa SMASHCITY_AUTOPLAY=1 SMASHCITY_SHOT_AFTER=18 SMASHCITY_SHOT=store/raw/tokyo.png godot --path . --resolution 900x1600
-  SMASHCITY_STAGE=seoul/jamsil SMASHCITY_AUTOPLAY=1 SMASHCITY_ITEM=storm SMASHCITY_SHOT_AFTER=2.8 SMASHCITY_SHOT=store/raw/storm.png godot --path . --resolution 900x1600
-  SMASHCITY_STAGE=paris/eiffel SMASHCITY_AUTOPLAY=1 SMASHCITY_SHOT_AFTER=16 SMASHCITY_SHOT=store/raw/paris.png godot --path . --resolution 900x1600
-  SMASHCITY_STAGE=seoul/gangnam SMASHCITY_DEMO_RESULT=1 SMASHCITY_SCREEN=map SMASHCITY_SHOT=store/raw/map.png godot --path . --resolution 900x1600
-  SMASHCITY_SCREEN=title SMASHCITY_SHOT=store/raw/title.png godot --path . --resolution 900x1600
+게임 화면은 아래처럼 찍어 store/raw/ 에 둔다(810×1800).
+  SMASHCITY_STAGE=tokyo/asakusa SMASHCITY_AUTOPLAY=1 SMASHCITY_SHOT_AFTER=18 SMASHCITY_SHOT=store/raw/tokyo.png godot --path . --resolution 810x1800
+  SMASHCITY_STAGE=seoul/jamsil SMASHCITY_AUTOPLAY=1 SMASHCITY_ITEM=storm SMASHCITY_SHOT_AFTER=2.8 SMASHCITY_SHOT=store/raw/storm.png godot --path . --resolution 810x1800
+  SMASHCITY_STAGE=paris/eiffel SMASHCITY_AUTOPLAY=1 SMASHCITY_SHOT_AFTER=16 SMASHCITY_SHOT=store/raw/paris.png godot --path . --resolution 810x1800
+  SMASHCITY_STAGE=seoul/gangnam SMASHCITY_DEMO_RESULT=1 SMASHCITY_SCREEN=map SMASHCITY_SHOT=store/raw/map.png godot --path . --resolution 810x1800
+  SMASHCITY_SCREEN=title SMASHCITY_SHOT=store/raw/title.png godot --path . --resolution 810x1800
 
 실행 (저장소 루트에서): python3 tools/make_store.py     (Pillow 가 있어야 한다)
 """
@@ -45,20 +45,20 @@ def centered(d, text, y, size, color, width):
 
 
 def screenshot(name, head, sub):
-    w, h = 1080, 1920
+    # 세로로 긴 2:1 판에 게임 화면을 거의 가득 채운다. 좌우 여백은 얇게 두고, 화면 아래쪽은 판 밖으로 흘려보낸다.
+    w, h = 1080, 2160
     img = icon.sky(h, False).resize((w, h))
     d = ImageDraw.Draw(img)
-    centered(d, head, 70, 84, INK, w)
-    centered(d, sub, 180, 44, CORAL, w)
+    centered(d, head, 44, 86, INK, w)
+    centered(d, sub, 148, 42, CORAL, w)
     raw = Image.open(OUT / "raw" / f"{name}.png").convert("RGBA")
-    raw = raw.crop((0, 0, raw.width, raw.height - 44))      # 구석의 fps 숫자를 잘라 낸다
-    sw = 860
+    sw = 956
     sh = round(raw.height * sw / raw.width)
     raw = raw.resize((sw, sh), Image.LANCZOS)
-    x, y = (w - sw) // 2, 290
+    x, y = (w - sw) // 2, 226
     mask = Image.new("L", (sw, sh), 0)
-    ImageDraw.Draw(mask).rounded_rectangle([0, 0, sw, sh], 48, fill=255)
-    d.rounded_rectangle([x - 12, y - 12, x + sw + 12, y + sh + 12], 58, fill=INK)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, sw, sh + 80], 44, fill=255)
+    d.rounded_rectangle([x - 8, y - 8, x + sw + 8, y + sh + 80], 52, fill=INK)
     img.paste(raw, (x, y), mask)
     return img.convert("RGB")
 
