@@ -121,6 +121,11 @@ public partial class RunTests
         save.AddResult("seoul/jamsil", 100, false, 10, "11.25 10:00");
         SaveData again = OpenSave(path);
         Check(again.Account == "guest" && again.Best("seoul/jamsil") == 100, "게스트로 시작한 것과 기록이 함께 남는다");
+        again.SetAccount("google", "1234567890");
+        SaveData third = OpenSave(path);
+        Check(third.Account == "google" && third.AccountId == "1234567890" && third.Best("seoul/jamsil") == 100, "구글 계정으로 바꿔도 계정 번호와 기록이 남는다");
+        third.SetAccount("");
+        Check(OpenSave(path).AccountId == "", "로그아웃하면 계정 번호를 지운다");
         Remove(path);
     }
 
@@ -170,7 +175,18 @@ public partial class RunTests
         List<Button> found = Buttons(login);
         Check(found.Count == 2, "로그인 화면에 단추가 둘 있다");
         foreach (Button b in found) Tap(b);
-        Check(went.Count == 2 && went[0] == "login_done:guest" && went[1] == "login_done:guest", "지금은 어느 단추를 눌러도 게스트로 지나간다");
+        Check(went.Count == 2 && went[0] == "google:" && went[1] == "login_done:guest", "구글 단추는 구글 로그인을, 게스트 단추는 게스트 시작을 알린다");
+        login.Wait();
+        Check(found[0].Disabled, "구글 계정을 확인하는 동안에는 단추를 다시 누를 수 없다");
+        login.Say(GoogleAuth.Explain("cancelled"));
+        Check(!found[0].Disabled && login.Note.Contains("취소"), "로그인을 취소하면 까닭을 알리고 다시 누를 수 있다");
+        var auth = new GoogleAuth();
+        auth._Ready();
+        string why = "";
+        auth.Failed += r => why = r;
+        auth.SignIn();
+        Check(!auth.Available && why == "unavailable", "플러그인이 없는 곳(PC)에서는 구글 로그인을 쓸 수 없다고 알린다");
+        auth.Free();
         login.Free();
 
         // 닉네임: 지어낸 이름이 미리 들어 있어 바로 시작할 수 있고, 고치면 고친 이름으로 시작한다

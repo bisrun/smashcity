@@ -212,7 +212,7 @@ Play Console에서 "앱 만들기"를 누르고 앱 이름, 기본 언어, 앱/�
 - **`android/build/` 폴더**: Gradle 빌드에 쓰는 안드로이드 프로젝트다. Godot이 만들어 주는 것이라 저장소에 올리지 않는다(`.gitignore`). 저장소를 새로 받았으면 `godot --headless --path . --install-android-build-template --export-debug Android build/smashcity.apk`로 다시 만든다. 엔진 버전을 올린 뒤에도 다시 설치한다.
 - **`google-services.json`의 자리**: `android/build/google-services.json`이다. 이름이 정확히 이것이어야 한다. 저장소에 올라가지 않으므로 PC마다 Firebase 콘솔에서 받아 넣는다. 빌드 템플릿을 다시 설치하면 지워질 수 있으니 그때 다시 넣는다(확인 전). 플러그인을 붙이기 전에는 이 파일이 있어도 아무 일도 하지 않는다.
 - **Firebase 붙이기**: Godot에는 Firebase가 들어 있지 않다. 안드로이드 플러그인을 써야 하고, 그 역시 Gradle 빌드가 필요하다. 어떤 플러그인을 쓸지는 정하지 않았다. 확인 전.
-- **구글 로그인**: 지금 계획은 Firebase가 아니라 Google Play 게임 서비스다([17 계정과 저장](17_account_save.md)). Play 게임 서비스도 Play Console에서 따로 설정하고 서명 키의 지문을 넣는다. Firebase를 함께 쓸지는 정하지 않았다.
+- **구글 로그인**: 구글 계정 로그인을 직접 만든 플러그인으로 붙였다([17 계정과 저장](17_account_save.md)). Firebase SDK는 쓰지 않고, Firebase 프로젝트의 OAuth 클라이언트만 쓴다. 되게 하려면 (1) Firebase 콘솔의 내 앱에 서명 지문(SHA-1)을 넣고 (2) Authentication에서 Google 로그인을 켜고 (3) `google-services.json`을 다시 받아 `android/build/`에 넣는다. 이 PC의 디버그 빌드는 Godot의 디버그 키로 서명되고, 지문은 `apksigner verify --print-certs build/smashcity.apk`로 본다. 다른 PC와 출시용 키는 지문이 다르므로 각각 넣는다.
 - **타겟 API**: Godot 4.7.2의 내보내기가 API 36을 겨냥하는지 확인해야 한다. 확인 전.
 - **C#**: Godot의 C#은 안드로이드 내보내기가 실험 단계다([12 기술 아키텍처](12_tech_architecture.md)). 릴리스 AAB가 스토어 심사를 지나는지는 확인 전이다.
 - **앱 크기**: 디버그 APK가 111MB다. 릴리스 AAB의 크기와 스토어의 크기 한도는 확인 전이다.

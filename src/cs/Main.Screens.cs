@@ -230,7 +230,13 @@ public partial class Main
                 _save.SetName(arg);
                 Show("menu");
                 break;
+            case "google":
+                // 구글 계정 고르는 창을 띄운다. 결과는 OnGoogleSignedIn / OnGoogleFailed 로 온다.
+                (_screen as LoginScreen)?.Wait();
+                _google.SignIn();
+                break;
             case "logout":
+                if (_save.Account == "google") _google.SignOut();
                 _save.SetAccount("");
                 Show("login");
                 break;
@@ -297,6 +303,14 @@ public partial class Main
         OpenSheet(sheet);
         sheet.Setup(StageTitle);
     }
+
+    private void OnGoogleSignedIn(string id, string name)
+    {
+        _save.SetAccount("google", id);
+        Show(_save.Profile["name"].AsString() == "" ? "nickname" : "menu");
+    }
+
+    private void OnGoogleFailed(string reason) => (_screen as LoginScreen)?.Say(GoogleAuth.Explain(reason));
 
     /// 스테이지를 골라 들어간다. 지금 떠 있는 스테이지면 화면만 바꾸고, 아니면 장면을 다시 부른다.
     private void Enter(string stageId, string which, bool dev)
