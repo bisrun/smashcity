@@ -99,6 +99,13 @@ public partial class Main
                 s.Setup();
                 break;
             }
+            case "nickname":
+            {
+                var s = new NicknameScreen();
+                Mount(s);
+                s.Setup();
+                break;
+            }
             case "title":
             {
                 var s = new TitleScreen();
@@ -216,6 +223,11 @@ public partial class Main
                 break;
             case "login_done":
                 _save.SetAccount(arg);
+                // 처음 들어온 사람은 닉네임부터 정한다
+                Show(_save.Profile["name"].AsString() == "" ? "nickname" : "menu");
+                break;
+            case "nick_done":
+                _save.SetName(arg);
                 Show("menu");
                 break;
             case "logout":

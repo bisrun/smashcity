@@ -173,6 +173,36 @@ public partial class RunTests
         Check(went.Count == 2 && went[0] == "login_done:guest" && went[1] == "login_done:guest", "지금은 어느 단추를 눌러도 게스트로 지나간다");
         login.Free();
 
+        // 닉네임: 지어낸 이름이 미리 들어 있어 바로 시작할 수 있고, 고치면 고친 이름으로 시작한다
+        var rng = new RandomNumberGenerator { Seed = 11 };
+        var seen = new HashSet<string>();
+        bool shaped = true;
+        for (int i = 0; i < 300; i++)
+        {
+            string name = Nickname.Make(rng);
+            seen.Add(name);
+            int digits = 0;
+            while (digits < name.Length && char.IsDigit(name[^(digits + 1)])) digits++;
+            int number = digits > 0 ? int.Parse(name[^digits..]) : 0;
+            if (digits == 0 || digits == name.Length || number < 1 || number > 99 || name.Length > SaveData.NameMax) shaped = false;
+        }
+        Check(shaped && seen.Count > 200, $"닉네임은 낱말에 1~99 의 수를 붙인 꼴이고 길이를 넘지 않는다 (300번에 {seen.Count}가지)");
+        went.Clear();
+        var nick = new NicknameScreen();
+        nick.Setup(5);
+        nick.Go += Note;
+        string first = nick.Current;
+        List<Button> nb = Buttons(nick);
+        Tap(nb[^1]);
+        Check(first != "" && went.Count == 1 && went[0] == "nick_done:" + first, $"고치지 않고 START 를 누르면 지어낸 이름으로 시작한다 ({first})");
+        Tap(nb[0]);
+        Check(nick.Current != first && nick.Current != "", "다른 이름을 누르면 새 이름이 들어온다");
+        went.Clear();
+        nick.SetNameForTest("고래선장");
+        Tap(nb[^1]);
+        Check(went.Count == 1 && went[0] == "nick_done:고래선장", "이름을 고치면 고친 이름으로 시작한다");
+        nick.Free();
+
         var menu = new MenuScreen();
         menu.Setup("서울 1/10 · 잠실", "CAPTAIN  LV 1", 120);
         went.Clear();
