@@ -9,7 +9,7 @@
 - 안드로이드 플러그인을 직접 만들었다(`tools/android_plugin/google_signin`). 구글의 Credential Manager만 쓴다.
 - 게임이 받는 것은 계정의 고유 번호와 구글에 적힌 이름뿐이다. 이메일은 받지 않는다. 이름은 지금 쓰지 않는다.
 - 웹 클라이언트 ID는 저장소에 두지 않는다. 내보낼 때 `android/build/google-services.json`에서 꺼내 넣는다(`addons/google_signin`). 그 파일에 로그인 정보가 없으면 구글 단추를 눌렀을 때 준비되지 않았다고 알린다.
-- Firebase 콘솔에서 서명 지문(SHA-1)을 넣고 Google 로그인을 켠 뒤 설정 파일을 다시 받아야 실제로 로그인된다([19](19_release_guide.md)). 실제 계정으로 로그인해 본 것은 아니다. 확인 전.
+- Firebase 콘솔에서 서명 지문(SHA-1)을 넣고 Google 로그인을 켠 뒤 설정 파일을 다시 받아야 실제로 로그인된다([19](19_release_guide.md)). 사용자의 폰에서 실제 계정으로 로그인되는 것을 확인했다(2026-12-01, 디버그 빌드).
 
 ## 로그인 방식
 
