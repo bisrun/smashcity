@@ -214,6 +214,7 @@ Play Console에서 "앱 만들기"를 누르고 앱 이름, 기본 언어, 앱/�
 - **Firebase 붙이기**: Godot에는 Firebase가 들어 있지 않다. 안드로이드 플러그인을 써야 하고, 그 역시 Gradle 빌드가 필요하다. 어떤 플러그인을 쓸지는 정하지 않았다. 확인 전.
 - **구글 로그인**: 구글 계정 로그인을 직접 만든 플러그인으로 붙였다([17 계정과 저장](17_account_save.md)). Firebase SDK는 쓰지 않고, Firebase 프로젝트의 OAuth 클라이언트만 쓴다. 되게 하려면 (1) Firebase 콘솔의 내 앱에 서명 지문(SHA-1)을 넣고 (2) Authentication에서 Google 로그인을 켜고 (3) `google-services.json`을 다시 받아 `android/build/`에 넣는다. 이 PC의 디버그 빌드는 Godot의 디버그 키로 서명되고, 지문은 `apksigner verify --print-certs build/smashcity.apk`로 본다. 다른 PC와 출시용 키는 지문이 다르므로 각각 넣는다.
 - **출시용 키와 AAB**: 출시용(업로드) 키는 저장소 밖 `~/keystores/smashcity/smashcity-upload.keystore`에 만들었다(2026-12-02, 별칭 `smashcity`). 키의 자리와 비밀번호는 `.env`에만 있고 커밋하지 않는다. 키 파일과 `.env`를 잃으면 같은 키로 다시 서명할 수 없으니 따로 보관한다. AAB는 `tools/build_release.sh`로 만든다. `build/smashcity.aab`가 나온다. 올릴 때마다 `export_presets.cfg`의 `version/code`를 하나씩 올려야 한다(지금은 기본값 1). Play Console에 올려 본 것은 아니다. 확인 전.
+- **스토어 그림**: `store/`에 있다. 앱 아이콘(`icon_512.png`), 대표 이미지(`feature_1024x500.png`), 휴대전화 스크린샷 다섯 장(`shot_1.png`~, 1080×1920)이다. `tools/make_store.py`가 만든다. 게임 화면을 다시 찍는 명령은 그 파일 머리에 있다. 그림과 문구는 [제안]이고 Play Console에 올려 본 것은 아니다. 확인 전.
 - **타겟 API**: Godot 4.7.2의 내보내기가 API 36을 겨냥하는지 확인해야 한다. 확인 전.
 - **C#**: Godot의 C#은 안드로이드 내보내기가 실험 단계다([12 기술 아키텍처](12_tech_architecture.md)). 릴리스 AAB가 스토어 심사를 지나는지는 확인 전이다.
 - **앱 크기**: 디버그 APK가 111MB다. 릴리스 AAB의 크기와 스토어의 크기 한도는 확인 전이다.
