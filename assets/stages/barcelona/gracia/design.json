@@ -9,20 +9,20 @@
   },
   "base": "road",
   "grade_target": 6.2,
-  "level": 0.486,
+  "level": 0.785,
   "balance": {
-    "ball_speed": 1025,
-    "paddle_width": 231,
-    "landmark_hp": 23,
+    "ball_speed": 1133,
+    "paddle_width": 202,
+    "landmark_hp": 29,
     "cell_hp_bonus": 1,
-    "drop_interval_start": 17.9,
-    "drop_interval_end": 8.4,
+    "drop_interval_start": 20.3,
+    "drop_interval_end": 9.9,
     "sky_items": {
       "multi": 3.0,
       "wide": 2.0,
-      "storm": 2.0,
+      "storm": 0.6,
       "life": 0.5,
-      "narrow": 4.5,
+      "narrow": 5.4,
       "shield": 1.5,
       "wreck": 1.5
     }
@@ -30,88 +30,64 @@
   "items": [
     {
       "at": [
-        1040,
-        39
+        737,
+        31
+      ],
+      "type": "life",
+      "from": "약국 Antigua Farmacia Robert"
+    },
+    {
+      "at": [
+        843,
+        109
       ],
       "type": "wreck",
       "from": "은행 Caixabank"
     },
     {
       "at": [
-        862,
-        76
-      ],
-      "type": "life",
-      "from": "약국 Farmàcia Garrido Blanch, Marc"
-    },
-    {
-      "at": [
-        411,
-        145
-      ],
-      "type": "life",
-      "from": "약국 Farmàcia Esteban Boter, Margarita"
-    },
-    {
-      "at": [
-        436,
-        218
-      ],
-      "type": "wide",
-      "from": "주차장"
-    },
-    {
-      "at": [
-        403,
-        342
+        50,
+        199
       ],
       "type": "wreck",
       "from": "은행 Caixabank"
     },
     {
       "at": [
-        1365,
-        492
+        1231,
+        254
+      ],
+      "type": "life",
+      "from": "약국 Farmàcia Mònica González Expósito"
+    },
+    {
+      "at": [
+        600,
+        290
       ],
       "type": "wide",
       "from": "주차장 Saba Pau Claris"
     },
     {
       "at": [
-        920,
-        682
-      ],
-      "type": "wide",
-      "from": "주차장 Saba Bamsa Jardinets de Gràcia"
-    },
-    {
-      "at": [
-        368,
-        626
+        419,
+        729
       ],
       "type": "multi",
       "from": "열기구 (상상)"
     },
     {
       "at": [
-        1106,
-        1192
+        1130,
+        1212
       ],
       "type": "multi",
       "from": "열기구 (상상)"
     },
     {
       "at": [
-        420,
-        1764
-      ],
-      "type": "multi",
-      "from": "열기구 (상상)"
-    },
-    {
-      "at": [
-        1070,
-        2205
+        431,
+        1734
       ],
       "type": "multi",
       "from": "열기구 (상상)"
@@ -120,14 +96,14 @@
   "walls": [
     {
       "around": [
-        278,
-        1400
+        474,
+        1701
       ],
       "gap_toward": [
-        -1.0,
-        -0.2
+        0.2,
+        1.0
       ],
-      "gap_width": 161,
+      "gap_width": 137,
       "offset": 10,
       "thickness": 12,
       "radius": 240,

@@ -72,7 +72,7 @@ public partial class Sim : RefCounted
     public const string GearMultiStart = "multi_start";
 
     /// 하늘에서 떨어지는 아이템의 기본 비율. 스테이지가 값(sky_items)으로 바꿀 수 있다.
-    private static readonly (string, double)[] SkyItems = { ("multi", 3.0), ("wide", 2.0), ("storm", 2.0), ("narrow", 3.0), ("life", 0.5) };
+    private static readonly (string, double)[] SkyItems = { ("multi", 3.0), ("wide", 2.0), ("storm", 0.6), ("narrow", 3.0), ("life", 0.5) };
 
     public StageData Stage;
     public GDict Cfg;

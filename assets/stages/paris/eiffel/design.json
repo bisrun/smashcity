@@ -9,20 +9,20 @@
   },
   "base": "river",
   "grade_target": 6.8,
-  "level": 0.498,
+  "level": 0.472,
   "balance": {
-    "ball_speed": 1029,
-    "paddle_width": 230,
-    "landmark_hp": 23,
+    "ball_speed": 1020,
+    "paddle_width": 233,
+    "landmark_hp": 22,
     "cell_hp_bonus": 1,
-    "drop_interval_start": 18.0,
-    "drop_interval_end": 8.5,
+    "drop_interval_start": 17.8,
+    "drop_interval_end": 8.4,
     "sky_items": {
       "multi": 3.0,
       "wide": 2.0,
-      "storm": 2.0,
+      "storm": 0.6,
       "life": 0.5,
-      "narrow": 4.5,
+      "narrow": 4.4,
       "shield": 1.5,
       "wreck": 1.5
     }
@@ -78,11 +78,11 @@
     },
     {
       "at": [
-        475,
-        537
+        732,
+        1172
       ],
-      "type": "storm",
-      "from": "주유소 Total"
+      "type": "shield",
+      "from": "경찰서 Police nationale"
     },
     {
       "at": [
@@ -143,7 +143,7 @@
         1.0,
         -0.2
       ],
-      "gap_width": 160,
+      "gap_width": 162,
       "offset": 10,
       "thickness": 12,
       "radius": 240,

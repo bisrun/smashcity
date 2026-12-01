@@ -20,7 +20,7 @@
     "sky_items": {
       "multi": 3.0,
       "wide": 2.0,
-      "storm": 2.0,
+      "storm": 0.6,
       "life": 0.5,
       "narrow": 5.5,
       "shield": 1.5,
@@ -35,14 +35,6 @@
       ],
       "type": "storm",
       "from": "주유소 Esso"
-    },
-    {
-      "at": [
-        1211,
-        37
-      ],
-      "type": "storm",
-      "from": "주유소 Eni"
     },
     {
       "at": [
@@ -67,6 +59,14 @@
       ],
       "type": "wreck",
       "from": "은행 Deutsche Bank"
+    },
+    {
+      "at": [
+        1327,
+        216
+      ],
+      "type": "life",
+      "from": "약국 Farmacia Testaccio"
     },
     {
       "at": [

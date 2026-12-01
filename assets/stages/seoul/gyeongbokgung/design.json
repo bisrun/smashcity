@@ -9,20 +9,20 @@
   },
   "base": "road",
   "grade_target": 5.0,
-  "level": 0.917,
+  "level": 0.704,
   "balance": {
-    "ball_speed": 1180,
-    "paddle_width": 188,
-    "landmark_hp": 32,
-    "cell_hp_bonus": 2,
-    "drop_interval_start": 21.3,
-    "drop_interval_end": 10.6,
+    "ball_speed": 1103,
+    "paddle_width": 210,
+    "landmark_hp": 27,
+    "cell_hp_bonus": 1,
+    "drop_interval_start": 19.6,
+    "drop_interval_end": 9.5,
     "sky_items": {
       "multi": 3.0,
       "wide": 2.0,
-      "storm": 2.0,
+      "storm": 0.6,
       "life": 0.5,
-      "narrow": 5.8
+      "narrow": 5.1
     }
   },
   "items": [
@@ -60,6 +60,22 @@
     },
     {
       "at": [
+        1357,
+        358
+      ],
+      "type": "life",
+      "from": "약국 코코약국"
+    },
+    {
+      "at": [
+        589,
+        904
+      ],
+      "type": "wide",
+      "from": "주차장"
+    },
+    {
+      "at": [
         382,
         683
       ],
@@ -73,19 +89,27 @@
       ],
       "type": "multi",
       "from": "열기구 (상상)"
+    },
+    {
+      "at": [
+        402,
+        1678
+      ],
+      "type": "multi",
+      "from": "열기구 (상상)"
     }
   ],
   "walls": [
     {
       "around": [
-        875,
-        1082
+        691,
+        1507
       ],
       "gap_toward": [
-        0.2,
-        1.0
+        1.0,
+        -0.2
       ],
-      "gap_width": 127,
+      "gap_width": 144,
       "offset": 10,
       "thickness": 12,
       "radius": 240,

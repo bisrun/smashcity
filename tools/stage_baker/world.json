@@ -143,7 +143,7 @@
       "name": "광화문",
       "kind": "palace",
       "color": "B5483A",
-      "match": "광화문|Gwanghwamun",
+      "match": "=광화문|=Gwanghwamun",
       "lat": 37.576,
       "lon": 126.9769,
       "protect": true
@@ -1145,6 +1145,7 @@
      "name": "그라시아",
      "lat": 41.403,
      "lon": 2.156,
+     "rot": 315,
      "sight": {
       "name": "카사 비센스",
       "kind": "tower",

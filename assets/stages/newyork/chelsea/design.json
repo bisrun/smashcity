@@ -9,20 +9,20 @@
   },
   "base": "river",
   "grade_target": 7.8,
-  "level": 0.636,
+  "level": 0.549,
   "balance": {
-    "ball_speed": 1079,
-    "paddle_width": 216,
-    "landmark_hp": 26,
+    "ball_speed": 1048,
+    "paddle_width": 225,
+    "landmark_hp": 24,
     "cell_hp_bonus": 1,
-    "drop_interval_start": 19.1,
-    "drop_interval_end": 9.2,
+    "drop_interval_start": 18.4,
+    "drop_interval_end": 8.7,
     "sky_items": {
       "multi": 3.0,
       "wide": 2.0,
-      "storm": 2.0,
+      "storm": 0.6,
       "life": 0.5,
-      "narrow": 4.9,
+      "narrow": 4.6,
       "shield": 1.5,
       "wreck": 1.5
     }
@@ -78,6 +78,14 @@
     },
     {
       "at": [
+        1389,
+        897
+      ],
+      "type": "wide",
+      "from": "주차장 Centerpark West 17th Street Parking Garage"
+    },
+    {
+      "at": [
         570,
         608
       ],
@@ -99,6 +107,14 @@
       ],
       "type": "multi",
       "from": "열기구 (상상)"
+    },
+    {
+      "at": [
+        1077,
+        2144
+      ],
+      "type": "multi",
+      "from": "열기구 (상상)"
     }
   ],
   "walls": [
@@ -111,7 +127,7 @@
         1.0,
         -0.2
       ],
-      "gap_width": 149,
+      "gap_width": 156,
       "offset": 10,
       "thickness": 12,
       "radius": 240,

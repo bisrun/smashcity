@@ -9,20 +9,20 @@
   },
   "base": "road",
   "grade_target": 5.5,
-  "level": 0.565,
+  "level": 0.391,
   "balance": {
-    "ball_speed": 1053,
-    "paddle_width": 224,
-    "landmark_hp": 24,
-    "cell_hp_bonus": 1,
-    "drop_interval_start": 18.5,
-    "drop_interval_end": 8.8,
+    "ball_speed": 991,
+    "paddle_width": 241,
+    "landmark_hp": 21,
+    "cell_hp_bonus": 0,
+    "drop_interval_start": 17.1,
+    "drop_interval_end": 8.0,
     "sky_items": {
       "multi": 3.0,
       "wide": 2.0,
-      "storm": 2.0,
+      "storm": 0.6,
       "life": 0.5,
-      "narrow": 4.7,
+      "narrow": 4.2,
       "shield": 1.5,
       "wreck": 1.5
     }
@@ -70,19 +70,27 @@
     },
     {
       "at": [
-        1330,
-        565
-      ],
-      "type": "storm",
-      "from": "주유소 Agip"
-    },
-    {
-      "at": [
         249,
         633
       ],
       "type": "life",
       "from": "약국 Farmacia"
+    },
+    {
+      "at": [
+        331,
+        641
+      ],
+      "type": "wreck",
+      "from": "은행 Monte dei Paschi di Siena"
+    },
+    {
+      "at": [
+        483,
+        1539
+      ],
+      "type": "wide",
+      "from": "주차장 Parcheggio Parlamentari"
     },
     {
       "at": [
@@ -115,22 +123,6 @@
       ],
       "type": "multi",
       "from": "열기구 (상상)"
-    },
-    {
-      "at": [
-        777,
-        543
-      ],
-      "type": "wide",
-      "from": "임시 배치 (상상)"
-    },
-    {
-      "at": [
-        727,
-        1595
-      ],
-      "type": "wide",
-      "from": "임시 배치 (상상)"
     }
   ],
   "walls": [
@@ -140,10 +132,10 @@
         1410
       ],
       "gap_toward": [
-        -1.0,
-        -0.2
+        0.3,
+        -1.0
       ],
-      "gap_width": 155,
+      "gap_width": 169,
       "offset": 10,
       "thickness": 12,
       "radius": 240,

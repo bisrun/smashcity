@@ -29,7 +29,7 @@ def target_grade(region_index, order):
 def balance_for(level, region_index):
     """난이도 손잡이 level(0~1)에서 스테이지 값을 만든다. 0이 가장 쉽고 1이 가장 어렵다."""
     t = max(0.0, min(1.25, level))
-    sky = {"multi": 3.0, "wide": 2.0, "storm": 2.0, "life": 0.5, "narrow": round(3.0 + 3.0 * t, 1)}
+    sky = {"multi": 3.0, "wide": 2.0, "storm": 0.6, "life": 0.5, "narrow": round(3.0 + 3.0 * t, 1)}
     if region_index >= 1:
         sky["shield"] = 1.5
     if region_index >= 3:
@@ -67,7 +67,7 @@ def make(stage, m, level):
     lm = next(c for c in cells if c.get("lm"))
     lm_at = centre(lm["p"])
     items = []
-    quota = {"fuel": ("storm", 3), "pharmacy": ("life", 2), "parking": ("wide", 3)}
+    quota = {"fuel": ("storm", 1), "pharmacy": ("life", 2), "parking": ("wide", 3)}
     if stage["region_index"] >= 1:
         quota["police"] = ("shield", 2)
     if stage["region_index"] >= 3:

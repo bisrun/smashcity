@@ -239,7 +239,8 @@ def bake(stage, raw):
             continue
         guarded = is_protected(t)
         if t.get("name"):
-            named_areas.append((" ".join(str(t.get(k, "")) for k in ("name", "name:en", "name:ko", "alt_name", "official_name")), g, guarded, "building" in t))
+            named_areas.append((" ".join(str(t.get(k, "")) for k in ("name", "name:en", "name:ko", "alt_name", "official_name")), g, guarded, "building" in t,
+                                {str(t[k]).lower() for k in ("name", "name:en", "name:ko", "alt_name", "official_name") if k in t}))
         if "building" in t:
             names = " ".join(str(t.get(k, "")) for k in ("name", "name:en", "name:ko", "alt_name", "official_name"))
             for p in polys(g):
@@ -425,7 +426,12 @@ def bake(stage, raw):
     sight_at, sight_cell, sight_how = None, None, ""
     sight_guarded = PROTECT and bool(sight.get("protect"))
     pats = [h.lower() for h in sight.get("match", "").split("|") if h]
-    hits = [(g, gd, bld) for names, g, gd, bld in named_areas if pats and any(h in names.lower() for h in pats)]
+    # "=" 로 시작하는 이름은 글자가 똑같은 것만 찾는다. "광화문"으로 찾으면 "KT광화문빌딩"이 먼저 걸리기 때문이다.
+    exact = {h[1:] for h in pats if h.startswith("=")}
+    pats = [h.lstrip("=") for h in pats]
+    hits = [(g, gd, bld) for names, g, gd, bld, own in named_areas if exact & own]
+    if not hits:
+        hits = [(g, gd, bld) for names, g, gd, bld, own in named_areas if pats and any(h in names.lower() for h in pats)]
     if hits:
         # 같은 이름의 넓은 땅(공원, 단지)보다 건물을 먼저 고른다
         g, gd, _ = max(hits, key=lambda x: (x[2], x[0].area))
