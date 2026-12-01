@@ -11,7 +11,7 @@
   "grade_target": 1.9,
   "level": 0.16,
   "balance": {
-    "ball_speed": 1067,
+    "ball_speed": 908,
     "paddle_width": 264,
     "landmark_hp": 16,
     "cell_hp_bonus": 0,
@@ -20,7 +20,7 @@
     "sky_items": {
       "multi": 3.0,
       "wide": 2.0,
-      "fire": 2.0,
+      "storm": 2.0,
       "life": 0.5,
       "narrow": 3.5
     }
@@ -31,7 +31,7 @@
         1383,
         1780
       ],
-      "type": "fire",
+      "type": "storm",
       "from": "주유소 지에스칼텍스지에스타워주유소"
     },
     {
@@ -39,7 +39,7 @@
         77,
         1846
       ],
-      "type": "fire",
+      "type": "storm",
       "from": "주유소 사평로주유소"
     },
     {
@@ -47,7 +47,7 @@
         408,
         2030
       ],
-      "type": "fire",
+      "type": "storm",
       "from": "주유소 성원주유소"
     },
     {

@@ -11,7 +11,7 @@
   "grade_target": 3.2,
   "level": 0.184,
   "balance": {
-    "ball_speed": 1077,
+    "ball_speed": 916,
     "paddle_width": 262,
     "landmark_hp": 16,
     "cell_hp_bonus": 0,
@@ -20,7 +20,7 @@
     "sky_items": {
       "multi": 3.0,
       "wide": 2.0,
-      "fire": 2.0,
+      "storm": 2.0,
       "life": 0.5,
       "narrow": 3.6
     }
@@ -63,7 +63,7 @@
         1261,
         752
       ],
-      "type": "fire",
+      "type": "storm",
       "from": "주유소 선광주유소"
     },
     {
@@ -79,7 +79,7 @@
         981,
         1904
       ],
-      "type": "fire",
+      "type": "storm",
       "from": "주유소 중앙석유동교주유소"
     },
     {
@@ -87,7 +87,7 @@
         1254,
         2490
       ],
-      "type": "fire",
+      "type": "storm",
       "from": "주유소 SK엔크린 셀프 삼보주유소"
     },
     {

@@ -7,7 +7,7 @@ using GDict = Godot.Collections.Dictionary;
 
 namespace SmashCity.Tests;
 
-/// 판정의 테스트: 멀티볼, 불공, 피버, 벽, 번개.
+/// 판정의 테스트: 멀티볼, 공 폭풍, 피버, 벽, 번개.
 public partial class RunTests
 {
     private void Multiball()
@@ -21,6 +21,7 @@ public partial class RunTests
         Check(dirs.Count == 3, "세 공은 서로 다른 방향으로 간다");
         sim.ApplyItem("multi");
         Check(sim.BallList.Count == 9, $"한 번 더 받으면 공마다 다시 갈라진다 (실제 {sim.BallList.Count})");
+        sim.ApplyItem("multi");
         sim.ApplyItem("multi");
         Check(sim.BallList.Count == (int)Cfg(sim, "max_balls"), $"공의 수는 한도를 넘지 않는다 (실제 {sim.BallList.Count})");
     }
@@ -37,15 +38,31 @@ public partial class RunTests
         int start = life.Lives;
         DropItem(life, 500);
         Check(life.Lives == start + 1, "공 +1을 받으면 남은 공이 하나 는다");
-        var fire = new Sim(StageOf(Square(400, 1000, 200, 3), Square(400, 1300, 200, 4)), NoGravity()) { FireLeft = 5.0 };
-        Place(fire, new Vector2(500, 900), new Vector2(0, 1));
-        Run(fire, 0.7);
-        Check(fire.Destroyed == 2, $"불공은 HP와 상관없이 셀을 부수며 지나간다 (부순 수 {fire.Destroyed})");
-        Check(fire.BallVel.Y > 0.0f || fire.BallPos.Y > 1500.0f, "불공은 셀에 튕기지 않는다");
-        var boss = new Sim(StageOf(Square(400, 1000, 200, 4, 1)), NoGravity()) { FireLeft = 5.0 };
-        Place(boss, new Vector2(500, 900), new Vector2(0, 1));
-        Run(boss, 0.3);
-        Check(boss.CellHp[0] == (int)Cfg(boss, "landmark_hp") - 1 && boss.BallVel.Y < 0.0f, "목표 건물은 불공으로도 한 번에 못 부수고 튕긴다");
+        var storm = new Sim(Stage(), NoGravity());
+        Place(storm, new Vector2(500, 600), new Vector2(0, 1));
+        storm.ApplyItem("storm");
+        int burst = (int)Cfg(storm, "storm_balls");
+        Check(burst >= 10 && storm.BallList.Count == 1 + burst, $"공 폭풍을 받으면 공이 열 개 넘게 는다 (실제 {storm.BallList.Count})");
+        bool up = true;
+        var ways = new HashSet<double>();
+        foreach (SimBall b in storm.BallList)
+        {
+            if (b.Vel.Y <= 0.0f) up = false;
+            ways.Add(Math.Round(b.Vel.Angle(), 2));
+        }
+        Check(up && ways.Count >= burst, "솟은 공은 모두 위로, 서로 다른 방향으로 간다");
+        Check(Mathf.IsEqualApprox(storm.BallList[^1].Vel.Length(), (float)storm.BallSpeed()), "솟은 공의 빠르기는 다른 공과 같다");
+        for (int i = 0; i < 5; i++) storm.ApplyItem("storm");
+        Check(storm.BallList.Count == (int)Cfg(storm, "max_balls"), $"공 폭풍도 한도를 넘지 않는다 (실제 {storm.BallList.Count})");
+        int lives = storm.Lives;
+        storm.SetPaddle(150);
+        for (int i = 1; i < storm.BallList.Count; i++)
+        {
+            storm.BallList[i].Pos = new Vector2(800, -500);
+            storm.BallList[i].Vel = new Vector2(0, -1) * (float)storm.BallSpeed();
+        }
+        Run(storm, 0.4);
+        Check(storm.BallList.Count == 1 && storm.Lives == lives, "솟은 공을 놓쳐도 공이 하나라도 남으면 목숨은 그대로다");
     }
 
     private void ExtraBallsDoNotCostALife()

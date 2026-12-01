@@ -11,7 +11,7 @@
   "grade_target": 3.1,
   "level": 0.373,
   "balance": {
-    "ball_speed": 1157,
+    "ball_speed": 984,
     "paddle_width": 243,
     "landmark_hp": 20,
     "cell_hp_bonus": 0,
@@ -20,7 +20,7 @@
     "sky_items": {
       "multi": 3.0,
       "wide": 2.0,
-      "fire": 2.0,
+      "storm": 2.0,
       "life": 0.5,
       "narrow": 4.1,
       "shield": 1.5
@@ -64,7 +64,7 @@
         888,
         2255
       ],
-      "type": "fire",
+      "type": "storm",
       "from": "주유소 中国石油"
     },
     {

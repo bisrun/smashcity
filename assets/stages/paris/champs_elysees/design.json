@@ -11,7 +11,7 @@
   "grade_target": 5.1,
   "level": 0.456,
   "balance": {
-    "ball_speed": 1191,
+    "ball_speed": 1014,
     "paddle_width": 234,
     "landmark_hp": 22,
     "cell_hp_bonus": 1,
@@ -20,7 +20,7 @@
     "sky_items": {
       "multi": 3.0,
       "wide": 2.0,
-      "fire": 2.0,
+      "storm": 2.0,
       "life": 0.5,
       "narrow": 4.4,
       "shield": 1.5,
@@ -57,7 +57,7 @@
         1226,
         241
       ],
-      "type": "fire",
+      "type": "storm",
       "from": "주유소 Total"
     },
     {

@@ -11,7 +11,7 @@
   "grade_target": 5.5,
   "level": 0.64,
   "balance": {
-    "ball_speed": 1269,
+    "ball_speed": 1080,
     "paddle_width": 216,
     "landmark_hp": 26,
     "cell_hp_bonus": 1,
@@ -20,7 +20,7 @@
     "sky_items": {
       "multi": 3.0,
       "wide": 2.0,
-      "fire": 2.0,
+      "storm": 2.0,
       "life": 0.5,
       "narrow": 4.9,
       "shield": 1.5,
@@ -49,7 +49,7 @@
         525,
         56
       ],
-      "type": "fire",
+      "type": "storm",
       "from": "주유소 Eni"
     },
     {
@@ -73,7 +73,7 @@
         1330,
         565
       ],
-      "type": "fire",
+      "type": "storm",
       "from": "주유소 Agip"
     },
     {

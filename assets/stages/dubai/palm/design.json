@@ -11,7 +11,7 @@
   "grade_target": 9.4,
   "level": 0.58,
   "balance": {
-    "ball_speed": 1244,
+    "ball_speed": 1059,
     "paddle_width": 222,
     "landmark_hp": 25,
     "cell_hp_bonus": 1,
@@ -20,7 +20,7 @@
     "sky_items": {
       "multi": 3.0,
       "wide": 2.0,
-      "fire": 2.0,
+      "storm": 2.0,
       "life": 0.5,
       "narrow": 4.7,
       "shield": 1.5,
@@ -41,7 +41,7 @@
         1027,
         950
       ],
-      "type": "fire",
+      "type": "storm",
       "from": "주유소 اينوك"
     },
     {

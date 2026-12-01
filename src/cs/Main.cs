@@ -34,7 +34,7 @@ public partial class Main : Node3D
     private static readonly Dictionary<string, string> ItemNames = new()
     {
         ["shield"] = "SHIELD!", ["wreck"] = "WRECKING BALL!", ["multi"] = "MULTI BALL!", ["wide"] = "WIDE PADDLE!",
-        ["fire"] = "FIRE BALL!", ["life"] = "1 UP!", ["bolt"] = "LIGHTNING!", ["narrow"] = "OOPS! NARROW",
+        ["storm"] = "BALL STORM!", ["life"] = "1 UP!", ["bolt"] = "LIGHTNING!", ["narrow"] = "OOPS! NARROW",
     };
 
     /// 방금 끝난 판의 결과. 장면을 다시 불러도 남아 있어 스테이지 지도에 보여 준다.
@@ -491,7 +491,6 @@ public partial class Main : Node3D
     {
         var effects = new GArray();
         void Add(string name, double left, Color color) => effects.Add(new GArray { name, left, color });
-        if (_sim.FireLeft > 0.0) Add("FIRE", _sim.FireLeft, Fire);
         if (_sim.WreckLeft > 0.0) Add("WRECK", _sim.WreckLeft, new Color("8A78D6"));
         if (_sim.Shield > 0) Add("SHIELD", 0.0, new Color("5AC8E0"));
         if (_sim.WideLeft > 0.0) Add("WIDE", _sim.WideLeft, UiKit.Mint);
