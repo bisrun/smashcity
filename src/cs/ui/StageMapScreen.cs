@@ -10,7 +10,7 @@ namespace SmashCity.Ui;
 /// 캐주얼 게임에서 흔히 쓰는 "레벨 길" 화면의 짜임을 따랐다. 하늘과 언덕과 풀밭을 배경으로 길이 아래에서 위로 올라가고,
 /// 스테이지는 도톰한 단추로 놓인다. 깬 곳은 초록 단추에 별, 이번에 할 곳은 빨간 단추에 통통 튀는 표지, 못 가는 곳은 자물쇠다.
 /// 한 판이 끝난 뒤에는 그 판의 결과와 순위를 함께 보여 준다.
-/// 화면을 누르면 Started 가 난다.
+/// PLAY 단추를 누르면 Started 가, 스테이지의 단추나 이름표를 누르면 Picked 가 난다. 빈 곳을 눌러서는 아무 일도 없다.
 public partial class StageMapScreen : Control
 {
     [Signal]
@@ -42,6 +42,8 @@ public partial class StageMapScreen : Control
     private bool _readyToStart;
     private PanelContainer _card;
     private Rect2 _playRect;
+    /// 스테이지마다의 이름표 자리. 그릴 때 채운다. 이름표를 눌러도 그 스테이지를 고른 것으로 친다.
+    private Rect2[] _tags = System.Array.Empty<Rect2>();
 
     /// stages: [{id, name, ready}], cleared: 클리어한 ID들, current: 이번에 할 스테이지의 번호(0부터),
     /// best: 스테이지 ID → 최고 점수, ranking: 아래에 보여 줄 순위 목록.
@@ -151,7 +153,7 @@ public partial class StageMapScreen : Control
         return v;
     }
 
-    private void Layout()
+    internal void Layout()
     {
         int n = _stages.Count;
         if (n == 0 || Size.Y <= 0.0f) return;
@@ -261,6 +263,8 @@ public partial class StageMapScreen : Control
                     tag.Size = new Vector2(tag.Size.X, 84.0f);
                     tag.Position -= new Vector2(0, 14.0f);
                 }
+                if (_tags.Length != _points.Length) _tags = new Rect2[_points.Length];
+                _tags[i] = tag;
                 DrawStyleBox(UiKit.Box(new Color(1, 1, 1, st != 0 ? 0.94f : 0.6f), 22), tag);
                 DrawString(font, tag.Position + new Vector2(18, 38), name, HorizontalAlignment.Left, -1, ts, st != 0 ? UiKit.Ink : Locked.Darkened(0.2f));
                 if (best > 0) DrawString(font, tag.Position + new Vector2(18, 70), "BEST " + UiKit.Number(best), HorizontalAlignment.Left, -1, 20, UiKit.Gold.Darkened(0.1f));
@@ -398,17 +402,36 @@ public partial class StageMapScreen : Control
         if (!pressed || !_readyToStart) return;
         AcceptEvent();
         Vector2 at = e is InputEventScreenTouch t ? t.Position : ((InputEventMouseButton)e).Position;
+        int hit = HitAt(at);
+        if (hit == HitNothing) return;
+        if (hit == HitPlay || hit == _current) EmitSignal(SignalName.Started);
+        else EmitSignal(SignalName.Picked, hit);
+    }
+
+    public const int HitPlay = -1;
+    public const int HitNothing = -2;
+
+    /// 그 자리를 누르면 무엇을 고른 것인지. 스테이지 번호(0부터), PLAY 단추, 아무것도 아님 가운데 하나다.
+    /// 스테이지는 단추와 이름표 어느 쪽을 눌러도 된다. 잠긴 스테이지와 빈 곳은 아무것도 아니다.
+    /// 전에는 빈 곳을 눌러도 이번 스테이지가 시작되어, 지난 스테이지를 고르려다 빗나가면 다음 스테이지가 떴다.
+    public int HitAt(Vector2 at)
+    {
         for (int i = 0; i < _points.Length; i++)
         {
-            if (_points[i].DistanceTo(at) >= _radius * 1.4f) continue;
-            // 잠긴 스테이지는 눌러도 아무 일이 없다
-            if (State(i) == 0) return;
-            if (i != _current)
-            {
-                EmitSignal(SignalName.Picked, i);
-                return;
-            }
+            bool onTag = i < _tags.Length && _tags[i].Grow(8.0f).HasPoint(at);
+            if (_points[i].DistanceTo(at) >= _radius * 1.4f && !onTag) continue;
+            return State(i) == 0 ? HitNothing : i;
         }
-        EmitSignal(SignalName.Started);
+        return _playRect.Grow(16.0f).HasPoint(at) ? HitPlay : HitNothing;
     }
+
+    /// 테스트용: 그리지 않고 이름표 자리를 정한다.
+    internal void SetTag(int i, Rect2 tag)
+    {
+        if (_tags.Length != _points.Length) _tags = new Rect2[_points.Length];
+        _tags[i] = tag;
+    }
+
+    internal Vector2 PointOf(int i) => _points[i];
+    internal Rect2 PlayRect => _playRect;
 }
